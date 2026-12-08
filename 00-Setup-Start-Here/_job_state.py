@@ -117,6 +117,26 @@ def print_pub_results(result, names=None) -> None:
                 print(f"  {field}: {value}")
 
 
+def job_has_ended(job) -> bool:
+    """Return True if the job is in a final state (done, failed, or canceled).
+
+    Parameters
+    ----------
+    job
+        A submitted Qiskit Runtime job object.
+
+    Returns
+    -------
+    bool
+        True if the job has ended. False if it is still queued or running,
+        or if its status cannot be read (for example, the connection is lost).
+    """
+    try:
+        return bool(job.in_final_state())
+    except Exception:  # noqa: BLE001 - no status means: assume still running
+        return False
+
+
 def wait_for_job(job, backend=None, poll_interval: int = DEFAULT_POLL_INTERVAL):
     """Poll a job until it reaches a final state, printing status updates.
 

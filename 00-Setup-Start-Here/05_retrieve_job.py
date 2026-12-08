@@ -7,7 +7,8 @@ anything is connected to watch it, and this script can fetch it again by its
 job ID.
 
 With no arguments, retrieves the most recently submitted job (saved
-locally by 04_test_quantum.py or by a hardware run in Unit 1 or 2). Pass a
+locally by 04_test_quantum.py, by 06_test_notebook.ipynb, or by a hardware
+run in Unit 1 or 2). Pass a
 job ID directly to retrieve any other job you have access to.
 
 The script prints every PUB result of the job, in submission order: counts
@@ -22,6 +23,7 @@ from qiskit_ibm_runtime import QiskitRuntimeService
 
 from _job_state import (
     DEFAULT_POLL_INTERVAL,
+    job_has_ended,
     load_last_job,
     print_pub_results,
     wait_for_job,
@@ -138,6 +140,14 @@ def main() -> int:
     try:
         result = wait_for_job(job, backend, poll_interval=args.poll_interval)
     except (KeyboardInterrupt, Exception) as exc:
+        if not isinstance(exc, KeyboardInterrupt) and job_has_ended(job):
+            # job.result() raises for a failed or canceled job. That job is
+            # not running, so retrieving it again gives the same error.
+            print(
+                f"\nJob {job_id} ended with status {job.status()} and gave "
+                f"no result: {exc}"
+            )
+            return 1
         if isinstance(exc, KeyboardInterrupt):
             cause = "Canceled."
         else:

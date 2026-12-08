@@ -2,7 +2,7 @@
 # One-stop setup: installs uv (if needed) and syncs the Python
 # environment of this repo. Safe to re-run any time.
 #
-# Usage (from anywhere):
+# Usage (from the repo root):
 #   bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh
 set -euo pipefail
 

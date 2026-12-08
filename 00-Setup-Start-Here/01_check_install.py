@@ -170,7 +170,7 @@ def check_aer(verbose: bool) -> tuple[bool, str]:
         return False, "qiskit-aer is not installed"
     try:
 
-        # A small inline program that import Aer and runs a test circuit
+        # A small inline program that imports Aer and runs a test circuit
         from qiskit import QuantumCircuit, transpile
         from qiskit_aer import AerSimulator
 
@@ -263,7 +263,7 @@ def main() -> int:
         qiskit_ver = MIN_VERSIONS["qiskit"]
         runtime_ver = MIN_VERSIONS["qiskit-ibm-runtime"]
         print(
-            "If you installed with plain pip/conda instead: try:\n"
+            "If you installed with plain pip/conda instead, try:\n"
             f'  pip install -U "qiskit[visualization]>={qiskit_ver}" '
             f'"qiskit-ibm-runtime>={runtime_ver}" qiskit-aer'
         )

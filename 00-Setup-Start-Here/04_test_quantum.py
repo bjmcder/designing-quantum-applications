@@ -33,6 +33,7 @@ from qiskit_ibm_runtime import SamplerV2 as RuntimeSampler
 from _job_state import (
     DEFAULT_POLL_INTERVAL,
     extract_counts,
+    job_has_ended,
     save_last_job,
     wait_for_job,
 )
@@ -46,7 +47,7 @@ logging.getLogger("qiskit_runtime_service").setLevel(logging.ERROR)
 
 SEED = 1  # default seed of the one random generator (see --seed)
 DEFAULT_SHOTS = 10000
-DEFAULT_BACKEND = "ibm_rensselaer"
+HARDWARE_BACKEND = "ibm_rensselaer"
 PREFERRED_INSTANCE = "MANE-4960-dedicated"
 
 
@@ -61,9 +62,9 @@ def build_bell_circuit() -> QuantumCircuit:
     QuantumCircuit
         A named Bell state circuit with 2 qubits and 2 classical bits.
     """
-    # Step 1: Create named registers. Naming them makes the circuit diagram and
-    # the post-processing results (pub_result.data.<name>) self-explanatory
-    # instead of falling back to generic names like "q" and "c0".
+    # Step 1: Create named registers. A named register gives a readable name
+    # in the circuit diagram and in the post-processing results
+    # (pub_result.data.meas), in place of a generic name such as "c0".
     qubits = QuantumRegister(2, name="q")
     bits = ClassicalRegister(2, name="meas")
 
@@ -253,6 +254,14 @@ def run_on_hardware(
     try:
         result = wait_for_job(job, backend, poll_interval=poll_interval)
     except (KeyboardInterrupt, Exception) as exc:
+        if not isinstance(exc, KeyboardInterrupt) and job_has_ended(job):
+            # job.result() raises for a failed or canceled job. That job is
+            # not running, so do not tell the student to retrieve it later.
+            print(
+                f"\nThe job (id: {job.job_id()}) ended with status "
+                f"{job.status()} and gave no result: {exc}"
+            )
+            return None
         if isinstance(exc, KeyboardInterrupt):
             cause = "Canceled."
         else:
@@ -318,7 +327,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Name of the IBM device that --hardware uses "
-            f"(default: {DEFAULT_BACKEND}). Without --hardware it is ignored."
+            f"(default: {HARDWARE_BACKEND}). Without --hardware it is ignored."
         ),
     )
     parser.add_argument(
@@ -351,7 +360,7 @@ def main() -> int:
     if args.backend is not None and not args.hardware:
         msg = "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
         print(msg)
-    backend_name = args.backend or DEFAULT_BACKEND
+    backend_name = args.backend or HARDWARE_BACKEND
     rng = np.random.default_rng(args.seed)
     overall_start = time.perf_counter()
 

@@ -1,7 +1,7 @@
 # One-stop setup: installs uv (if needed) and syncs the Python
 # environment of this repo. Safe to re-run any time.
 #
-# Usage (from anywhere), in PowerShell:
+# Usage (from the repo root), in PowerShell:
 #   powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\00_bootstrap_windows.ps1
 $ErrorActionPreference = "Stop"
 
