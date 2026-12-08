@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/07_Rotations.ipynb from the
 command line. The notebook defines every term used here and explains each
-step; this file is the same code without the explanations.
+step. This file is the same code without the explanations.
 
 R_y(theta)|0> and R_x(theta)|0> have the same Z-basis probability,
 P(1) = sin^2(theta/2), so a Z-basis measurement cannot tell them apart. In

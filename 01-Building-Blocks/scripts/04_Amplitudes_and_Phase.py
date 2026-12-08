@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/04_Amplitudes_and_Phase.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
 Four states, |0>, |+>, |-> and |+i>, are measured twice each: once directly
 in the Z basis, and once after one more H. Measured directly, |+>, |-> and

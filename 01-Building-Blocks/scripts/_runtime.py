@@ -3,7 +3,7 @@
 This file is not a lesson. It only answers one question: "where do I run?"
 Each notebook or script asks for a list of *targets* (the Aer simulator, plus
 IBM hardware if you ask for it) and then runs the same steps against each
-one. A notebook asks with `use_hardware=True` in its SETTINGS cell; a
+one. A notebook asks with `use_hardware=True` in its SETTINGS cell, and a
 script asks with the --hardware option. Both are off by default.
 
 It also makes simulator runs repeatable. Each notebook and script has one
@@ -14,7 +14,7 @@ the same numbers, while two calls in one run still get different random
 noise. A run on hardware is never repeatable by seed.
 
 Everything that teaches a Qiskit concept stays in the notebooks and scripts
-themselves so you can see it: the Encoding, Operator, Execution and Analysis
+themselves so you can see it: the Encoding, Operator, Execution, and Analysis
 steps of the recipe.
 
 A note on reading results: Qiskit prints bitstrings with qubit 0 on the
@@ -38,7 +38,7 @@ from qiskit_ibm_runtime import EstimatorV2 as RuntimeEstimator
 from qiskit_ibm_runtime import QiskitRuntimeService
 from qiskit_ibm_runtime import SamplerV2 as RuntimeSampler
 
-# "00-Setup-Start-Here" has hyphens, so it can't be imported as a package.
+# "00-Setup-Start-Here" has hyphens, so it cannot be imported as a package.
 # Put it on the import path and import the helper file directly.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "00-Setup-Start-Here"))
 from _job_state import DEFAULT_POLL_INTERVAL, save_last_job, wait_for_job
@@ -313,7 +313,7 @@ def _connect(backend_name: str, account_name: str):
     )
     if active_instance != PREFERRED_INSTANCE:
         print(
-            f"** Note **  You're using instance '{active_instance}', not "
+            f"** Note **  You are using instance '{active_instance}', not "
             f"'{PREFERRED_INSTANCE}'. Your job may wait longer in the queue."
         )
     return service, backend

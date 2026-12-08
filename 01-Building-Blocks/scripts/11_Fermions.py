@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/11_Fermions.ipynb from the
 command line. The notebook defines every term used here and explains each
-step; this file is the same code without the explanations.
+step. This file is the same code without the explanations.
 
 We share one particle equally between orbitals 0 and 2, with orbital 1 either
 empty or occupied, and measure two energies:

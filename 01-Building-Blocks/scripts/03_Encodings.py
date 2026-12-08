@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/03_Encodings.ipynb from the
 command line. The notebook defines every term used here and explains each
-step; this file is the same code without the explanations.
+step. This file is the same code without the explanations.
 
 The values m = 0, ..., 7 are stored three ways: binary and Gray code on 3
 qubits, and one-hot (unary) on 8 qubits. The neighbor step E_m exchanges the

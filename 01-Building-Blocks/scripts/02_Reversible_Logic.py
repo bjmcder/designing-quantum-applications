@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/02_Reversible_Logic.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
 We run CX, SWAP, CCX and the oracle U_f for f(x1, x0) = x1 AND NOT x0 on
 every input bitstring and compare the measured truth tables with the ideal

@@ -12,15 +12,15 @@ and Unit 4 holds optional advanced examples.
 
 The notebooks assume:
 
-- Python, including NumPy arrays and functions;
+- Python, including NumPy arrays and functions
 - linear algebra: vectors, matrices, matrix products, transpose, inverse,
-  determinant, trace, eigenvalues and eigenvectors;
+  determinant, trace, eigenvalues, and eigenvectors
 - complex numbers: real and imaginary parts, the complex conjugate
   $\bar z$, the modulus $|z|$, and Euler's formula
-  $e^{i\varphi} = \cos\varphi + i\sin\varphi$;
+  $e^{i\varphi} = \cos\varphi + i\sin\varphi$
 - calculus: the power series of $e^x$, $\cos x$ and $\sin x$ (used once, in
-  Notebook 07);
-- Boolean logic: NOT, AND, OR, XOR, and binary numbers;
+  Notebook 07)
+- Boolean logic: NOT, AND, OR, XOR, and binary numbers
 - probability: probability, mean, variance, and standard deviation.
 
 No physics is assumed. Every quantum term is defined before it is used, in
@@ -36,7 +36,7 @@ If any item above is rusty, three quick checks:
 2. What is $|e^{i\pi/4}|$, and what is the complex conjugate of $e^{i\pi/4}$?
 3. What is $1 \oplus 1$ (XOR)?
 
-Answers: $\begin{pmatrix}0\\1\end{pmatrix}$; $1$ and $e^{-i\pi/4}$; $0$.
+Answers: (1) $\begin{pmatrix}0\\1\end{pmatrix}$. (2) $1$ and $e^{-i\pi/4}$. (3) $0$.
 
 ## The recipe
 
@@ -53,14 +53,14 @@ Unit 3, follows the same four steps.
 Notebook 00 introduces the Execution steps and the counts-based Analysis.
 Notebook 07 adds parameter sweeps, Notebook 09 adds the Estimator, layouts,
 expectation values and standard errors, and Notebook 10 adds several
-observables per PUB; after that the steps are reused unchanged. In some problems the Operator step comes before the
+observables per PUB. After that the steps are reused unchanged. In some problems the Operator step comes before the
 Encoding step, because how you store the problem in qubits depends on the
 operator. The hydrogen-molecule notebook in Unit 3 is one such case.
 
 ## The notebooks
 
 Work through them in order. Each one builds on the ones listed in its last
-column, which lists the notebooks whose results it uses directly; each also
+column, which lists the notebooks whose results it uses directly. Each also
 assumes everything those notebooks build on.
 
 | # | Notebook | After it you can | Builds on |
@@ -98,7 +98,7 @@ rest of the course depends on this.
 
 ## Running the notebooks
 
-Open each notebook from its own folder (`01-Building-Blocks/notebooks`); this
+Open each notebook from its own folder (`01-Building-Blocks/notebooks`). This
 is the default in Jupyter and VS Code. The helper file
 `scripts/_runtime.py` decides where circuits run, as
 [Simulator or hardware](#simulator-or-hardware) describes.
@@ -142,7 +142,7 @@ hardware is never reproducible by seed, because the device adds its own
 noise.
 
 `00-Setup-Start-Here/04_test_quantum.py` follows the same rule. You need a
-saved IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue; the job
+saved IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue. The job
 ID is saved as soon as a job is submitted, so you can stop waiting and
 retrieve the result later with `00-Setup-Start-Here/05_retrieve_job.py`.
 [Use a retrieved result in a notebook](../00-Setup-Start-Here/README.md#use-a-retrieved-result-in-a-notebook)
@@ -150,7 +150,7 @@ explains how to show that result in the notebook.
 
 ## Glossary of symbols
 
-This table is the single notation reference for the whole course. Units 2 to 4 follow it, and a symbol that a later notebook defines for its own use says so where it appears. The rows are in the order Latin letters, Greek letters, subscripts, then operators and brackets. A Units entry of 1 means a pure number with no units, and n/a means an operator, a state, or a label, which has no units.
+This table is the single notation reference for the whole course. Units 2 to 4 follow it, and a symbol that a later notebook defines for its own use says so where it appears. The rows are in the order Latin letters, Greek letters, subscripts, and then operators and brackets. A Units entry of 1 means a pure number with no units, and n/a means an operator, a state, or a label, which has no units.
 
 | Symbol | Meaning | Units | First use |
 |---|---|---|---|

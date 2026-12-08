@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/06_Interference_H_vs_SX.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
 H and SX (sqrt(X)) each take |0> to a state that gives 0 or 1 with probability
 1/2 in the Z basis, so one Z measurement cannot tell them apart. Applying each

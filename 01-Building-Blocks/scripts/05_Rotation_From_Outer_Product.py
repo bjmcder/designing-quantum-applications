@@ -3,7 +3,7 @@
 
 This script runs the experiment from
 notebooks/05_Rotation_From_Outer_Product.ipynb from the command line. The
-notebook defines every term used here and explains each step; this file is the
+notebook defines every term used here and explains each step. This file is the
 same code without the explanations.
 
 For a start state |psi> and a goal state |phi>, the two-state gate

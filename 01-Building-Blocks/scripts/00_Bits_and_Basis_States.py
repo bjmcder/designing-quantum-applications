@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/00_Bits_and_Basis_States.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
 We prepare |101>, |011> and |110> and check that the Sampler returns each one.
 The last two are not palindromes, so getting them back confirms the bit order:

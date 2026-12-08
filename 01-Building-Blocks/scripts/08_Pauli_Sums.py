@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/08_Pauli_Sums.ipynb from the
 command line. The notebook defines every term used here and explains each
-step; this file is the same code without the explanations.
+step. This file is the same code without the explanations.
 
 Choose exactly one of three options, numbered 0, 1 and 2, with costs
 w = (3, 1, 2). Store the choice one-hot: bit k is 1 when option k is chosen.

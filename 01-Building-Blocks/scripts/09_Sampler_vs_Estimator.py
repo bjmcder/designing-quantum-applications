@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/09_Sampler_vs_Estimator.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
 We sweep theta over 7 values from 0 to pi for the state Ry(theta)|0> and
 measure the observable O = Z + X, whose exact expectation value is

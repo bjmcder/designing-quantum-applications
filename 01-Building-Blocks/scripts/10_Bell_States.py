@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/10_Bell_States.ipynb from the
 command line. The notebook defines every term used here and explains each
-step; this file is the same code without the explanations.
+step. This file is the same code without the explanations.
 
 We prepare the four Bell states and four product states (|00>, |11>, |++>
 and |0+>), look at their counts in the Z and X bases with the Sampler,

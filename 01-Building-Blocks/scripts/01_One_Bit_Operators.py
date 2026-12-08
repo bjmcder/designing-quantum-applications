@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/01_One_Bit_Operators.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
 We apply four operators, I, X, X X and Z, to each of the basis states |0> and
 |1>, measure, and compare the counts with the predictions: I, X X and Z leave
