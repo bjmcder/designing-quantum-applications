@@ -10,7 +10,9 @@ Each algorithm script does two things:
    circuits means (for example, "the hidden string is 101").
 
 ``run_experiments`` then runs every circuit on the noiseless Aer simulator
-and, only if you pass ``--hardware``, on IBM hardware. For each backend it does this:
+and, only if you ask for hardware, on IBM hardware. A script asks with the
+--hardware option, and a notebook asks with ``use_hardware=True`` in its
+SETTINGS cell. Both are off by default. For each backend it does this:
 
 1. Transpile every circuit for that backend (``build_pubs``).
 2. Wrap each transpiled circuit in a PUB, one PUB per circuit.
@@ -61,14 +63,36 @@ logging.getLogger("qiskit_runtime_service").setLevel(logging.ERROR)
 DEFAULT_SHOTS = 4096
 DEFAULT_BACKEND = "ibm_rensselaer"
 PREFERRED_INSTANCE = "MANE-4960-dedicated"
+IGNORED_BACKEND_MESSAGE = (
+    "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."
+)
+ALSO_HARDWARE_HELP = "Also run on IBM hardware (default: only the Aer simulator)."
 
 # A report function is called as report(where, circuit_name, counts), where
 # `where` is "aer" or the hardware backend's name.
 ReportFn = Callable[[str, str, dict], None]
 
 
+class _ScriptParser(argparse.ArgumentParser):
+    """An ArgumentParser that settles --backend after parsing.
+
+    --backend only names the device. Without --hardware it has no effect, and
+    the parser says so in one line. With --hardware and no --backend, the
+    device is DEFAULT_BACKEND.
+    """
+
+    def parse_args(self, args=None, namespace=None):
+        parsed = super().parse_args(args, namespace)
+        if not parsed.use_hardware:
+            if parsed.backend is not None:
+                print(IGNORED_BACKEND_MESSAGE)
+        elif parsed.backend is None:
+            parsed.backend = DEFAULT_BACKEND
+        return parsed
+
+
 def make_parser(
-    description: str, hardware_flag: bool = True
+    description: str, hardware_help: str = ALSO_HARDWARE_HELP
 ) -> argparse.ArgumentParser:
     """Create an argument parser with the options every script shares.
 
@@ -76,9 +100,9 @@ def make_parser(
     ----------
     description : str
         Text shown at the top of ``--help``.
-    hardware_flag : bool, optional
-        Add the --hardware switch (default True). Scripts that choose their
-        backend with their own --mode option pass False.
+    hardware_help : str, optional
+        Help text of --hardware. The two variational scripts run on hardware
+        *instead of* Aer, so they pass their own text.
 
     Returns
     -------
@@ -88,7 +112,7 @@ def make_parser(
         Like the Unit 1 scripts, a script runs on Aer only unless you pass
         --hardware.
     """
-    parser = argparse.ArgumentParser(description=description)
+    parser = _ScriptParser(description=description)
     parser.add_argument(
         "--shots",
         type=int,
@@ -97,18 +121,20 @@ def make_parser(
     )
     parser.add_argument(
         "--backend",
-        default=DEFAULT_BACKEND,
-        help=f"IBM backend to run on (default: {DEFAULT_BACKEND}).",
+        default=None,
+        help=(
+            f"IBM backend to use with --hardware (default: {DEFAULT_BACKEND}). "
+            "Without --hardware this option is ignored."
+        ),
     )
     parser.add_argument(
         "--name", default="default", help="Saved account name (default: 'default')."
     )
-    if hardware_flag:
-        parser.add_argument(
-            "--hardware",
-            action="store_true",
-            help="Also run on IBM hardware (default: Aer simulator only).",
-        )
+    # The simulator is the default, as in the notebooks' SETTINGS cell.
+    # --hardware sets use_hardware to True.
+    parser.add_argument(
+        "--hardware", dest="use_hardware", action="store_true", help=hardware_help
+    )
     parser.add_argument(
         "--poll-interval",
         type=int,
@@ -331,10 +357,11 @@ def run_experiments(circuits: dict[str, QuantumCircuit], args, report: ReportFn)
     ----------
     circuits : dict[str, QuantumCircuit]
         Circuits to run, keyed by a short name used in the report.
-    args : argparse.Namespace
-        Parsed arguments from a parser built with ``make_parser``. A notebook
-        may instead pass a namespace that has ``skip_hardware`` and no
-        ``hardware`` attribute.
+    args : object
+        Any object with the attributes ``shots``, ``use_hardware``,
+        ``backend``, ``name``, and ``poll_interval``: the parsed arguments of
+        a script (built with ``make_parser``) or the ``SETTINGS`` namespace of
+        a notebook.
     report : ReportFn
         Called once per circuit and backend to print what the counts mean.
 
@@ -351,11 +378,7 @@ def run_experiments(circuits: dict[str, QuantumCircuit], args, report: ReportFn)
     for name, counts in run_on_aer(circuits, args.shots).items():
         report("aer", name, counts)
 
-    # Scripts set args.hardware. Notebooks set args.skip_hardware instead.
-    use_hardware = (
-        args.hardware if hasattr(args, "hardware") else not args.skip_hardware
-    )
-    if not use_hardware:
+    if not args.use_hardware:
         return 0
 
     print(f"\n--- IBM hardware '{args.backend}', {args.shots} shots ---")

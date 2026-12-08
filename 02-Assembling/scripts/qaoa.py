@@ -71,8 +71,9 @@ belongs in a session (a single wait in the queue). Job mode queues every
 evaluation separately. See vqa.py for the full comparison, including batch
 mode. The final sampling step is one extra Sampler job inside the same mode.
 
-Run with no arguments for the Aer simulator. Use --mode job or session to run
-on hardware (default backend ibm_rensselaer).
+Run with no arguments for the Aer simulator. Add --hardware to run on IBM
+hardware instead (default backend ibm_rensselaer), and --mode job or session to
+choose how the hardware jobs are grouped (default: session).
 """
 
 import itertools
@@ -298,14 +299,18 @@ def convergence_summary(history: list[float], max_cut: int) -> str:
 REPS_COLOR = {1: "#0072B2", 2: "#D55E00"}
 
 
+MODES = ["job", "session"]
+
+
 def save_results(outdir: Path, args, max_cut: int, records: dict) -> Path:
     """Write one run's results to JSON so runs can be plotted together later."""
     outdir.mkdir(parents=True, exist_ok=True)
-    path = outdir / f"qaoa_{args.graph}_{args.mode}.json"
+    label = args.mode if args.use_hardware else "aer"
+    path = outdir / f"qaoa_{args.graph}_{label}.json"
     payload = {
         "graph": args.graph,
-        "mode": args.mode,
-        "backend": "aer_simulator" if args.mode == "aer" else args.backend,
+        "mode": label,
+        "backend": args.backend if args.use_hardware else "aer_simulator",
         "shots": args.shots,
         "max_cut": max_cut,
         "layers": records,
@@ -387,7 +392,11 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
 def main() -> int:
     parser = make_parser(
-        "QAOA: Max-Cut on a small graph, comparing p = 1 and p = 2.", hardware_flag=False
+        "QAOA: Max-Cut on a small graph, comparing p = 1 and p = 2.",
+        hardware_help=(
+            "Run on IBM hardware instead of the Aer simulator (default: Aer). "
+            "--mode chooses how the hardware jobs are grouped."
+        ),
     )
     parser.add_argument(
         "--graph",
@@ -397,9 +406,9 @@ def main() -> int:
     )
     parser.add_argument(
         "--mode",
-        choices=["aer", "job", "session"],
-        default="aer",
-        help="Where/how to run (default: aer, the noiseless simulator).",
+        choices=MODES,
+        default="session",
+        help="How to group the hardware jobs (default: session). Used only with --hardware.",
     )
     parser.add_argument("--maxiter", type=int, default=100, help="COBYLA iterations.")
     parser.add_argument(
@@ -433,7 +442,7 @@ def main() -> int:
     records: dict[int, dict] = {}
 
     session = None
-    if args.mode == "aer":
+    if not args.use_hardware:
         backend = AerSimulator()
     else:
         backend = connect(args.backend, args.name)

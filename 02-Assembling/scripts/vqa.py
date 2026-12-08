@@ -72,8 +72,9 @@ How those jobs are grouped decides how long you wait in the queue:
 Rule of thumb: dependent jobs (an optimizer loop) -> session; independent
 jobs -> batch; a single one-off job -> neither.
 
-Run with no arguments for the Aer simulator. Use --mode job, batch or
-session to run on hardware (default backend ibm_rensselaer).
+Run with no arguments for the Aer simulator. Add --hardware to run on IBM
+hardware instead (default backend ibm_rensselaer), and --mode job, session, or
+batch to choose how the hardware jobs are grouped (default: session).
 """
 
 import json
@@ -313,7 +314,9 @@ def convergence_summary(history: list[float], target: float, tol: float = 0.05) 
     return f"best {min(history):+.4f}, {reached}"
 
 
-MODES = ["aer", "job", "session", "batch"]
+MODES = ["job", "session", "batch"]
+# A run label is "aer" for a simulator run, or the mode of a hardware run.
+RUN_LABELS = ["aer", *MODES]
 # Colour = ansatz (colour-blind-safe pair); line style = execution mode.
 ANSATZ_COLOR = {"product": "#0072B2", "entangled": "#D55E00"}
 MODE_STYLE = {"aer": "-", "job": ":", "session": "--", "batch": "-."}
@@ -322,12 +325,13 @@ MODE_STYLE = {"aer": "-", "job": ":", "session": "--", "batch": "-."}
 def save_results(outdir: Path, args, target: float, records: dict) -> Path:
     """Write one run's results to JSON so runs can be plotted together later."""
     outdir.mkdir(parents=True, exist_ok=True)
-    path = outdir / f"vqa_{args.hamiltonian}_{args.qubits}q_{args.mode}.json"
+    label = args.mode if args.use_hardware else "aer"
+    path = outdir / f"vqa_{args.hamiltonian}_{args.qubits}q_{label}.json"
     payload = {
         "hamiltonian": args.hamiltonian,
         "qubits": args.qubits,
-        "mode": args.mode,
-        "backend": "aer_simulator" if args.mode == "aer" else args.backend,
+        "mode": label,
+        "backend": args.backend if args.use_hardware else "aer_simulator",
         "shots": args.shots,
         "exact_energy": target,
         "ansatzes": records,
@@ -394,7 +398,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
             ]
             + [
                 Line2D([], [], color="gray", ls=MODE_STYLE[m], label=m)
-                for m in MODES
+                for m in RUN_LABELS
                 if m != "batch" and any(r["mode"] == m for r in group)
             ],
             fontsize=8,
@@ -451,7 +455,11 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
 def main() -> int:
     parser = make_parser(
-        "Simple VQE: compare two ansatzes on a small spin chain.", hardware_flag=False
+        "Simple VQE: compare two ansatzes on a small spin chain.",
+        hardware_help=(
+            "Run on IBM hardware instead of the Aer simulator (default: Aer). "
+            "--mode chooses how the hardware jobs are grouped."
+        ),
     )
     parser.add_argument(
         "--hamiltonian",
@@ -462,9 +470,13 @@ def main() -> int:
     parser.add_argument("--qubits", type=int, default=2, help="Chain length.")
     parser.add_argument(
         "--mode",
-        choices=["aer", "job", "batch", "session"],
-        default="aer",
-        help="Where/how to run (default: aer, the noiseless simulator).",
+        choices=MODES,
+        default="session",
+        help=(
+            "How to group the hardware jobs (default: session). Used only with "
+            "--hardware. batch screens --starts random starting points instead "
+            "of running the optimizer."
+        ),
     )
     parser.add_argument("--maxiter", type=int, default=150, help="COBYLA iterations.")
     parser.add_argument(
@@ -504,7 +516,7 @@ def main() -> int:
     records: dict[str, dict] = {}
 
     session = batch = None
-    if args.mode == "aer":
+    if not args.use_hardware:
         backend = AerSimulator()
     else:
         backend = connect(args.backend, args.name)
@@ -524,7 +536,7 @@ def main() -> int:
             x0 = rng.uniform(0, 2 * np.pi, ansatz.num_parameters)
             print(f"\n--- {name} ansatz: {ansatz.num_parameters} parameters ---")
 
-            if args.mode == "batch":
+            if args.use_hardware and args.mode == "batch":
                 # Independent jobs only: screen random starts, no optimizer loop.
                 starts = rng.uniform(0, 2 * np.pi, (args.starts, ansatz.num_parameters))
                 t0 = time.perf_counter()

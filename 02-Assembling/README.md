@@ -41,7 +41,7 @@ Notebooks 2, 3, 4, 6, 7 and 8 end with suggestions to change a setting and rerun
 
 ## Running the notebooks
 
-Open each notebook from `02-Assembling/notebooks`. By default every notebook runs only on the Aer simulator. To also run on `ibm_rensselaer`, set `skip_hardware=False` in the settings cell near the top. You need a saved IBM token (see `00-Setup-Start-Here`).
+Open each notebook from `02-Assembling/notebooks`. By default every notebook runs only on the Aer simulator. To also run on `ibm_rensselaer`, set `use_hardware=True` in the settings cell near the top. You need a saved IBM token (see `00-Setup-Start-Here`).
 
 ## Running the scripts
 
@@ -55,9 +55,9 @@ uv run python grover.py --hardware
 uv run python grover.py --help
 ```
 
-Like the Unit 1 scripts, the first six scripts run only on Aer by default. Pass `--hardware` to also run on hardware. The two variational scripts, `vqa.py` and `qaoa.py`, run on Aer by default and use hardware only with `--mode job`, `--mode session`, or (for `vqa.py` only) `--mode batch`. They have no `--hardware` flag.
+Like the Unit 1 scripts, the first six scripts run only on Aer by default. Pass `--hardware` to also run on hardware. The two variational scripts, `vqa.py` and `qaoa.py`, also run on Aer by default. With `--hardware` they run on hardware instead of Aer, and `--mode job`, `--mode session` (the default), or (for `vqa.py` only) `--mode batch` chooses how the hardware jobs are grouped.
 
-Every script accepts `--shots`, `--backend`, `--name` (saved account name), and `--poll-interval`. The first six also accept `--hardware`. In `vqa.py` and `qaoa.py`, `--shots` only sets the Estimator precision $1/\sqrt{\text{shots}}$ (it is not a shot count), and `--poll-interval` is accepted but not used. These flags are specific to each script:
+Every script accepts `--shots`, `--backend`, `--name` (saved account name), `--hardware`, and `--poll-interval`. Without `--hardware`, `--backend` is ignored and the script says so. In `vqa.py` and `qaoa.py`, `--shots` only sets the Estimator precision $1/\sqrt{\text{shots}}$ (it is not a shot count), and `--poll-interval` is accepted but not used. These flags are specific to each script:
 
 | Script | Extra flags |
 |---|---|
