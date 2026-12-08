@@ -6,8 +6,10 @@ By the end of this unit you will be able to turn a problem about routes, protein
 
 The notebooks assume these Unit 1 notebooks:
 
+- [01 One-bit operators](../01-Building-Blocks/notebooks/01_One_Bit_Operators.ipynb): the number operator $(I-Z)/2$, which reads the value of a bit. Needed for the traveling salesman and folding notebooks.
 - [03 Encodings](../01-Building-Blocks/notebooks/03_Encodings.ipynb): binary, Gray, and one-hot codes, and penalties for invalid bitstrings.
-- [08 Pauli sums](../01-Building-Blocks/notebooks/08_Pauli_Sums.ipynb): writing a cost function of bits as a sum of Pauli strings.
+- [07 Rotations](../01-Building-Blocks/notebooks/07_Rotations.ipynb): a rotation built from a Pauli string. Needed for the deuteron notebook.
+- [08 Pauli sums](../01-Building-Blocks/notebooks/08_Pauli_Sums.ipynb): writing a cost function of bits as a sum of Pauli strings, and the hopping operator of Example 3, which the folding notebook uses.
 - [09 Sampler versus Estimator](../01-Building-Blocks/notebooks/09_Sampler_vs_Estimator.ipynb): expectation values and standard error.
 - [11 Fermions](../01-Building-Blocks/notebooks/11_Fermions.ipynb): needed for the hydrogen molecule only.
 
@@ -27,12 +29,12 @@ Answers: 3 qubits in binary and 5 in one-hot form. The value is 1, because $Z\lv
 
 | # | Notebook | After it you can | Builds on |
 |---|---|---|---|
-| 1 | [Traveling salesman](notebooks/traveling-salesman.ipynb) | write a tour as a table of bits, build a penalty Hamiltonian, and rank sampled tours | Unit 1: 03, 08, 09; Unit 2 QAOA |
-| 2 | [Protein folding](notebooks/folding.ipynb) | compare unary, binary, and block-unary codes for a lattice fold by qubit count and term weight | Unit 1: 02, 03, 08, 09; Unit 2 QAOA |
-| 3 | [Deuteron](notebooks/deuteron.ipynb) | compare qubit mappings and ansatzes by the energy error and circuit cost | Unit 2 VQE, Unit 1: 03, 08 |
-| 4 | [Hydrogen molecule](notebooks/hydrogen-molecule.ipynb) | compare Hamiltonian forms and ansatzes, and scan the bond length | 3, Unit 1: 11 |
+| 1 | [Traveling salesman](notebooks/traveling-salesman.ipynb) | write a route through all the cities as a table of bits, build a Hamiltonian that penalizes tables that are not routes, and rank the sampled routes by cost | Unit 1: 01, 03, 08, 09; Unit 2 QAOA |
+| 2 | [Protein folding](notebooks/folding.ipynb) | compare one-hot, binary, and block-unary codes for the grid positions of a chain, by the number of qubits and by the number of qubits that the largest Pauli term acts on | Unit 1: 01, 03, 08, 09; Unit 2 QAOA |
+| 3 | [Deuteron](notebooks/deuteron.ipynb) | compare ways to store the basis states in qubits, and ansatzes, by how far the energy found misses the exact energy and by how many gates the circuit needs | Unit 1: 03, 07, 08, 09; Unit 2 VQE |
+| 4 | [Hydrogen molecule](notebooks/hydrogen-molecule.ipynb) | compare ways to write the Hamiltonian of the molecule on qubits, and ansatzes, by how far the energy found misses the exact energy, and find the distance between the atoms that gives the lowest energy | Unit 1: 08, 09, 11; Unit 2 VQE; this unit's notebook 3 |
 
-Notebook 1 and notebook 2 both recap QAOA and link to the Unit 2 notebook, so either can come first. Notebook 1 refers forward to notebook 2 as the problem where the encoding choice mattered most. Notebook 4 points back to notebook 3, and the deuteron Hamiltonian is a plain matrix with no fermion signs, so it is the easier start. Notebooks 3 and 4 each put the Operator step before the Encoding step and say why, which is the swapped order that Unit 1 describes.
+Notebook 1 and notebook 2 both recap QAOA and link to the Unit 2 notebook, so either can come first. Notebook 2 refers back to notebook 1 in places, but does not require it. Notebook 1 refers forward to notebook 2 as the problem where the encoding choice mattered most. Notebook 4 points back to notebook 3, and the deuteron Hamiltonian is a plain matrix with no fermion signs, so it is the easier start. Notebooks 3 and 4 each put the Operator step before the Encoding step and say why, which is the swapped order that Unit 1 describes.
 
 ## What the notebooks contain
 
@@ -134,7 +136,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | tridiagonal matrix | a matrix whose only nonzero entries are on the main diagonal and the two diagonals next to it | [deuteron](notebooks/deuteron.ipynb) |
 | truncation | keeping only the first $N$ basis states, which turns the problem into an $N\times N$ matrix | [deuteron](notebooks/deuteron.ipynb) |
 | unitary coupled cluster (UCC) | a family of chemistry ansatzes $e^{\theta(T-T^\dagger)}$ built from excitations. UCCD uses double excitations, and UCCSD uses single and double excitations | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
-| XY mixer | a QAOA mixer made of hopping terms $(XX+YY)/2$ between qubits of the same bead. It moves a 1 between qubits and keeps the number of 1s | [folding](notebooks/folding.ipynb) |
+| XY mixer | a QAOA mixer made of hopping operators $\tfrac12(XX+YY)$ (Unit 1, Notebook 08) between qubits of the same bead. It moves a 1 between qubits and keeps the number of 1s | [folding](notebooks/folding.ipynb) |
 
 ## Glossary of symbols
 
