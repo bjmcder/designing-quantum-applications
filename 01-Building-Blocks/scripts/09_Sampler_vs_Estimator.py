@@ -37,6 +37,8 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
 
+SEED = 1  # one seed for every random choice in this script
+
 THETA = Parameter("theta")
 # Shape (num_points, num_parameters): one row per theta value.
 THETA_VALUES = np.linspace(0, np.pi, 7).reshape(-1, 1)
@@ -65,7 +67,7 @@ def sampler_std(z_counts, x_counts):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     qubits = QuantumRegister(1, name="q")
@@ -86,7 +88,8 @@ def main():
     print("exact <penalty> on |++>:", round(exact_penalty, 3))
 
     banner("Execution, part A: the Sampler, by hand")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     print(with_measurement(state, "X").draw("text"))
     sampler_results = {}
     for target in targets:

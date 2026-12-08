@@ -6,6 +6,13 @@ IBM hardware if you ask for it) and then runs the same steps against each
 one. A notebook asks with `use_hardware=True` in its SETTINGS cell; a
 script asks with the --hardware option. Both are off by default.
 
+It also makes simulator runs repeatable. Each notebook and script has one
+constant SEED and makes one random generator from it,
+``rng = np.random.default_rng(SEED)``. The simulator's Sampler and Estimator
+take a fresh seed from that generator on every call, so a second run prints
+the same numbers, while two calls in one run still get different random
+noise. A run on hardware is never repeatable by seed.
+
 Everything that teaches a Qiskit concept stays in the notebooks and scripts
 themselves so you can see it: the Encoding, Operator, Execution and Analysis
 steps of the recipe.
@@ -20,6 +27,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
+from qiskit.primitives import PrimitiveResult
+from qiskit.primitives.containers.estimator_pub import EstimatorPub
+from qiskit.primitives.primitive_job import PrimitiveJob
 from qiskit_aer import AerSimulator
 from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 from qiskit_aer.primitives import SamplerV2 as AerSampler
@@ -44,6 +55,68 @@ PREFERRED_INSTANCE = "MANE-4960-dedicated"
 IGNORED_BACKEND_MESSAGE = (
     "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."
 )
+
+
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator ``rng``."""
+    return int(rng.integers(2**31 - 1))
+
+
+class SeededSampler(AerSampler):
+    """Aer SamplerV2 that takes a fresh seed from ``rng`` on every run() call.
+
+    One fixed seed would repeat the same shots on every call. A fresh seed
+    per call, drawn in program order, keeps the run repeatable and the calls
+    independent.
+    """
+
+    def __init__(self, rng, *, default_shots=1024, options=None):
+        super().__init__(default_shots=default_shots, options=options)
+        self._rng = rng
+        self._init_options = options
+
+    def run(self, pubs, *, shots=None):
+        # A new inner sampler per call fixes the seed now, in program order.
+        inner = AerSampler(
+            default_shots=self.default_shots,
+            seed=child_seed(self._rng),
+            options=self._init_options,
+        )
+        return inner.run(pubs, shots=shots)
+
+
+class SeededEstimator(AerEstimator):
+    """Aer EstimatorV2 that gives every PUB its own seed from ``rng``.
+
+    The Aer Estimator draws its noise for each PUB from the one seed it is
+    given, so one fixed seed would give two identical PUBs the same noise.
+    A seed per PUB keeps them independent.
+    """
+
+    def __init__(self, rng, *, options=None):
+        super().__init__(options=options)
+        self._rng = rng
+
+    def run(self, pubs, *, precision=None):
+        if precision is None:
+            precision = self.options.default_precision
+        coerced = [EstimatorPub.coerce(pub, precision) for pub in pubs]
+        self._validate_pubs(coerced)
+        seeds = [child_seed(self._rng) for _ in coerced]
+        job = PrimitiveJob(self._run_seeded, coerced, seeds)
+        job._submit()
+        return job
+
+    def _run_seeded(self, pubs, seeds):
+        results = []
+        for pub, seed in zip(pubs, seeds):
+            options = {
+                "default_precision": self.options.default_precision,
+                "backend_options": dict(self.options.backend_options),
+                "run_options": {**self.options.run_options, "seed_simulator": seed},
+            }
+            results.append(AerEstimator(options=options)._run_pub(pub))
+        return PrimitiveResult(results, metadata={"version": 2})
 
 
 @dataclass
@@ -142,18 +215,20 @@ class _ScriptParser(argparse.ArgumentParser):
         return parsed
 
 
-def make_parser(description: str) -> argparse.ArgumentParser:
+def make_parser(description: str, *, seed: int) -> argparse.ArgumentParser:
     """Create the command-line options every script shares.
 
     Parameters
     ----------
     description : str
         Text shown at the top of ``--help`` (usually the script docstring).
+    seed : int
+        Default of --seed: the script's own SEED constant.
 
     Returns
     -------
     argparse.ArgumentParser
-        A parser with --shots, --precision, --backend, --name,
+        A parser with --shots, --precision, --seed, --backend, --name,
         --hardware and --poll-interval.
     """
     parser = _ScriptParser(
@@ -174,6 +249,15 @@ def make_parser(description: str) -> argparse.ArgumentParser:
             f"{DEFAULT_PRECISION}). On IBM hardware, smaller means more shots. "
             "On Aer there are no shots: it returns the exact value plus random "
             "noise of this size."
+        ),
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=seed,
+        help=(
+            f"Seed of the random generator (default: {seed}). The same seed "
+            "gives the same simulator results."
         ),
     )
     parser.add_argument(
@@ -235,7 +319,7 @@ def _connect(backend_name: str, account_name: str):
     return service, backend
 
 
-def get_targets(args) -> list[Target]:
+def get_targets(args, rng: np.random.Generator) -> list[Target]:
     """Build the list of places to run: Aer first, then hardware if wanted.
 
     Parameters
@@ -244,6 +328,9 @@ def get_targets(args) -> list[Target]:
         Any object with the attributes ``use_hardware``, ``backend``, ``name``
         and ``poll_interval``: the parsed arguments of a script (built with
         ``make_parser``) or the ``SETTINGS`` namespace of a notebook.
+    rng : numpy.random.Generator
+        The run's one random generator, made from SEED. The simulator's
+        Sampler and Estimator draw their seeds from it.
 
     Returns
     -------
@@ -258,8 +345,8 @@ def get_targets(args) -> list[Target]:
         Target(
             label="aer",
             backend=AerSimulator(),
-            sampler=AerSampler(),
-            estimator=AerEstimator(),
+            sampler=SeededSampler(rng),
+            estimator=SeededEstimator(rng),
         )
     ]
     if not args.use_hardware:

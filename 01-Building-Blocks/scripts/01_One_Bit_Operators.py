@@ -36,6 +36,8 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
 
+SEED = 1  # one seed for every random choice in this script
+
 np.set_printoptions(precision=3, suppress=True)
 
 ket0 = np.array([1, 0])
@@ -73,7 +75,7 @@ def predicted_bit(start_bit, label):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     print("Start in |0>, or apply NOT first to start in |1>.")
@@ -98,7 +100,8 @@ def main():
         print(f"start |{start_bit}>, apply {label:4s} -> predicted bit {prediction}")
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(

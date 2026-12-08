@@ -37,6 +37,8 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
 
+SEED = 1  # one seed for every random choice in this script
+
 np.set_printoptions(precision=3, suppress=True)
 
 
@@ -67,7 +69,7 @@ def show(z):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     print("Every circuit starts from |0>; H or SX, once or twice, makes the state.")
@@ -92,7 +94,8 @@ def main():
         print(f"  {name:12s} amplitudes {amplitudes:20s}  P(0) = {ideal_p0[name]:.3f}")
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(

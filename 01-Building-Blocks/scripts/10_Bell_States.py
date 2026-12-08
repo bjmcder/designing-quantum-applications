@@ -42,6 +42,8 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
 
+SEED = 1  # one seed for every random choice in this script
+
 BELL_INPUT = {"Phi+": "00", "Phi-": "01", "Psi+": "10", "Psi-": "11"}
 
 
@@ -98,7 +100,7 @@ def report(name, ev, std, ideal_s):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     names = list(BELL_INPUT) + ["|00>", "|11>", "|++>", "|0+>"]
@@ -119,7 +121,8 @@ def main():
         print(f"{name:6s} " + " ".join(f"{v:+6.2f}" for v in values))
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     sampler_results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(

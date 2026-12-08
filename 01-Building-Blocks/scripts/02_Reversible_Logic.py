@@ -37,6 +37,8 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
 
+SEED = 1  # one seed for every random choice in this script
+
 np.set_printoptions(precision=3, suppress=True)
 
 ket0, ket1 = np.array([1, 0]), np.array([0, 1])
@@ -124,7 +126,7 @@ def ideal_output(name, x):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     print("Each input bitstring is prepared with NOT gates, for example 010:")
@@ -158,7 +160,8 @@ def main():
         print(f"{name:6s} uses {ops.get('cx', 0)} CX gates   (all gates: {ops})")
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(

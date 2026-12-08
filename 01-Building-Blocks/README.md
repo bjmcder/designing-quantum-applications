@@ -114,14 +114,14 @@ and without the explanations. Run it from the `scripts` folder:
 cd 01-Building-Blocks/scripts
 uv run python 07_Rotations.py              # Aer simulator only
 uv run python 07_Rotations.py --hardware   # also ibm_rensselaer
-uv run python 07_Rotations.py --help       # shots, precision, backend, account name
+uv run python 07_Rotations.py --help       # shots, precision, seed, backend, account name
 ```
 
 The `uv run` prefix uses the pinned environment of the project. If you use
 Option C of the root README, write `python` without `uv run`.
 
-`--shots` and `--precision` set the same values as
-`shots` and `precision` in a notebook's `SETTINGS` cell.
+`--shots`, `--precision` and `--seed` set the same values as
+`shots`, `precision` and `seed` in a notebook's `SETTINGS` cell.
 
 ## Simulator or hardware
 
@@ -134,6 +134,12 @@ runs it on the campus quantum computer `ibm_rensselaer`:
 - Script: add `--hardware`. `--backend NAME` chooses the device and has an
   effect only together with `--hardware`. Without `--hardware`, the script
   prints one line that says it ignores `--backend`, and runs on the simulator.
+
+Each notebook and script also has one constant, `SEED = 1`. Every random
+choice on the simulator comes from one generator made from it, so a second
+run prints the same numbers. The script option `--seed` changes it. A run on
+hardware is never reproducible by seed, because the device adds its own
+noise.
 
 `00-Setup-Start-Here/04_test_quantum.py` follows the same rule. You need a
 saved IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue; the job

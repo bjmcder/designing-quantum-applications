@@ -36,6 +36,8 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
 
+SEED = 1  # one seed for every random choice in this script
+
 THETA = Parameter("theta")
 # One row per point of the sweep, one column per parameter.
 THETA_VALUES = np.linspace(0, 2 * np.pi, 9).reshape(-1, 1)
@@ -53,7 +55,7 @@ def rotation_circuit(gate, basis):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     print("Every qubit starts in |0>, which is the starting state here.")
@@ -64,7 +66,8 @@ def main():
     print(circuits[("ry", "X")].draw("text"))
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(

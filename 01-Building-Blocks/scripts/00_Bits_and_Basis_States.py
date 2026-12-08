@@ -29,6 +29,8 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
 
+SEED = 1  # one seed for every random choice in this script
+
 BITSTRINGS = ["101", "011", "110"]
 
 ket0 = np.array([1, 0])
@@ -57,7 +59,7 @@ def basis_vector(bitstring):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     circuits = {b: prepare(b) for b in BITSTRINGS}
@@ -70,7 +72,8 @@ def main():
     print("None: prepare the bitstring, then measure every qubit.")
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(
