@@ -34,7 +34,8 @@ QAOA is a variational algorithm (see vqa.py) with a fixed, problem-shaped
 ansatz. Start in the uniform superposition |+>^n, then repeat p times:
 
 1. Cost layer exp(-i gamma H_C). Gives each bitstring a phase proportional to
-   its energy. On hardware it is one R_zz(gamma) gate per edge.
+   its energy. In the circuit it is one R_zz(gamma) gate per edge (two CX
+   gates each on hardware).
 2. Mixer layer exp(-i beta sum_i X_i). Moves amplitude between bitstrings. It
    is one R_x(2 beta) gate per qubit.
 
@@ -53,8 +54,8 @@ Loop (quantum on the left, classical on the right):
 
 Things to keep in mind
 ----------------------
-- p sets the quality. At p = 0 the circuit only makes uniform noise, whose
-  average cut is half the edges. Raising p can only help in the ideal case (as
+- p sets the quality. At p = 0 the circuit only makes the uniform
+  superposition, whose average cut is half the edges. Raising p can only help in the ideal case (as
   p grows, QAOA can approach the exact answer), but each layer adds
   two-qubit gates, which are the noisiest operations on hardware.
 - The approximation ratio <cut> / max cut measures how good the average

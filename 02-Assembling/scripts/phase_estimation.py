@@ -113,7 +113,7 @@ def main() -> int:
         "--counting",
         type=int,
         default=4,
-        help="Number of counting qubits, i.e. bits of precision (default: 4).",
+        help="Number of counting qubits, which is the number of bits of precision (default: 4).",
     )
     parser.add_argument(
         "--theta",

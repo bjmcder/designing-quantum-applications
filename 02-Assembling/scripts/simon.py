@@ -20,8 +20,9 @@ How it works
 ------------
 1. Hadamards put the n input qubits into an equal superposition of all x.
 2. The oracle writes f(x) into n output qubits.
-3. Measuring the outputs would pick some value f(x0), leaving the inputs in
-   the superposition of the pair {x0, x0 XOR s}. (We never actually measure
+3. Measuring the outputs would pick some value f(x'), where x' is one of the
+   inputs, leaving the inputs in the superposition of the pair
+   {x', x' XOR s}. (We never actually measure
    the outputs. The result is the same.)
 4. Hadamards on the inputs, then measure them. Interference leaves only
    strings y with y . s = 0 (mod 2), each equally likely.
@@ -56,8 +57,8 @@ Caveat: this brute-force search tries all 2^n - 1 candidates, so this
 post-processing is exponential in n. We use it only because n is tiny here and
 because scoring tolerates hardware noise. The scalable method is Gaussian
 elimination over GF(2): solve y . s = 0 for n - 1 linearly independent y's,
-which costs about O(n^3). That is polynomial, so the quantum speedup is not
-undone. We do not implement it here.
+which takes a number of steps that grows like n^3, written O(n^3). That is
+polynomial, so the quantum speedup is not undone. We do not implement it here.
 
 Run with no arguments for n = 3 and s = 0b110. Pass --hardware to also
 run on IBM hardware. This algorithm uses 2n qubits, so keep n small on
@@ -150,7 +151,8 @@ def recover_secret(counts: dict, n: int) -> tuple[int, float]:
 
     This brute-forces all 2^n - 1 candidates, which is exponential in n. It is
     fine for tiny n and tolerates noise. At scale, use Gaussian elimination
-    over GF(2) (about O(n^3)) instead.
+    over GF(2) instead, which takes a number of steps that grows like n^3,
+    written O(n^3).
 
     Parameters
     ----------

@@ -21,13 +21,13 @@ The folder lists the notebooks alphabetically. The order below follows the depen
 | # | Notebook | After it you can | Builds on |
 |---|---|---|---|
 | 1 | [Phase kickback](notebooks/phase_kickback.ipynb) | predict the measured probability when a controlled gate puts a phase on its control qubit | Unit 1 Notebooks 02, 04, 06, 07 |
-| 2 | [Deutsch-Jozsa](notebooks/deutsch_jozsa.ipynb) | decide whether a hidden function is constant or balanced with one oracle call | Phase kickback, and Unit 1 Notebooks 00, 02, 04, 06 |
+| 2 | [Deutsch-Jozsa](notebooks/deutsch_jozsa.ipynb) | decide with one oracle call whether a hidden function gives the same output for every input or gives 0 for exactly half of its inputs | Phase kickback, and Unit 1 Notebooks 00, 02, 04, 06 |
 | 3 | [Bernstein-Vazirani](notebooks/bernstein_vazirani.ipynb) | recover a hidden bitstring with one oracle call | Deutsch-Jozsa, and Unit 1 Notebooks 00, 02, 04, 06 |
 | 4 | [Simon](notebooks/simon.ipynb) | find a hidden XOR mask from random measured strings | Deutsch-Jozsa, Bernstein-Vazirani, and Unit 1 Notebooks 02, 06 |
 | 5 | [Grover](notebooks/grover.ipynb) | choose the number of search iterations and predict the success probability | Phase kickback, Deutsch-Jozsa, and Unit 1 Notebooks 02, 04, 06 |
-| 6 | [Phase estimation](notebooks/phase_estimation.ipynb) | read an eigenvalue phase as a binary fraction from counting qubits | Phase kickback, and Unit 1 Notebooks 00, 04, 07 |
-| 7 | [VQE](notebooks/vqa.ipynb) | minimize an energy over circuit angles and compare two ansatzes | Unit 1 Notebooks 04, 07 to 10 |
-| 8 | [QAOA](notebooks/qaoa.ipynb) | encode Max-Cut as a cost Hamiltonian and sample candidate cuts | VQE, and Unit 1 Notebooks 01, 07 to 09 |
+| 6 | [Phase estimation](notebooks/phase_estimation.ipynb) | read the phase of an eigenvalue as binary digits from extra control qubits | Phase kickback, and Unit 1 Notebooks 00, 04, 07 |
+| 7 | [VQE](notebooks/vqa.ipynb) | minimize an energy over circuit angles and compare two circuit designs | Unit 1 Notebooks 04, 07 to 10 |
+| 8 | [QAOA](notebooks/qaoa.ipynb) | turn the problem of splitting a network into two groups with the most links between them into a Hamiltonian, and sample candidate splits | VQE, and Unit 1 Notebooks 01, 07 to 09 |
 
 Notebook 1 states that it is the engine behind notebooks 2, 3, and 6, and the usual way to build the phase oracle for notebook 5. Notebook 3 uses the same circuit as notebook 2. Notebook 8 compares itself with notebook 7. Notebooks 4 and 5 do not cite each other.
 
@@ -94,7 +94,7 @@ Each notebook and script also has one constant, `SEED = 1`. Every random choice 
 
 For a hardware run, you need a saved IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue.
 
-**Where a run happens.** The six Sampler notebooks call `run_experiments(circuits, args, report, rng)` from `_common.py`. The Phase kickback notebook explains its four arguments, in Step 6.
+**Where a run happens.** The six Sampler notebooks call `run_experiments(circuits, args, report, rng)` from `_common.py`. The Phase kickback notebook explains its four arguments in Step 6.
 
 ## Glossary of terms
 
@@ -110,6 +110,8 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | barren plateau | a region of the energy landscape where the energy barely changes when the angles change, so the optimizer has no direction to follow | [vqa](notebooks/vqa.ipynb) |
 | batch | a set of jobs that are all known in advance and that the service schedules together | [vqa](notebooks/vqa.ipynb) |
 | binary fraction | a number written with bits after the binary point: $0.b_1b_2\cdots b_t=\sum_i b_i2^{-i}$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
+| bit oracle | the oracle $U_f$ of Unit 1, $(x, y) \to (x, y \oplus f(x))$, which XORs $f(x)$ into an ancilla bit | [phase_kickback](notebooks/phase_kickback.ipynb) |
+| bond | a pair of neighboring sites of the chain | [vqa](notebooks/vqa.ipynb) |
 | COBYLA | Constrained Optimization BY Linear Approximations: an optimizer in SciPy that needs only energy values, not their slopes, which suits noisy energies | [vqa](notebooks/vqa.ipynb) |
 | collision | two different inputs with the same output | [simon](notebooks/simon.ipynb) |
 | constant function | a function $f$ whose value $f(x)$ is the same for every input $x$ | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
@@ -143,6 +145,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | node | one point of a graph. In the QAOA notebook each node is one qubit | [qaoa](notebooks/qaoa.ipynb) |
 | $n$-qubit Hadamard transform | the action of one Hadamard gate on each of $n$ qubits: $H^{\otimes n}\lvert x\rangle=2^{-n/2}\sum_y(-1)^{x\cdot y}\lvert y\rangle$ | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | phase kickback | the effect of a controlled gate whose target is in an eigenstate of $U$: the eigenvalue phase moves to the control qubit, and the target is unchanged | [phase_kickback](notebooks/phase_kickback.ipynb) |
+| phase oracle | an oracle that multiplies $\lvert x\rangle$ by $(-1)^{f(x)}$ and needs no ancilla | [phase_kickback](notebooks/phase_kickback.ipynb) |
 | product ansatz | an ansatz with one rotation per qubit and no two-qubit gates, so it can prepare only product states | [vqa](notebooks/vqa.ipynb) |
 | Quantum Approximate Optimization Algorithm (QAOA) | a variational algorithm whose circuit alternates cost layers and mixer layers. Sampling the tuned circuit gives candidate answers | [qaoa](notebooks/qaoa.ipynb) |
 | quantum Fourier transform (QFT) | the unitary that sends $\lvert j\rangle$ to $2^{-t/2}\sum_y e^{2\pi i\,jy/2^t}\lvert y\rangle$ on $t$ qubits, `QFTGate(t)` in Qiskit | [phase_estimation](notebooks/phase_estimation.ipynb) |
@@ -150,7 +153,10 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | reflection | the operator $\mathcal R_a=2\lvert a\rangle\langle a\rvert-I$ about a unit vector $\lvert a\rangle$: it keeps $\lvert a\rangle$ and flips the sign of every vector orthogonal to it | [grover](notebooks/grover.ipynb) |
 | session | a reservation of the backend for a chain of jobs, so each job can depend on the last result without a new queue wait | [vqa](notebooks/vqa.ipynb) |
 | singlet | the entangled two-spin state $(\lvert 01\rangle-\lvert 10\rangle)/\sqrt2$, the ground state of the two-spin Heisenberg model, with energy $-3$ | [vqa](notebooks/vqa.ipynb) |
+| site | one position in the row of spins. Each site holds one spin, so one qubit | [vqa](notebooks/vqa.ipynb) |
 | spin | a tiny built-in magnet of an atom, pictured as an arrow that points up or down (one spin is one qubit here) | [vqa](notebooks/vqa.ipynb) |
+| triplet states | the three two-spin states $\lvert 00\rangle$, $\lvert 11\rangle$, and $(\lvert 01\rangle+\lvert 10\rangle)/\sqrt2$, each with Heisenberg pair energy $+1$ | [vqa](notebooks/vqa.ipynb) |
+| variational algorithm | a loop in which a classical optimizer tunes the angles of a circuit to lower a measured value, such as the energy. Also called a variational quantum algorithm. VQE is one | [vqa](notebooks/vqa.ipynb) |
 | variational principle | for every normalized state, $\langle\psi\vert\mathcal H\vert\psi\rangle \ge E_0$, so a minimized energy approaches $E_0$ from above | [vqa](notebooks/vqa.ipynb) |
 | Variational Quantum Eigensolver (VQE) | an algorithm that estimates the ground-state energy from above by minimizing the measured energy $E(\boldsymbol\theta)$ of a parameterized circuit with a classical optimizer | [vqa](notebooks/vqa.ipynb) |
 
@@ -163,6 +169,8 @@ Watch for these letters, which change meaning between notebooks:
 - $N$: the number of items in Grover, $2^t$ in phase estimation, and the number of shots elsewhere. In the Bernstein-Vazirani and Simon code, the constant `N` is the $n$ of the text.
 - $s$: a hidden string in Deutsch-Jozsa, Bernstein-Vazirani, and Simon. In Grover, $\lvert s\rangle$ is the uniform start state.
 - $\theta$: an angle in radians in Grover, a phase in turns in phase estimation, and the ansatz angles $\boldsymbol\theta$ in VQE.
+- $j$: a bit position in Deutsch-Jozsa and Simon, and the integer that the counting register holds in phase estimation.
+- $z$: an $n$-bit string in the Deutsch-Jozsa sum, an output value of $f$ in Simon, and the bitstring that the qubits hold in QAOA.
 - $k$, $E$, $M$, $O$, $U$, $\beta$, and $\gamma$: their rows below give each meaning and its notebook.
 
 | Symbol | Meaning | Units | First use |
@@ -177,6 +185,7 @@ Watch for these letters, which change meaning between notebooks:
 | $H_C$ (QAOA) | the cost Hamiltonian $\sum_{(i,j)\in E}(Z_iZ_j-1)/2$, whose energy for each bitstring is minus its cut size | n/a | [qaoa](notebooks/qaoa.ipynb) |
 | $H_\text{Heis}$ | the Hamiltonian of the Heisenberg chain, $\sum_i h_{i,i+1}$ | n/a | [vqa](notebooks/vqa.ipynb) |
 | $H_\text{Ising}$ | the Hamiltonian of the Ising chain, $-\sum_i X_iX_{i+1}-0.5\sum_i X_i$ | n/a | [vqa](notebooks/vqa.ipynb) |
+| $j$ (Deutsch-Jozsa, Simon) | a bit position of an $n$-bit string, as in $z_j$ or $x_j$ | 1 | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb), [simon](notebooks/simon.ipynb) |
 | $j$, $j'$ (phase estimation) | the integer that the counting register holds, from 0 to $2^t-1$, and a second such integer, used for a measured outcome | 1 | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | $k$ | in Grover, the number of iterations; in phase estimation, the index of a counting qubit, which controls $U$ applied $2^k$ times | 1 | [grover](notebooks/grover.ipynb), [phase_estimation](notebooks/phase_estimation.ipynb) |
 | $M$ (Grover) | the number of marked items; in Unit 1, $M$ is an operator written as a sum of Pauli strings | 1 | [grover](notebooks/grover.ipynb) |
@@ -188,8 +197,10 @@ Watch for these letters, which change meaning between notebooks:
 | $t$ | the number of counting qubits, so the number of bits of the phase estimate | 1 | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | $U$ | a unitary gate. In phase kickback and phase estimation the target qubit starts in one of its eigenstates. In VQE, $U(\boldsymbol\theta)$ is the ansatz | n/a | [phase_kickback](notebooks/phase_kickback.ipynb), [vqa](notebooks/vqa.ipynb) |
 | $\lvert u\rangle$, $\lvert w\rangle$ | the equal superpositions of the unmarked and of the marked items | n/a | [grover](notebooks/grover.ipynb) |
+| $x'$ (Simon) | one input of the pair $\{x', x'\oplus s\}$ that a measured output value leaves | n/a | [simon](notebooks/simon.ipynb) |
 | $x_z$, $\lvert\phi_z\rangle$ | one of the two inputs with $f(x)=z$ in Simon, and the state $(\lvert x_z\rangle+\lvert x_z\oplus s\rangle)/\sqrt2$ | n/a | [simon](notebooks/simon.ipynb) |
 | $y$ | a measured bitstring of the input register. In the oracle formula $U_f\lvert x\rangle\lvert y\rangle$, $y$ is the ancilla bit, as in Unit 1 | n/a | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
+| $z$ | an $n$-bit string: in the Deutsch-Jozsa sum $\sum_x(-1)^{x\cdot z}$, an output value of $f$ in Simon, and the bitstring that the qubits hold in QAOA, as in $\text{cut}(z)$ | n/a | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb), [simon](notebooks/simon.ipynb), [qaoa](notebooks/qaoa.ipynb) |
 | $\alpha$, $\beta$ (Grover) | the angles of two reflection lines in the plane of $\lvert u\rangle$ and $\lvert w\rangle$, measured from $\lvert u\rangle$ | rad | [grover](notebooks/grover.ipynb) |
 | $\beta$ (QAOA) | the mixer angle of one QAOA layer, $e^{-i\beta\sum_i X_i}$ | rad | [qaoa](notebooks/qaoa.ipynb) |
 | $\gamma$ (QAOA) | the cost angle of one QAOA layer, $e^{-i\gamma H_C}$; in Unit 1, Notebook 04, $\gamma$ is a global phase | rad | [qaoa](notebooks/qaoa.ipynb) |

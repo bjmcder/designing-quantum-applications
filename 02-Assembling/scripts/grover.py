@@ -5,9 +5,10 @@ The problem
 -----------
 There are N = 2^n possible items, and a black box (the "oracle") that can
 tell us whether a given item is one of the M "marked" ones. Find a marked
-item. With no structure to exploit, a classical search checks about N/2 items
-on average. Grover's algorithm needs only about (pi/4) * sqrt(N/M) oracle
-calls, a quadratic speedup.
+item. With no structure to exploit, a classical search for one marked item
+checks about N/2 items on average (about N/(M+1) for M marked items).
+Grover's algorithm needs only about (pi/4) * sqrt(N/M) oracle calls, a
+quadratic speedup.
 
 How it works
 ------------
@@ -85,6 +86,9 @@ def _flip_phase_of(circuit: QuantumCircuit, qubits: list, state: int) -> None:
 
 def build_oracle(n: int, marked: list[int]) -> QuantumCircuit:
     """Build a phase oracle that flips the sign of every marked state.
+
+    A phase oracle multiplies |x> by (-1)^f(x), with f(x) = 1 for a marked x,
+    and needs no ancilla.
 
     Parameters
     ----------

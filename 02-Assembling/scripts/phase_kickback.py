@@ -18,8 +18,10 @@ The target is unchanged, but the phase e^(i*phi) now sits on the |1> part of
 the control. The phase has "kicked back" onto the control qubit.
 
 This is the engine behind Deutsch-Jozsa, Bernstein-Vazirani, and phase
-estimation. It is also the usual way to turn a bit oracle into a phase oracle
-for Grover's algorithm. It is worth seeing on its own.
+estimation. It is also the usual way to turn a "bit oracle" (the oracle U_f
+of Unit 1, Notebook 02, which XORs f(x) into an ancilla) into a "phase oracle"
+(an oracle that multiplies |x> by (-1)^f(x) and needs no ancilla) for
+Grover's algorithm. It is worth seeing on its own.
 
 How we measure it
 -----------------

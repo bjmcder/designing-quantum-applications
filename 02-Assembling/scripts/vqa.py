@@ -66,8 +66,8 @@ How those jobs are grouped decides how long you wait in the queue:
   algorithm like VQE.
 - batch: sends a set of jobs that are all known IN ADVANCE and lets the
   service schedule them together, in parallel where it can. There is no
-  exclusive access, so a loop where job k+1 needs the result of job k gains
-  nothing. Use it for independent work, such as screening many random
+  exclusive access, so a loop in which each job needs the result of the job
+  before it gains nothing. Use it for independent work, such as screening many random
   starting points or scanning the energy landscape.
 
 Rule of thumb: dependent jobs (an optimizer loop) go in a session.
