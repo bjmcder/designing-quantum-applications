@@ -188,9 +188,21 @@ def optimize(
     ]
     # Transpile once for the backend. The angles stay symbolic, so this
     # serves every step of the loop. The Hamiltonian follows the layout.
-    pm = generate_preset_pass_manager(
-        backend=backend, optimization_level=3, seed_transpiler=child_seed(rng)
-    )
+    # Aer accepts many two-qubit gates, and the transpiler breaks ties
+    # between them differently from one process to the next, even with a
+    # seed. The simulator therefore gets the fixed gate set of circuit_cost,
+    # so a rerun with the same seed prints the same numbers.
+    seed_transpiler = child_seed(rng)
+    if isinstance(backend, AerSimulator):
+        pm = generate_preset_pass_manager(
+            basis_gates=["rz", "sx", "x", "cx"],
+            optimization_level=3,
+            seed_transpiler=seed_transpiler,
+        )
+    else:
+        pm = generate_preset_pass_manager(
+            backend=backend, optimization_level=3, seed_transpiler=seed_transpiler
+        )
     isa = pm.run(ansatz)
     isa_h = hamiltonian.apply_layout(isa.layout)
     precision = 1 / np.sqrt(shots) if shots else 0.0
