@@ -33,9 +33,19 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 Write-Host "-> Setting up the environment (uv sync)..."
 Set-Location $RepoRoot
 uv sync
+# $ErrorActionPreference does not stop on a failed native command, so check
+# the exit code of each one.
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "uv sync failed (exit code $LASTEXITCODE). Fix the error above and run this script again."
+    exit $LASTEXITCODE
+}
 
 Write-Host "-> Verifying the install..."
 uv run 00-Setup-Start-Here/01_check_install.py
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "The install check failed (exit code $LASTEXITCODE). See the messages above."
+    exit $LASTEXITCODE
+}
 
 Write-Host ""
 Write-Host "== Bootstrap complete =="
