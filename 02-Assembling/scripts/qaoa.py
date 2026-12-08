@@ -4,8 +4,10 @@
 The problem
 -----------
 Given a graph, split its nodes into two groups so that as many edges as
-possible connect one group to the other. An edge that crosses between the
-groups is "cut". This is Max-Cut. Checking every split costs 2^n, and no
+possible connect one group to the other. An edge is "cut" when its two nodes
+are in different groups. A split of the nodes into two groups is also called
+a cut, and its size is the number of edges that it cuts. Finding a cut of the
+largest size (the "max cut") is Max-Cut. Checking every split costs 2^n, and no
 known classical algorithm solves Max-Cut exactly in time that grows only
 polynomially with the graph size. QAOA is a quantum heuristic that looks for
 a good (not always perfect) split.
@@ -32,7 +34,8 @@ QAOA is a variational algorithm (see vqa.py) with a fixed, problem-shaped
 ansatz. Start in the uniform superposition |+>^n, then repeat p times:
 
 1. Cost layer exp(-i gamma H_C). Gives each bitstring a phase proportional to
-   its energy. On hardware it is one R_zz(gamma) gate per edge.
+   its energy. In the circuit it is one R_zz(gamma) gate per edge (two CX
+   gates each on hardware).
 2. Mixer layer exp(-i beta sum_i X_i). Moves amplitude between bitstrings. It
    is one R_x(2 beta) gate per qubit.
 
@@ -51,8 +54,8 @@ Loop (quantum on the left, classical on the right):
 
 Things to keep in mind
 ----------------------
-- p sets the quality. At p = 0 the circuit only makes uniform noise, whose
-  average cut is half the edges. Raising p can only help in the ideal case (as
+- p sets the quality. At p = 0 the circuit only makes the uniform
+  superposition, whose average cut is half the edges. Raising p can only help in the ideal case (as
   p grows, QAOA can approach the exact answer), but each layer adds
   two-qubit gates, which are the noisiest operations on hardware.
 - The approximation ratio <cut> / max cut measures how good the average
@@ -71,8 +74,9 @@ belongs in a session (a single wait in the queue). Job mode queues every
 evaluation separately. See vqa.py for the full comparison, including batch
 mode. The final sampling step is one extra Sampler job inside the same mode.
 
-Run with no arguments for the Aer simulator. Use --mode job or session to run
-on hardware (default backend ibm_rensselaer).
+Run with no arguments for the Aer simulator. Add --hardware to run on IBM
+hardware instead (default backend ibm_rensselaer), and --mode job or session to
+choose how the hardware jobs are grouped (default: session).
 """
 
 import itertools
@@ -82,20 +86,18 @@ import time
 from pathlib import Path
 
 import numpy as np
-from _common import connect, make_parser
+from _common import SeededEstimator, SeededSampler, connect, display_path, make_parser
 from qiskit import QuantumCircuit
 from qiskit.circuit import ParameterVector
 from qiskit.quantum_info import SparsePauliOp
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
-from qiskit_aer.primitives import EstimatorV2 as AerEstimator
-from qiskit_aer.primitives import SamplerV2 as AerSampler
 from qiskit_ibm_runtime import EstimatorV2 as RuntimeEstimator
 from qiskit_ibm_runtime import SamplerV2 as RuntimeSampler
 from qiskit_ibm_runtime import Session
 from scipy.optimize import minimize
 
-
+SEED = 1  # default --seed: the same seed gives the same simulator numbers
 OPTIMIZATION_LEVEL = 3
 
 # Each graph is (number of nodes, list of edges).
@@ -186,15 +188,18 @@ def transpile_problem(
     return isa_circuit, isa_hamiltonian
 
 
-def make_primitives(backend, session: Session | None = None):
+def make_primitives(
+    backend, rng: np.random.Generator, session: Session | None = None
+):
     """Return (estimator, sampler) that run on Aer or on IBM hardware.
 
-    Both kinds are called the same way. ``session`` is an open Runtime
-    ``Session`` on ``backend``; with None, every job is queued independently
+    Both kinds are called the same way. On Aer, both draw their seeds from
+    ``rng``, the run's one random generator. ``session`` is an open Runtime
+    ``Session`` on ``backend``. With None, every job is queued independently
     ("job mode"). It is ignored for Aer.
     """
     if isinstance(backend, AerSimulator):
-        return AerEstimator(), AerSampler()
+        return SeededEstimator(rng), SeededSampler(rng)
     mode = session if session is not None else backend
     return RuntimeEstimator(mode=mode), RuntimeSampler(mode=mode)
 
@@ -240,7 +245,8 @@ def best_of_starts(
 ) -> dict:
     """Run the optimizer from several random starts and keep the lowest energy.
 
-    The angle landscape has several valleys, so one start can settle in a poor
+    The angle landscape can have valleys of different depths (for p >= 2, and
+    on the house graph even for p = 1), so one start can settle in a poor
     one. Cost angles gamma come first, then mixer angles beta. The returned
     dict is the best run's, plus ``start_energies``: the best energy of every
     start, so you can see how much the starting point mattered.
@@ -294,24 +300,28 @@ def convergence_summary(history: list[float], max_cut: int) -> str:
     return f"best <H_C> = {min(history):+.4f} (exact E_0 = {-max_cut:+.4f})"
 
 
-# Colour = number of layers p (colour-blind-safe pair).
+# Color = number of layers p (colorblind-safe pair).
 REPS_COLOR = {1: "#0072B2", 2: "#D55E00"}
+
+
+MODES = ["job", "session"]
 
 
 def save_results(outdir: Path, args, max_cut: int, records: dict) -> Path:
     """Write one run's results to JSON so runs can be plotted together later."""
     outdir.mkdir(parents=True, exist_ok=True)
-    path = outdir / f"qaoa_{args.graph}_{args.mode}.json"
+    label = args.mode if args.use_hardware else "aer"
+    path = outdir / f"qaoa_{args.graph}_{label}.json"
     payload = {
         "graph": args.graph,
-        "mode": args.mode,
-        "backend": "aer_simulator" if args.mode == "aer" else args.backend,
+        "mode": label,
+        "backend": args.backend if args.use_hardware else "aer_simulator",
         "shots": args.shots,
         "max_cut": max_cut,
         "layers": records,
     }
     path.write_text(json.dumps(payload, indent=2))
-    print(f"Saved {path}")
+    print(f"Saved {display_path(path)}")
     return path
 
 
@@ -329,7 +339,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     runs = [json.loads(f.read_text()) for f in sorted(outdir.glob("qaoa_*.json"))]
     if not runs:
-        print(f"No qaoa_*.json files in {outdir}; run the script first.")
+        print(f"No qaoa_*.json files in {outdir}. Run the script first.")
         return 1
 
     fig, axes = plt.subplots(
@@ -379,7 +389,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     out = outdir / "qaoa_comparison.png"
     fig.savefig(out, dpi=150)
-    print(f"Saved {out}")
+    print(f"Saved {display_path(out)}")
     if show:
         plt.show()
     return 0
@@ -387,32 +397,44 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
 def main() -> int:
     parser = make_parser(
-        "QAOA: Max-Cut on a small graph, comparing p = 1 and p = 2.", hardware_flag=False
+        "QAOA: Max-Cut on a small graph, comparing p = 1 and p = 2.",
+        seed=SEED,
+        poll_interval=False,
+        shots_help=(
+            "Sets the Estimator precision 1/sqrt(shots) in the optimizer loop, "
+            "and the number of shots of the final Sampler run (default: 4096)."
+        ),
+        hardware_help=(
+            "Run on IBM hardware instead of the Aer simulator (default: Aer). "
+            "--mode chooses how the hardware jobs are grouped."
+        ),
     )
     parser.add_argument(
         "--graph",
         choices=list(GRAPHS),
         default="ring",
-        help="ring: every edge can be cut (default); house: one edge must stay uncut.",
+        help="ring: every edge can be cut (default). house: one edge must stay uncut.",
     )
     parser.add_argument(
         "--mode",
-        choices=["aer", "job", "session"],
-        default="aer",
-        help="Where/how to run (default: aer, the noiseless simulator).",
+        choices=MODES,
+        default="session",
+        help="How to group the hardware jobs (default: session). Used only with --hardware.",
     )
     parser.add_argument("--maxiter", type=int, default=100, help="COBYLA iterations.")
     parser.add_argument(
         "--starts", type=int, default=3, help="Random starting angles to try."
     )
-    parser.add_argument("--seed", type=int, default=1, help="Random seed.")
     parser.add_argument(
-        "--outdir", type=Path, default=Path("qaoa_results"), help="Results folder."
+        "--outdir",
+        type=Path,
+        default=Path(__file__).resolve().parent / "qaoa_results",
+        help="Results folder (default: qaoa_results next to this script).",
     )
     parser.add_argument(
         "--plot",
         action="store_true",
-        help="Don't run anything; plot all saved results in --outdir and exit.",
+        help="Run nothing. Plot all saved results in --outdir and exit.",
     )
     parser.add_argument(
         "--show", action="store_true", help="Also open the plot window."
@@ -433,7 +455,7 @@ def main() -> int:
     records: dict[int, dict] = {}
 
     session = None
-    if args.mode == "aer":
+    if not args.use_hardware:
         backend = AerSimulator()
     else:
         backend = connect(args.backend, args.name)
@@ -443,7 +465,7 @@ def main() -> int:
             session = Session(backend=backend)
 
     try:
-        estimator, sampler = make_primitives(backend, session)
+        estimator, sampler = make_primitives(backend, rng, session)
         pass_manager = generate_preset_pass_manager(
             backend=backend, optimization_level=OPTIMIZATION_LEVEL
         )
@@ -464,7 +486,7 @@ def main() -> int:
                 args.starts,
             )
             print(
-                f"best start: {len(out['history'])} jobs in {out['seconds']:.1f} s; "
+                f"best start: {len(out['history'])} jobs in {out['seconds']:.1f} s, "
                 + convergence_summary(out["history"], max_cut)
             )
 

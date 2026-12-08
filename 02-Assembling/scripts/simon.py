@@ -20,9 +20,10 @@ How it works
 ------------
 1. Hadamards put the n input qubits into an equal superposition of all x.
 2. The oracle writes f(x) into n output qubits.
-3. Measuring the outputs would pick some value f(x0), leaving the inputs in
-   the superposition of the pair {x0, x0 XOR s}. (We never actually measure
-   the outputs; the result is the same.)
+3. Measuring the outputs would pick some value f(x'), where x' is one of the
+   inputs, leaving the inputs in the superposition of the pair
+   {x', x' XOR s}. (We never actually measure
+   the outputs. The result is the same.)
 4. Hadamards on the inputs, then measure them. Interference leaves only
    strings y with y . s = 0 (mod 2), each equally likely.
 
@@ -42,12 +43,12 @@ The oracle used here
 Copy x into the output register (n CX gates). Then, if bit j of x is 1,
 where j is the lowest 1 bit of s, XOR s into the output. This makes
 f(x) = f(x XOR s), and f is 2-to-1. (The CX from x_j onto output j repeats the
-copy and cancels it, so output bit j is always 0; the transpiler removes the
+copy and cancels it, so output bit j is always 0. The transpiler removes the
 pair.)
 
 Finding s from noisy data
 -------------------------
-Hardware noise produces some y values that don't satisfy y . s = 0. Instead
+Hardware noise produces some y values that do not satisfy y . s = 0. Instead
 of solving the equations exactly, we try every nonzero candidate s and score
 it by the fraction of shots with y . s = 0. The true s scores about 1.0 and
 wrong candidates score about 0.5, so the best score wins even with noise.
@@ -56,8 +57,8 @@ Caveat: this brute-force search tries all 2^n - 1 candidates, so this
 post-processing is exponential in n. We use it only because n is tiny here and
 because scoring tolerates hardware noise. The scalable method is Gaussian
 elimination over GF(2): solve y . s = 0 for n - 1 linearly independent y's,
-which costs about O(n^3). That is polynomial, so the quantum speedup is not
-undone. We do not implement it here.
+which takes a number of steps that grows like n^3, written O(n^3). That is
+polynomial, so the quantum speedup is not undone. We do not implement it here.
 
 Run with no arguments for n = 3 and s = 0b110. Pass --hardware to also
 run on IBM hardware. This algorithm uses 2n qubits, so keep n small on
@@ -66,8 +67,11 @@ hardware.
 
 import sys
 
+import numpy as np
 from _common import make_parser, run_experiments
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
+
+SEED = 1  # default --seed: the same seed gives the same simulator counts
 
 DEFAULT_SECRET = 0b110
 
@@ -147,7 +151,8 @@ def recover_secret(counts: dict, n: int) -> tuple[int, float]:
 
     This brute-forces all 2^n - 1 candidates, which is exponential in n. It is
     fine for tiny n and tolerates noise. At scale, use Gaussian elimination
-    over GF(2) (about O(n^3)) instead.
+    over GF(2) instead, which takes a number of steps that grows like n^3,
+    written O(n^3).
 
     Parameters
     ----------
@@ -174,21 +179,25 @@ def recover_secret(counts: dict, n: int) -> tuple[int, float]:
 
 def main() -> int:
     """Recover the hidden XOR mask on Aer, then on hardware."""
-    parser = make_parser("Simon's algorithm on Aer (add --hardware for IBM hardware).")
+    parser = make_parser(
+        "Simon's algorithm on Aer (add --hardware for IBM hardware).",
+        seed=SEED,
+    )
     parser.add_argument(
         "-n",
         "--qubits",
         type=int,
         default=3,
-        help="Bits in the input register (default: 3; the circuit uses 2n qubits).",
+        help="Bits in the input register (default: 3). The circuit uses 2n qubits.",
     )
     parser.add_argument(
         "--secret",
         type=lambda s: int(s, 0),
         default=DEFAULT_SECRET,
-        help="Hidden nonzero string, e.g. 0b110 (default: 0b110).",
+        help="Hidden nonzero string, for example 0b110 (default: 0b110).",
     )
     args = parser.parse_args()
+    rng = np.random.default_rng(args.seed)
     n = args.qubits
     if not 0 < args.secret < (1 << n):
         parser.error(f"--secret must be a nonzero {n}-bit value")
@@ -203,7 +212,7 @@ def main() -> int:
         )
         print(f"[{prefix}] counts: {counts}")
 
-    return run_experiments({"simon": build_simon_circuit(n, args.secret)}, args, report)
+    return run_experiments({"simon": build_simon_circuit(n, args.secret)}, args, report, rng)
 
 
 if __name__ == "__main__":

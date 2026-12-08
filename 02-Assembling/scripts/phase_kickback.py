@@ -18,8 +18,10 @@ The target is unchanged, but the phase e^(i*phi) now sits on the |1> part of
 the control. The phase has "kicked back" onto the control qubit.
 
 This is the engine behind Deutsch-Jozsa, Bernstein-Vazirani, and phase
-estimation. It is also the usual way to turn a bit oracle into a phase oracle
-for Grover's algorithm. It is worth seeing on its own.
+estimation. It is also the usual way to turn a "bit oracle" (the oracle U_f
+of Unit 1, Notebook 02, which XORs f(x) into an ancilla) into a "phase oracle"
+(an oracle that multiplies |x> by (-1)^f(x) and needs no ancilla) for
+Grover's algorithm. It is worth seeing on its own.
 
 How we measure it
 -----------------
@@ -51,10 +53,11 @@ eigenstate with eigenvalue 1.
                       This special case is the one used in Deutsch-Jozsa and
                       Bernstein-Vazirani.
 
-Note that CP(phi) is symmetric in control and target, so "the phase lands on
-the control" is just a relabeling for that gate. The CX-on-|-> case is the
-more convincing demonstration: there the target stays |-> and the control
-flips.
+Note that CP(phi) is symmetric in control and target. Its matrix is
+diag(1, 1, 1, e^(i*phi)), which does not change when the two qubits swap. So
+"the phase lands on the control" is only a relabeling for that gate. The
+CX-on-|-> case is the more convincing demonstration: there the target stays
+|-> and the control flips.
 
 Run with no arguments. Pass --hardware to also run on IBM hardware.
 """
@@ -62,8 +65,11 @@ Run with no arguments. Pass --hardware to also run on IBM hardware.
 import math
 import sys
 
+import numpy as np
 from _common import make_parser, run_experiments
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
+
+SEED = 1  # default --seed: the same seed gives the same simulator counts
 
 # How far a measured P(1) may be from the ideal value and still be marked "ok".
 # This leaves room for shot noise and hardware errors.
@@ -126,7 +132,10 @@ def build_cx_on_minus() -> QuantumCircuit:
 
 def main() -> int:
     """Run the kickback cases on Aer, then on hardware."""
-    parser = make_parser("Phase kickback on Aer (add --hardware for IBM hardware).")
+    parser = make_parser(
+        "Phase kickback on Aer (add --hardware for IBM hardware).",
+        seed=SEED,
+    )
     parser.add_argument(
         "--phases",
         type=float,
@@ -135,6 +144,7 @@ def main() -> int:
         help="Phases phi to kick back, in units of pi (default: 0 0.5 1).",
     )
     args = parser.parse_args()
+    rng = np.random.default_rng(args.seed)
 
     circuits: dict[str, QuantumCircuit] = {}
     expected_p1: dict[str, float] = {}  # ideal P(1) for each circuit
@@ -154,7 +164,7 @@ def main() -> int:
         status = "ok" if abs(p1 - exp) <= TOLERANCE else "OFF"
         print(f"[{prefix}] {name:<22} P(1) = {p1:.3f} (expected {exp:.3f}: {status})")
 
-    return run_experiments(circuits, args, report)
+    return run_experiments(circuits, args, report, rng)
 
 
 if __name__ == "__main__":

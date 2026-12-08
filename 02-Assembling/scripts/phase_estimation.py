@@ -55,9 +55,12 @@ inexact case. Pass --hardware to also run on IBM hardware.
 import math
 import sys
 
+import numpy as np
 from _common import make_parser, run_experiments
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 from qiskit.circuit.library import QFTGate
+
+SEED = 1  # default --seed: the same seed gives the same simulator counts
 
 
 def build_qpe_circuit(t: int, theta: float) -> QuantumCircuit:
@@ -90,7 +93,7 @@ def build_qpe_circuit(t: int, theta: float) -> QuantumCircuit:
         circuit.cp(2 * math.pi * theta * 2**k, counting[k], target[0])
     circuit.barrier()
 
-    # Step 3: inverse QFT. It is one high-level gate here; the transpiler
+    # Step 3: inverse QFT. It is one high-level gate here. The transpiler
     # breaks it into basic gates (H, controlled-phase, SWAP) when it runs.
     circuit.append(QFTGate(t).inverse(), counting)
 
@@ -102,14 +105,15 @@ def build_qpe_circuit(t: int, theta: float) -> QuantumCircuit:
 def main() -> int:
     """Estimate theta on Aer, then on hardware."""
     parser = make_parser(
-        "Quantum phase estimation on Aer (add --hardware for IBM hardware)."
+        "Quantum phase estimation on Aer (add --hardware for IBM hardware).",
+        seed=SEED,
     )
     parser.add_argument(
         "-t",
         "--counting",
         type=int,
         default=4,
-        help="Number of counting qubits, i.e. bits of precision (default: 4).",
+        help="Number of counting qubits, which is the number of bits of precision (default: 4).",
     )
     parser.add_argument(
         "--theta",
@@ -118,6 +122,7 @@ def main() -> int:
         help="Phase to estimate, in turns, 0 <= theta < 1 (default: 0.3125).",
     )
     args = parser.parse_args()
+    rng = np.random.default_rng(args.seed)
     t, theta = args.counting, args.theta
     if not 0 <= theta < 1:
         parser.error("--theta must be in [0, 1)")
@@ -139,7 +144,7 @@ def main() -> int:
         top = sorted(counts.items(), key=lambda kv: -kv[1])[:4]
         print(f"[{prefix}] top counts: {dict(top)}")
 
-    return run_experiments({f"qpe_t={t}": build_qpe_circuit(t, theta)}, args, report)
+    return run_experiments({f"qpe_t={t}": build_qpe_circuit(t, theta)}, args, report, rng)
 
 
 if __name__ == "__main__":

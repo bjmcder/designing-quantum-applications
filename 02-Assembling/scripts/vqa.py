@@ -3,12 +3,12 @@
 
 The problem
 -----------
-Given a Hamiltonian Ham (a Hermitian matrix, written as a sum of Pauli strings;
-the notebooks write it as script H, here it is Ham to keep it apart from the
-Hadamard gate H),
-find its lowest eigenvalue E_0, the "ground-state energy". Solving this system
-exactly with exact diagonalization costs memory that grows as 4^n (a dense 2^n x 2^n matrix), which is
-hopeless for large systems. The Variational Quantum Eigensolver (VQE) instead
+Given a Hamiltonian Ham (a Hermitian matrix, written as a sum of Pauli
+strings), find its lowest eigenvalue E_0, the "ground-state energy". The
+notebooks write the Hamiltonian as script H. Here it is Ham, to keep it apart
+from the Hadamard gate H. Solving this system exactly with exact
+diagonalization costs memory that grows as 4^n (a dense 2^n x 2^n matrix),
+which is hopeless for large systems. The Variational Quantum Eigensolver (VQE) instead
 lets a quantum computer do the part that is hard classically and a classical
 optimizer do the rest.
 
@@ -30,8 +30,9 @@ How it works
 2. Measure: write Ham = sum_P c_P P with Pauli strings P. The quantum
    computer estimates each <P> from repeated shots (the Estimator
    primitive does this), and we combine them as E(theta) = sum_P c_P <P>.
-3. Optimize: a classical optimizer (COBYLA, SPSA, gradient descent, ...)
-   proposes new angles theta to lower E(theta).
+3. Optimize: a classical optimizer (here COBYLA, Constrained Optimization BY
+   Linear Approximations, which needs only energy values) proposes new
+   angles theta to lower E(theta).
 4. Repeat steps 2-3 until the energy stops improving.
 
 Loop (quantum on the left, classical on the right):
@@ -56,24 +57,25 @@ Execution modes on IBM hardware
 Every energy evaluation is a small Runtime job, and a VQE run needs dozens.
 How those jobs are grouped decides how long you wait in the queue:
 
-- job mode (no context): each evaluation is queued on its own. After every
-  optimizer step the next job goes to the back of the queue, so a loop of
-  50 steps can wait 50 times. Simple, but the slowest option for VQE.
+- job mode (no session or batch): each evaluation is queued on its own.
+  After every optimizer step the next job goes to the back of the queue, so a
+  loop of 50 steps can wait 50 times. Simple, but the slowest option for VQE.
 - session: reserves the backend for you for the duration of the loop. Jobs
   inside it start one after another with no new queue wait, and the next one
   can depend on the last result. This is the right fit for an iterative
   algorithm like VQE.
 - batch: sends a set of jobs that are all known IN ADVANCE and lets the
   service schedule them together, in parallel where it can. There is no
-  exclusive access, so a loop where job k+1 needs the result of job k gains
-  nothing. Use it for independent work, such as screening many random
+  exclusive access, so a loop in which each job needs the result of the job
+  before it gains nothing. Use it for independent work, such as screening many random
   starting points or scanning the energy landscape.
 
-Rule of thumb: dependent jobs (an optimizer loop) -> session; independent
-jobs -> batch; a single one-off job -> neither.
+Rule of thumb: dependent jobs (an optimizer loop) go in a session.
+Independent jobs go in a batch. A single one-off job needs neither.
 
-Run with no arguments for the Aer simulator. Use --mode job, batch or
-session to run on hardware (default backend ibm_rensselaer).
+Run with no arguments for the Aer simulator. Add --hardware to run on IBM
+hardware instead (default backend ibm_rensselaer), and --mode job, session, or
+batch to choose how the hardware jobs are grouped (default: session).
 """
 
 import json
@@ -82,17 +84,17 @@ import time
 from pathlib import Path
 
 import numpy as np
-from _common import connect, make_parser
+from _common import SeededEstimator, connect, display_path, make_parser
 from qiskit import QuantumCircuit
 from qiskit.circuit import ParameterVector
 from qiskit.quantum_info import SparsePauliOp
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
-from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 from qiskit_ibm_runtime import Batch, Session
 from qiskit_ibm_runtime import EstimatorV2 as RuntimeEstimator
 from scipy.optimize import minimize
 
+SEED = 1  # default --seed: the same seed gives the same simulator numbers
 OPTIMIZATION_LEVEL = 3
 
 
@@ -134,13 +136,19 @@ def transpile_problem(
     return isa_ansatz, isa_hamiltonian
 
 
-def make_estimator(backend, mode: Session | Batch | None = None):
+def make_estimator(
+    backend, rng: np.random.Generator, mode: Session | Batch | None = None
+):
     """Return an Estimator that runs on Aer or on IBM hardware.
 
     Parameters
     ----------
     backend
         An ``AerSimulator`` or an IBM backend.
+    rng : numpy.random.Generator
+        The run's one random generator. On Aer, every PUB draws its noise seed
+        from it, so a run is reproducible and two evaluations still get
+        different noise. Not used on hardware.
     mode : Session or Batch, optional
         An open Runtime ``Session`` or ``Batch`` on ``backend``. With neither,
         every job is queued independently ("job mode"). Ignored for Aer.
@@ -152,7 +160,7 @@ def make_estimator(backend, mode: Session | Batch | None = None):
         parameter_values, precision)])``.
     """
     if isinstance(backend, AerSimulator):
-        return AerEstimator()
+        return SeededEstimator(rng)
     return RuntimeEstimator(mode=mode if mode is not None else backend)
 
 
@@ -313,8 +321,10 @@ def convergence_summary(history: list[float], target: float, tol: float = 0.05) 
     return f"best {min(history):+.4f}, {reached}"
 
 
-MODES = ["aer", "job", "session", "batch"]
-# Colour = ansatz (colour-blind-safe pair); line style = execution mode.
+MODES = ["job", "session", "batch"]
+# A run label is "aer" for a simulator run, or the mode of a hardware run.
+RUN_LABELS = ["aer", *MODES]
+# Color = ansatz (colorblind-safe pair). Line style = execution mode.
 ANSATZ_COLOR = {"product": "#0072B2", "entangled": "#D55E00"}
 MODE_STYLE = {"aer": "-", "job": ":", "session": "--", "batch": "-."}
 
@@ -322,18 +332,19 @@ MODE_STYLE = {"aer": "-", "job": ":", "session": "--", "batch": "-."}
 def save_results(outdir: Path, args, target: float, records: dict) -> Path:
     """Write one run's results to JSON so runs can be plotted together later."""
     outdir.mkdir(parents=True, exist_ok=True)
-    path = outdir / f"vqa_{args.hamiltonian}_{args.qubits}q_{args.mode}.json"
+    label = args.mode if args.use_hardware else "aer"
+    path = outdir / f"vqa_{args.hamiltonian}_{args.qubits}q_{label}.json"
     payload = {
         "hamiltonian": args.hamiltonian,
         "qubits": args.qubits,
-        "mode": args.mode,
-        "backend": "aer_simulator" if args.mode == "aer" else args.backend,
+        "mode": label,
+        "backend": args.backend if args.use_hardware else "aer_simulator",
         "shots": args.shots,
         "exact_energy": target,
         "ansatzes": records,
     }
     path.write_text(json.dumps(payload, indent=2))
-    print(f"Saved {path}")
+    print(f"Saved {display_path(path)}")
     return path
 
 
@@ -352,7 +363,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     runs = [json.loads(f.read_text()) for f in sorted(outdir.glob("vqa_*.json"))]
     if not runs:
-        print(f"No vqa_*.json files in {outdir}; run the script first.")
+        print(f"No vqa_*.json files in {outdir}. Run the script first.")
         return 1
 
     hamiltonians = sorted({r["hamiltonian"] for r in runs})
@@ -394,7 +405,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
             ]
             + [
                 Line2D([], [], color="gray", ls=MODE_STYLE[m], label=m)
-                for m in MODES
+                for m in RUN_LABELS
                 if m != "batch" and any(r["mode"] == m for r in group)
             ],
             fontsize=8,
@@ -443,7 +454,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     out = outdir / "vqa_comparison.png"
     fig.savefig(out, dpi=150)
-    print(f"Saved {out}")
+    print(f"Saved {display_path(out)}")
     if show:
         plt.show()
     return 0
@@ -451,33 +462,49 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
 def main() -> int:
     parser = make_parser(
-        "Simple VQE: compare two ansatzes on a small spin chain.", hardware_flag=False
+        "Simple VQE: compare two ansatzes on a small spin chain.",
+        seed=SEED,
+        poll_interval=False,
+        shots_help=(
+            "Sets the Estimator precision 1/sqrt(shots) (default: 4096). "
+            "It is not a shot count."
+        ),
+        hardware_help=(
+            "Run on IBM hardware instead of the Aer simulator (default: Aer). "
+            "--mode chooses how the hardware jobs are grouped."
+        ),
     )
     parser.add_argument(
         "--hamiltonian",
         choices=["ising", "heisenberg"],
         default="heisenberg",
-        help="ising: product ground state; heisenberg: entangled (default).",
+        help="ising has a product ground state. heisenberg (default) has an entangled one.",
     )
     parser.add_argument("--qubits", type=int, default=2, help="Chain length.")
     parser.add_argument(
         "--mode",
-        choices=["aer", "job", "batch", "session"],
-        default="aer",
-        help="Where/how to run (default: aer, the noiseless simulator).",
+        choices=MODES,
+        default="session",
+        help=(
+            "How to group the hardware jobs (default: session). Used only with "
+            "--hardware. batch screens --starts random starting points instead "
+            "of running the optimizer."
+        ),
     )
     parser.add_argument("--maxiter", type=int, default=150, help="COBYLA iterations.")
     parser.add_argument(
         "--starts", type=int, default=4, help="Random starts to screen in batch mode."
     )
-    parser.add_argument("--seed", type=int, default=1, help="Random seed.")
     parser.add_argument(
-        "--outdir", type=Path, default=Path("vqa_results"), help="Results folder."
+        "--outdir",
+        type=Path,
+        default=Path(__file__).resolve().parent / "vqa_results",
+        help="Results folder (default: vqa_results next to this script).",
     )
     parser.add_argument(
         "--plot",
         action="store_true",
-        help="Don't run anything; plot all saved results in --outdir and exit.",
+        help="Run nothing. Plot all saved results in --outdir and exit.",
     )
     parser.add_argument(
         "--show", action="store_true", help="Also open the plot window."
@@ -504,7 +531,7 @@ def main() -> int:
     records: dict[str, dict] = {}
 
     session = batch = None
-    if args.mode == "aer":
+    if not args.use_hardware:
         backend = AerSimulator()
     else:
         backend = connect(args.backend, args.name)
@@ -516,7 +543,7 @@ def main() -> int:
             batch = Batch(backend=backend)
 
     try:
-        estimator = make_estimator(backend, session or batch)
+        estimator = make_estimator(backend, rng, session or batch)
         for name, ansatz in ansatzes.items():
             isa_ansatz, isa_hamiltonian = transpile_problem(
                 ansatz, hamiltonian, backend
@@ -524,7 +551,7 @@ def main() -> int:
             x0 = rng.uniform(0, 2 * np.pi, ansatz.num_parameters)
             print(f"\n--- {name} ansatz: {ansatz.num_parameters} parameters ---")
 
-            if args.mode == "batch":
+            if args.use_hardware and args.mode == "batch":
                 # Independent jobs only: screen random starts, no optimizer loop.
                 starts = rng.uniform(0, 2 * np.pi, (args.starts, ansatz.num_parameters))
                 t0 = time.perf_counter()
@@ -533,7 +560,7 @@ def main() -> int:
                 )
                 print(
                     f"{args.starts} independent jobs in "
-                    f"{time.perf_counter() - t0:.1f} s; energies "
+                    f"{time.perf_counter() - t0:.1f} s, energies "
                     f"{np.round(energies, 3).tolist()}"
                 )
                 print(f"best start {energies.min():+.4f} (E_0 {target:+.4f})")
@@ -548,7 +575,7 @@ def main() -> int:
                 estimator, isa_ansatz, isa_hamiltonian, x0, args.shots, args.maxiter
             )
             print(
-                f"{len(out['history'])} jobs in {out['seconds']:.1f} s; "
+                f"{len(out['history'])} jobs in {out['seconds']:.1f} s, "
                 + convergence_summary(out["history"], target)
             )
             records[name] = {

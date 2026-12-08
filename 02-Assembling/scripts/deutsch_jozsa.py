@@ -24,7 +24,7 @@ How it works
 3. Hadamards again make the amplitudes interfere. The amplitude of |00...0>
    is the average of (-1)^f(x) over all x. That average is +1 or -1 if f is
    constant, and exactly 0 if f is balanced.
-4. Measure the inputs. All zeros means constant; anything else means balanced.
+4. Measure the inputs. All zeros means constant. Anything else means balanced.
 
 Circuit (n input qubits, 1 ancilla):
 
@@ -55,8 +55,11 @@ so that mask appears as 011. Pass
 
 import sys
 
+import numpy as np
 from _common import make_parser, run_experiments
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
+
+SEED = 1  # default --seed: the same seed gives the same simulator counts
 
 DEFAULT_QUBITS = 3
 ORACLE_KINDS = ("constant0", "constant1", "balanced")
@@ -167,7 +170,10 @@ def interpret(counts: dict, n: int) -> str:
 
 def main() -> int:
     """Run Deutsch-Jozsa for the chosen oracle(s) on Aer, then on hardware."""
-    parser = make_parser("Deutsch-Jozsa on Aer (add --hardware for IBM hardware).")
+    parser = make_parser(
+        "Deutsch-Jozsa on Aer (add --hardware for IBM hardware).",
+        seed=SEED,
+    )
     parser.add_argument(
         "-n",
         "--qubits",
@@ -186,7 +192,7 @@ def main() -> int:
         type=lambda s: int(s, 0),
         default=None,
         help="Balanced oracle: nonzero bitmask choosing which input bits are "
-        "in the parity, e.g. 0b101 (default: 0b011).",
+        "in the parity, for example 0b101 (default: 0b011).",
     )
     parser.add_argument(
         "--flip",
@@ -194,6 +200,7 @@ def main() -> int:
         help="Balanced oracle: also XOR the output with 1.",
     )
     args = parser.parse_args()
+    rng = np.random.default_rng(args.seed)
     n = args.qubits
     if args.mask is not None and not 0 < args.mask < (1 << n):
         parser.error(f"--mask must be a nonzero {n}-bit value")
@@ -219,7 +226,7 @@ def main() -> int:
         )
         print(f"[{prefix}] counts: {counts}")
 
-    return run_experiments(circuits, args, report)
+    return run_experiments(circuits, args, report, rng)
 
 
 if __name__ == "__main__":
