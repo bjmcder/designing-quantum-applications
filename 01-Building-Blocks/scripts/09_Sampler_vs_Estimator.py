@@ -3,21 +3,21 @@
 
 This script runs the experiment from notebooks/09_Sampler_vs_Estimator.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
 We sweep theta over 7 values from 0 to pi for the state Ry(theta)|0> and
 measure the observable O = Z + X, whose exact expectation value is
 cos(theta) + sin(theta): first with the Sampler, combining counts by hand,
 then with the Estimator. A second Estimator PUB measures the penalty
 Hamiltonian (I + Z1 Z0)/2 of Notebook 08 in the state |++>, made by an H on
-each qubit; its exact expectation value is 0.5.
+each qubit. Its exact expectation value is 0.5.
 
 The recipe
 ----------
-    Encoding   Ry(theta)|0>, with theta a circuit parameter; and |++>.
+    Encoding   Ry(theta)|0>, with theta a circuit parameter, and |++>.
     Operator   Z + X and the penalty Hamiltonian, as SparsePauliOps.
     Execution  part A: two Sampler circuits, one measuring Z and one with an H
-               before the measurement (the X basis); part B: the Estimator,
+               before the measurement (the X basis). Part B: the Estimator,
                on the unmeasured circuits with each observable laid out to
                match.
     Analysis   each measured value with its standard error, next to the exact
@@ -36,6 +36,8 @@ from qiskit.quantum_info import SparsePauliOp, Statevector
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
+
+SEED = 1  # one seed for every random choice in this script
 
 THETA = Parameter("theta")
 # Shape (num_points, num_parameters): one row per theta value.
@@ -65,7 +67,7 @@ def sampler_std(z_counts, x_counts):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     qubits = QuantumRegister(1, name="q")
@@ -86,7 +88,8 @@ def main():
     print("exact <penalty> on |++>:", round(exact_penalty, 3))
 
     banner("Execution, part A: the Sampler, by hand")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     print(with_measurement(state, "X").draw("text"))
     sampler_results = {}
     for target in targets:
@@ -106,7 +109,7 @@ def main():
     estimator_results = {}
     for target in targets:
         if sampler_results[target.label] is None:
-            continue  # the Sampler job failed; do not submit another
+            continue  # the Sampler job failed, so do not submit another
         pass_manager = generate_preset_pass_manager(
             backend=target.backend, optimization_level=1
         )
@@ -116,6 +119,7 @@ def main():
             (isa_state, observable.apply_layout(isa_state.layout), THETA_VALUES),
             (isa_plus_plus, penalty.apply_layout(isa_plus_plus.layout)),
         ]
+        # wait() returns None if a hardware job failed or you stopped waiting.
         estimator_results[target.label] = target.wait(
             target.estimator.run(estimator_pubs, precision=args.precision)
         )

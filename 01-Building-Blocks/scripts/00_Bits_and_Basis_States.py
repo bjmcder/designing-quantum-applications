@@ -3,9 +3,9 @@
 
 This script runs the experiment from notebooks/00_Bits_and_Basis_States.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
-We prepare |101>, |011> and |110> and check that the Sampler returns each one.
+We prepare |101>, |011>, and |110> and check that the Sampler returns each one.
 The last two are not palindromes, so getting them back confirms the bit order:
 Qiskit writes bit 0 on the RIGHT, so bit k is character bitstring[-1 - k].
 
@@ -28,6 +28,8 @@ from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
+
+SEED = 1  # one seed for every random choice in this script
 
 BITSTRINGS = ["101", "011", "110"]
 
@@ -57,7 +59,7 @@ def basis_vector(bitstring):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     circuits = {b: prepare(b) for b in BITSTRINGS}
@@ -70,7 +72,8 @@ def main():
     print("None: prepare the bitstring, then measure every qubit.")
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(

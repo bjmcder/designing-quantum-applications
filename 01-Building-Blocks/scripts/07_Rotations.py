@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/07_Rotations.ipynb from the
 command line. The notebook defines every term used here and explains each
-step; this file is the same code without the explanations.
+step. This file is the same code without the explanations.
 
 R_y(theta)|0> and R_x(theta)|0> have the same Z-basis probability,
 P(1) = sin^2(theta/2), so a Z-basis measurement cannot tell them apart. In
@@ -13,12 +13,12 @@ both gates and measures in both bases.
 
 The recipe
 ----------
-    Encoding   every qubit starts in |0>; nothing else is needed.
+    Encoding   every qubit starts in |0>. Nothing else is needed.
     Operator   R_y(theta) or R_x(theta), then a Z-basis or an X-basis
                measurement (H first): four circuits, each with the single
                parameter theta.
-    Execution  transpile each circuit once, with theta still a placeholder;
-               each PUB is (circuit, THETA_VALUES), so four PUBs carry all 36
+    Execution  transpile each circuit once, with theta still a placeholder.
+               Each PUB is (circuit, THETA_VALUES), so four PUBs carry all 36
                runs in one Sampler job.
     Analysis   a table of measured probabilities next to the predictions, for
                each angle.
@@ -35,6 +35,8 @@ from qiskit.circuit import Parameter
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
+
+SEED = 1  # one seed for every random choice in this script
 
 THETA = Parameter("theta")
 # One row per point of the sweep, one column per parameter.
@@ -53,7 +55,7 @@ def rotation_circuit(gate, basis):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     print("Every qubit starts in |0>, which is the starting state here.")
@@ -64,7 +66,8 @@ def main():
     print(circuits[("ry", "X")].draw("text"))
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(
@@ -72,7 +75,7 @@ def main():
         )
         pubs = [(pass_manager.run(c), THETA_VALUES) for c in circuits.values()]
         job = target.sampler.run(pubs, shots=args.shots)
-        # None if a hardware job failed or you stopped waiting.
+        # wait() returns None if a hardware job failed or you stopped waiting.
         results[target.label] = target.wait(job)
         print(f"{target.label}: ran {len(pubs)} PUBs of {len(THETA_VALUES)} angles")
 

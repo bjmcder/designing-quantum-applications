@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Notebook 10, the experiment: Bell states, product states and a mixture.
+"""Notebook 10, the experiment: Bell states, product states, and a mixture.
 
 This script runs the experiment from notebooks/10_Bell_States.ipynb from the
 command line. The notebook defines every term used here and explains each
-step; this file is the same code without the explanations.
+step. This file is the same code without the explanations.
 
-We prepare the four Bell states and four product states (|00>, |11>, |++>
+We prepare the four Bell states and four product states (|00>, |11>, |++>,
 and |0+>), look at their counts in the Z and X bases with the Sampler,
-measure the three correlators <ZZ>, <XX> and <YY> with the Estimator, and add
+measure the three correlators <ZZ>, <XX>, and <YY> with the Estimator, and add
 the coin-flip mixture of |00> and |11> as a control. The entanglement witness
 S = |<ZZ>| + |<XX>| + |<YY>| is 3 for every Bell state and at most 1 for
 every product state and for the mixture.
@@ -17,13 +17,13 @@ qubit 0 starts as 1 and qubit 1 as 0.
 
 The recipe
 ----------
-    Encoding   the Bell states from X gates, then H on qubit 0 and CX; the
+    Encoding   the Bell states from X gates, then H on qubit 0 and CX. The
                product states from X and H gates. The mixture combines the
                results of |00> and |11>, half weight each.
     Operator   for the Sampler, a Z-basis measurement, or H on both qubits
-               followed by one (the X basis); for the Estimator, the three
+               followed by one (the X basis). For the Estimator, the three
                correlators.
-    Execution  one Sampler job with two PUBs per state; one Estimator job with
+    Execution  one Sampler job with two PUBs per state. One Estimator job with
                one PUB per state that carries all three correlators.
     Analysis   the counts in both bases, then the correlators and S with its
                standard error. A state is declared entangled when S is above
@@ -41,6 +41,8 @@ from qiskit.quantum_info import SparsePauliOp, Statevector
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
+
+SEED = 1  # one seed for every random choice in this script
 
 BELL_INPUT = {"Phi+": "00", "Phi-": "01", "Psi+": "10", "Psi-": "11"}
 
@@ -98,7 +100,7 @@ def report(name, ev, std, ideal_s):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     names = list(BELL_INPUT) + ["|00>", "|11>", "|++>", "|0+>"]
@@ -119,7 +121,8 @@ def main():
         print(f"{name:6s} " + " ".join(f"{v:+6.2f}" for v in values))
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     sampler_results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(
@@ -140,7 +143,7 @@ def main():
     estimator_results = {}
     for target in targets:
         if sampler_results[target.label] is None:
-            continue  # the Sampler job failed; do not submit another
+            continue  # the Sampler job failed, so do not submit another
         pass_manager = generate_preset_pass_manager(
             backend=target.backend, optimization_level=1
         )
@@ -150,6 +153,7 @@ def main():
             isa_observables = [obs.apply_layout(isa.layout) for obs in observables]
             estimator_pubs.append((isa, isa_observables))
         print(f"{target.label}: {len(estimator_pubs)} Estimator PUBs in one job")
+        # wait() returns None if a hardware job failed or you stopped waiting.
         estimator_results[target.label] = target.wait(
             target.estimator.run(estimator_pubs, precision=args.precision)
         )

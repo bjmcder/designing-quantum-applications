@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/03_Encodings.ipynb from the
 command line. The notebook defines every term used here and explains each
-step; this file is the same code without the explanations.
+step. This file is the same code without the explanations.
 
 The values m = 0, ..., 7 are stored three ways: binary and Gray code on 3
 qubits, and one-hot (unary) on 8 qubits. The neighbor step E_m exchanges the
@@ -15,12 +15,12 @@ Every shot should decode to m + 1. The CX cost of E_m differs by encoding:
 The recipe
 ----------
     Encoding   prepare the code of m with NOT gates.
-    Operator   the neighbor step E_m, then measure every qubit; the table of
-               CX gates each E_m needs, and a check that it exchanges the
+    Operator   the neighbor step E_m, then measure every qubit. Also the table
+               of CX gates each E_m needs, and a check that it exchanges the
                two codes.
-    Execution  transpile for each target; all the circuits go into one job.
-    Analysis   decode each shot as correct (m + 1), wrong (another value) or
-               invalid (no value; only possible for one-hot), and report the
+    Execution  transpile for each target. All the circuits go into one job.
+    Analysis   decode each shot as correct (m + 1), wrong (another value), or
+               invalid (no value, only possible for one-hot), and report the
                average one-hot penalty (w - 1)^2. On the simulator every shot
                is correct.
 
@@ -36,6 +36,8 @@ from qiskit.quantum_info import Operator
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
+
+SEED = 1  # one seed for every random choice in this script
 
 np.set_printoptions(precision=3, suppress=True)
 
@@ -135,7 +137,7 @@ def prepare(code):
 
 
 def print_cx_costs():
-    """Print the CX gates each neighbor step needs; '!' marks a failed check."""
+    """Print the CX gates each neighbor step needs. '!' marks a failed check."""
     reference = generate_preset_pass_manager(
         basis_gates=["cx", "rz", "sx", "x"], optimization_level=1
     )
@@ -145,7 +147,7 @@ def print_cx_costs():
         row = []
         for m in range(N - 1):
             step = neighbor_step(encoding, m)
-            # For one-hot only the valid codes matter;
+            # For one-hot only the valid codes matter.
             # SWAP also moves some invalid patterns.
             check_all = encoding != "one-hot"
             ok = is_exchange(step, encode(m), encode(m + 1), check_all=check_all)
@@ -155,7 +157,7 @@ def print_cx_costs():
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     for m in range(N):
@@ -176,7 +178,8 @@ def main():
     print(len(circuits), "circuits")
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(

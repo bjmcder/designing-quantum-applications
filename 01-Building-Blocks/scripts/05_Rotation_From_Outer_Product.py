@@ -3,7 +3,7 @@
 
 This script runs the experiment from
 notebooks/05_Rotation_From_Outer_Product.ipynb from the command line. The
-notebook defines every term used here and explains each step; this file is the
+notebook defines every term used here and explains each step. This file is the
 same code without the explanations.
 
 For a start state |psi> and a goal state |phi>, the two-state gate
@@ -11,16 +11,18 @@ For a start state |psi> and a goal state |phi>, the two-state gate
     U = |phi><psi| + |phi_perp><psi_perp|
 
 takes |psi> to |phi>. We test it on three cases: |0> -> |+>, |+> -> |-i>, and
-a generic pair with Bloch angles (theta, phi) = (1.0, 0.5) for the start and
-(2.2, -1.3) for the goal. Each case runs V_psi, then U, then V_phi^dagger,
-then a Z-basis measurement, so a correct U gives 0 on every shot. The control
-circuit leaves out U; it gives 0 with probability equal to the overlap
+a generic pair with Bloch angles (vartheta, varphi) = (1.0, 0.5) for the
+start and (2.2, -1.3) for the goal. These are the polar and azimuthal angles
+on the Bloch sphere, not gate angles. Each case runs V_psi, then U, then
+V_phi^dagger, then a Z-basis measurement, so a correct U gives 0 on every
+shot. The control
+circuit leaves out U. It gives 0 with probability equal to the overlap
 |<phi|psi>|^2.
 
 The recipe
 ----------
     Encoding   V_psi prepares the start state |psi> from |0>.
-    Operator   U, then V_phi^dagger, which maps the goal back to |0>; the
+    Operator   U, then V_phi^dagger, which maps the goal back to |0>. The
                control circuit leaves out U.
     Execution  transpile for each target, one PUB per circuit, one Sampler job.
     Analysis   P(0) for each circuit next to the ideal value: 1 with U, the
@@ -39,6 +41,8 @@ from qiskit.quantum_info import Statevector
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
+
+SEED = 1  # one seed for every random choice in this script
 
 np.set_printoptions(precision=3, suppress=True)
 
@@ -63,7 +67,10 @@ def prepare_matrix(state):
 
 
 def bloch_state(theta, phi):
-    """cos(theta/2)|0> + e^(i phi) sin(theta/2)|1>"""
+    """cos(theta/2)|0> + e^(i phi) sin(theta/2)|1>
+
+    Here theta is the Bloch polar angle (vartheta in the text), not a gate angle.
+    """
     return np.array([np.cos(theta / 2), np.exp(1j * phi) * np.sin(theta / 2)])
 
 
@@ -83,7 +90,7 @@ def build_circuit(start, goal, rotate):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     cases = {
@@ -115,7 +122,8 @@ def main():
     print(circuits["|0> -> |+> with U"].draw("text"))
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(
@@ -129,7 +137,7 @@ def main():
         )
         pubs = [(isa,) for isa in isa_circuits.values()]
         job = target.sampler.run(pubs, shots=args.shots)
-        # None if a hardware job failed or you stopped waiting.
+        # wait() returns None if a hardware job failed or you stopped waiting.
         results[target.label] = target.wait(job)
 
     banner("Analysis")

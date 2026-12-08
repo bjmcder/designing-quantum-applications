@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Notebook 01, the experiment: I, X, X X and Z on each basis state.
+"""Notebook 01, the experiment: I, X, X X, and Z on each basis state.
 
 This script runs the experiment from notebooks/01_One_Bit_Operators.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
-We apply four operators, I, X, X X and Z, to each of the basis states |0> and
-|1>, measure, and compare the counts with the predictions: I, X X and Z leave
+We apply four operators, I, X, X X, and Z, to each of the basis states |0> and
+|1>, measure, and compare the counts with the predictions: I, X X, and Z leave
 the bit's value unchanged, and X flips it. The operators are built from
 creation and annihilation, a_dag = |1><0| and a = |0><1|:
 
@@ -16,7 +16,7 @@ creation and annihilation, a_dag = |1><0| and a = |0><1|:
 The recipe
 ----------
     Encoding   start in |0>, or apply NOT (X) first to start in |1>.
-    Operator   the gate sequences id, x, x x and z; Qiskit's Operator class
+    Operator   the gate sequences id, x, x x, and z. Qiskit's Operator class
                checks each circuit's matrix against the one derived from a
                and a_dag.
     Execution  transpile for each target, one PUB per circuit, one Sampler job.
@@ -35,6 +35,8 @@ from qiskit.quantum_info import Operator
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
+
+SEED = 1  # one seed for every random choice in this script
 
 np.set_printoptions(precision=3, suppress=True)
 
@@ -68,12 +70,12 @@ def build_circuit(start_bit, gate_names, measure=True):
 
 
 def predicted_bit(start_bit, label):
-    """Return the bit that I, X X and Z keep and that X flips."""
+    """Return the bit that "I", "X X", and "Z" keep and that "X" flips."""
     return 1 - start_bit if label == "X" else start_bit
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     print("Start in |0>, or apply NOT first to start in |1>.")
@@ -98,7 +100,8 @@ def main():
         print(f"start |{start_bit}>, apply {label:4s} -> predicted bit {prediction}")
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(

@@ -3,7 +3,7 @@
 
 This script runs the experiment from notebooks/06_Interference_H_vs_SX.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
 H and SX (sqrt(X)) each take |0> to a state that gives 0 or 1 with probability
 1/2 in the Z basis, so one Z measurement cannot tell them apart. Applying each
@@ -14,9 +14,9 @@ SX|0> is |-i> up to a global phase and returns 1 on every shot, while H|0> =
 
 The recipe
 ----------
-    Encoding   every circuit starts from |0>; the state is made by H or SX,
+    Encoding   every circuit starts from |0>. The state is made by H or SX,
                once or twice.
-    Operator   six circuits: H, SX, H H and SX SX measured in the Z basis, and
+    Operator   six circuits: H, SX, H H, and SX SX measured in the Z basis, and
                H and SX measured in the Y basis (S-dagger, then H, then
                measure). Barriers keep the transpiler from canceling H H or
                merging SX SX into X.
@@ -36,6 +36,8 @@ from qiskit.quantum_info import Statevector
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
+
+SEED = 1  # one seed for every random choice in this script
 
 np.set_printoptions(precision=3, suppress=True)
 
@@ -67,10 +69,10 @@ def show(z):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
-    print("Every circuit starts from |0>; H or SX, once or twice, makes the state.")
+    print("Every circuit starts from |0>. H or SX, once or twice, makes the state.")
 
     banner("Operator")
     circuits = {
@@ -92,7 +94,8 @@ def main():
         print(f"  {name:12s} amplitudes {amplitudes:20s}  P(0) = {ideal_p0[name]:.3f}")
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(
@@ -104,7 +107,7 @@ def main():
             print(f"  {name:12s} {dict(isa.count_ops())}")
         pubs = [(isa,) for isa in isa_circuits.values()]
         job = target.sampler.run(pubs, shots=args.shots)
-        # None if a hardware job failed or you stopped waiting.
+        # wait() returns None if a hardware job failed or you stopped waiting.
         results[target.label] = target.wait(job)
 
     banner("Analysis")

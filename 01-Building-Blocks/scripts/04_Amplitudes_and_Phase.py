@@ -3,10 +3,10 @@
 
 This script runs the experiment from notebooks/04_Amplitudes_and_Phase.ipynb
 from the command line. The notebook defines every term used here and explains
-each step; this file is the same code without the explanations.
+each step. This file is the same code without the explanations.
 
-Four states, |0>, |+>, |-> and |+i>, are measured twice each: once directly
-in the Z basis, and once after one more H. Measured directly, |+>, |-> and
+Four states, |0>, |+>, |->, and |+i>, are measured twice each: once directly
+in the Z basis, and once after one more H. Measured directly, |+>, |->, and
 |+i> all give about 50/50, as the Born rule predicts. After one more H, |+>
 returns 0 on every shot and |-> returns 1 on every shot, which rules out the
 picture of a qubit as a coin that is secretly 0 or 1. |+i> then H still gives
@@ -14,7 +14,7 @@ picture of a qubit as a coin that is secretly 0 or 1. |+i> then H still gives
 
 The recipe
 ----------
-    Encoding   |+> = H|0>, |-> = Z H|0>, |+i> = S H|0>; in a circuit the
+    Encoding   |+> = H|0>, |-> = Z H|0>, |+i> = S H|0>. In a circuit the
                first gate applied is written first, so Z H|0> is h then z.
                Statevector gives the exact amplitudes and P(0).
     Operator   nothing (measure directly), or a barrier and one more H. Both
@@ -35,6 +35,8 @@ from qiskit.quantum_info import Statevector
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from _runtime import banner, get_targets, make_parser
+
+SEED = 1  # one seed for every random choice in this script
 
 np.set_printoptions(precision=3, suppress=True)
 
@@ -66,7 +68,7 @@ def show(z):
 
 
 def main():
-    args = make_parser(__doc__).parse_args()
+    args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
     circuits = {}
@@ -84,10 +86,11 @@ def main():
         print(f"  {label:12s} {amplitudes:20s}  P(0) = {ideal_p0[label]:.3f}")
 
     banner("Operator")
-    print("Nothing (measure directly), or one more H; both end in a Z measurement.")
+    print("Nothing (measure directly), or one more H. Both end in a Z measurement.")
 
     banner("Execution")
-    targets = get_targets(args)
+    rng = np.random.default_rng(args.seed)
+    targets = get_targets(args, rng)
     results = {}
     for target in targets:
         pass_manager = generate_preset_pass_manager(
