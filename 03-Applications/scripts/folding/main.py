@@ -25,6 +25,7 @@ from execution import run
 from ops import auto_grid
 
 RESULTS = Path(__file__).parent / "results"
+SEED = 1
 HARDWARE_BACKEND = "ibm_rensselaer"
 IGNORE_BACKEND = (
     "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
@@ -79,7 +80,12 @@ def main() -> int:
     )
     parser.add_argument("--shots", type=int, default=4096)
     parser.add_argument("--maxiter", type=int, default=150)
-    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=SEED,
+        help="Seed of every random choice on the simulator.",
+    )
     parser.add_argument(
         "--top", type=int, default=10, help="Conformations to list."
     )
@@ -118,7 +124,7 @@ def main() -> int:
         args.starts,
         args.shots,
         args.maxiter,
-        args.seed,
+        seed=args.seed,
     )
 
     RESULTS.mkdir(exist_ok=True)

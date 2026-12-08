@@ -13,6 +13,11 @@ and the counts go to analysis.py.
 Called from main.py. With no backend name it runs on the Aer simulator.
 With one it runs on IBM hardware inside a single Session, with the default
 saved IBM account.
+
+Seeds: main.py passes one seed (SEED = 1 by default). One generator made from
+it gives the transpiler seed, the starting angles, and a child seed for
+every Aer Estimator PUB and every Aer Sampler call, so a rerun prints the
+same numbers. A hardware run is never reproducible by seed.
 """
 
 import time
@@ -20,6 +25,9 @@ import time
 import numpy as np
 from encoding import build_ansatz
 from ops import build_hamiltonian
+from qiskit.primitives import PrimitiveResult
+from qiskit.primitives.containers.estimator_pub import EstimatorPub
+from qiskit.primitives.primitive_job import PrimitiveJob
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
 from qiskit_aer.primitives import EstimatorV2 as AerEstimator
@@ -27,18 +35,82 @@ from qiskit_aer.primitives import SamplerV2 as AerSampler
 from scipy.optimize import minimize
 
 
-def get_primitives(backend_name: str | None):
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator."""
+    return int(rng.integers(2**31 - 1))
+
+
+class SeededEstimator(AerEstimator):
+    """Aer EstimatorV2 that gives every PUB its own seed from ``rng``.
+
+    With one fixed seed, Aer would add the same noise to every energy. A new
+    seed per PUB, drawn in program order, keeps the noise independent from
+    one evaluation to the next and still makes a rerun print the same numbers.
+    """
+
+    def __init__(self, rng: np.random.Generator, *, options=None):
+        super().__init__(options=options)
+        self._rng = rng
+
+    def run(self, pubs, *, precision=None):
+        if precision is None:
+            precision = self.options.default_precision
+        coerced = [EstimatorPub.coerce(pub, precision) for pub in pubs]
+        self._validate_pubs(coerced)
+        seeds = [child_seed(self._rng) for _ in coerced]
+        job = PrimitiveJob(self._run_seeded, coerced, seeds)
+        job._submit()
+        return job
+
+    def _run_seeded(self, pubs, seeds):
+        results = []
+        for pub, seed in zip(pubs, seeds):
+            options = {
+                "default_precision": self.options.default_precision,
+                "backend_options": dict(self.options.backend_options),
+                "run_options": {
+                    **self.options.run_options,
+                    "seed_simulator": seed,
+                },
+            }
+            results.append(AerEstimator(options=options)._run_pub(pub))
+        return PrimitiveResult(results, metadata={"version": 2})
+
+
+class SeededSampler(AerSampler):
+    """Aer SamplerV2 that takes a fresh seed from ``rng`` on every run() call."""
+
+    def __init__(
+        self, rng: np.random.Generator, *, default_shots=1024, options=None
+    ):
+        super().__init__(default_shots=default_shots, options=options)
+        self._rng = rng
+        self._init_options = options
+
+    def run(self, pubs, *, shots=None):
+        # A new inner sampler per call fixes the seed now, in program order.
+        inner = AerSampler(
+            default_shots=self.default_shots,
+            seed=child_seed(self._rng),
+            options=self._init_options,
+        )
+        return inner.run(pubs, shots=shots)
+
+
+def get_primitives(backend_name: str | None, rng: np.random.Generator):
     """Create the backend, the Estimator, the Sampler and, on hardware, a Session.
 
     Args:
         backend_name: IBM backend name, or None for the Aer simulator.
+        rng: The run's generator. The Aer primitives draw their seeds
+            from it. Hardware ignores it.
 
     Returns:
         (backend, estimator, sampler, session). The session is None on the
         simulator.
     """
     if backend_name is None:
-        return AerSimulator(), AerEstimator(), AerSampler(), None
+        return AerSimulator(), SeededEstimator(rng), SeededSampler(rng), None
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
     # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import (
@@ -93,7 +165,8 @@ def run(
     starts=3,
     shots=4096,
     maxiter=150,
-    seed=1,
+    *,
+    seed,
 ) -> dict:
     """Optimize the QAOA circuit, sample it, and return the results.
 
@@ -105,7 +178,8 @@ def run(
         starts: Random restarts of the optimizer.
         shots: Shots per energy estimate and for the final sampling.
         maxiter: Maximum optimizer iterations per restart.
-        seed: Seed for the random starting angles.
+        seed: Seed of the run's generator: the transpiler seed, the
+            starting angles, and the seeds of the Aer Estimator and Sampler.
 
     Returns:
         The problem, the settings, the energy history of every restart, the
@@ -113,9 +187,12 @@ def run(
     """
     hamiltonian = build_hamiltonian(dist)
     ansatz = build_ansatz(hamiltonian, reps)
-    backend, estimator, sampler, session = get_primitives(backend_name)
+    rng = np.random.default_rng(seed)
+    backend, estimator, sampler, session = get_primitives(backend_name, rng)
 
-    pm = generate_preset_pass_manager(backend=backend, optimization_level=3)
+    pm = generate_preset_pass_manager(
+        backend=backend, optimization_level=3, seed_transpiler=child_seed(rng)
+    )
     # Transpile once: pick physical qubits and rewrite the gates into the
     # backend's native set. The angles stay symbolic, so this serves every
     # step of the loop. The Hamiltonian must follow the same qubit layout.
@@ -126,7 +203,6 @@ def run(
         f"{isa.num_nonlocal_gates()} two-qubit gates on {backend.name}"
     )
 
-    rng = np.random.default_rng(seed)
     t0 = time.perf_counter()
     best, history = None, []
     try:

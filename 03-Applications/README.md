@@ -74,7 +74,7 @@ Every notebook and every script runs on the Aer simulator by default. Each one h
 
 With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token (see `00-Setup-Start-Here`). These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
 
-A run on hardware is never reproducible by seed, because the device adds its own noise.
+Each notebook and each `main.py` also has one constant, `SEED = 1`. Every random choice on the simulator comes from it: the random starting angles, the shot noise, and the random choices of the transpiler. A second run therefore prints the same numbers. The script option `--seed` changes it. The folding and traveling-salesman runs draw everything from one generator. The deuteron and hydrogen runs use one generator for the shot noise, and they start a new generator from `SEED` for the starting angles of each (mapping, ansatz) pair, so that every pair gets the same starting angles. A run on hardware is never reproducible by seed, because the device adds its own noise.
 
 ## Where each term is defined
 
