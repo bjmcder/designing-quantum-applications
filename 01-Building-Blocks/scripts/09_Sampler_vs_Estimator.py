@@ -10,14 +10,14 @@ measure the observable O = Z + X, whose exact expectation value is
 cos(theta) + sin(theta): first with the Sampler, combining counts by hand,
 then with the Estimator. A second Estimator PUB measures the penalty
 Hamiltonian (I + Z1 Z0)/2 of Notebook 08 in the state |++>, made by an H on
-each qubit; its exact expectation value is 0.5.
+each qubit. Its exact expectation value is 0.5.
 
 The recipe
 ----------
-    Encoding   Ry(theta)|0>, with theta a circuit parameter; and |++>.
+    Encoding   Ry(theta)|0>, with theta a circuit parameter, and |++>.
     Operator   Z + X and the penalty Hamiltonian, as SparsePauliOps.
     Execution  part A: two Sampler circuits, one measuring Z and one with an H
-               before the measurement (the X basis); part B: the Estimator,
+               before the measurement (the X basis). Part B: the Estimator,
                on the unmeasured circuits with each observable laid out to
                match.
     Analysis   each measured value with its standard error, next to the exact
@@ -109,7 +109,7 @@ def main():
     estimator_results = {}
     for target in targets:
         if sampler_results[target.label] is None:
-            continue  # the Sampler job failed; do not submit another
+            continue  # the Sampler job failed, so do not submit another
         pass_manager = generate_preset_pass_manager(
             backend=target.backend, optimization_level=1
         )

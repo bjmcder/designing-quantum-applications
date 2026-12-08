@@ -5,7 +5,7 @@ This script runs the experiment from notebooks/08_Pauli_Sums.ipynb from the
 command line. The notebook defines every term used here and explains each
 step. This file is the same code without the explanations.
 
-Choose exactly one of three options, numbered 0, 1 and 2, with costs
+Choose exactly one of three options, numbered 0, 1, and 2, with costs
 w = (3, 1, 2). Store the choice one-hot: bit k is 1 when option k is chosen.
 The cost of a bitstring is the cost of what it chooses plus a penalty, with
 weight lambda = 4, for not choosing exactly one:
@@ -18,7 +18,7 @@ ground-state bitstring has the lowest cost of all the bitstrings it returns.
 
 The recipe
 ----------
-    Encoding   one-hot over three bits; prepare the ground state with X gates,
+    Encoding   one-hot over three bits. Prepare the ground state with X gates,
                or every bitstring at once with an H on each qubit.
     Operator   n_k = (I - Z_k)/2 substituted into C(x), as a SparsePauliOp.
     Execution  transpile for each target, one PUB per circuit, one Sampler job.
@@ -47,7 +47,7 @@ LAMBDA = 4
 
 
 def number_op(k, num_qubits=NUM_BITS):
-    """n_k = (I - Z_k)/2 as a SparsePauliOp; label character -1-k is qubit k."""
+    """n_k = (I - Z_k)/2 as a SparsePauliOp. Label character -1-k is qubit k."""
     label = ["I"] * num_qubits
     label[-1 - k] = "Z"
     return SparsePauliOp.from_list([("I" * num_qubits, 0.5), ("".join(label), -0.5)])
@@ -83,7 +83,7 @@ def main():
     args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
-    print("One-hot over three bits: the valid bitstrings are 001, 010 and 100.")
+    print("One-hot over three bits: the valid bitstrings are 001, 010, and 100.")
 
     banner("Operator")
     identity = SparsePauliOp("I" * NUM_BITS)
@@ -126,7 +126,7 @@ def main():
         print(f"{target.label}: ran {len(pubs)} PUBs")
 
     banner("Analysis")
-    print("Expected: every 'ground' shot costs 1.0; the 'all' average is near")
+    print("Expected: every 'ground' shot costs 1.0, and the 'all' average is near")
     print(f"the mean of the diagonal, {diagonal.sum():.0f}/8 = {diagonal.mean():.1f}.")
     for label, result in results.items():
         if result is None:

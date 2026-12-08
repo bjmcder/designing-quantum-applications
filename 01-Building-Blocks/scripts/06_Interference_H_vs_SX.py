@@ -14,9 +14,9 @@ SX|0> is |-i> up to a global phase and returns 1 on every shot, while H|0> =
 
 The recipe
 ----------
-    Encoding   every circuit starts from |0>; the state is made by H or SX,
+    Encoding   every circuit starts from |0>. The state is made by H or SX,
                once or twice.
-    Operator   six circuits: H, SX, H H and SX SX measured in the Z basis, and
+    Operator   six circuits: H, SX, H H, and SX SX measured in the Z basis, and
                H and SX measured in the Y basis (S-dagger, then H, then
                measure). Barriers keep the transpiler from canceling H H or
                merging SX SX into X.
@@ -72,7 +72,7 @@ def main():
     args = make_parser(__doc__, seed=SEED).parse_args()
 
     banner("Encoding")
-    print("Every circuit starts from |0>; H or SX, once or twice, makes the state.")
+    print("Every circuit starts from |0>. H or SX, once or twice, makes the state.")
 
     banner("Operator")
     circuits = {

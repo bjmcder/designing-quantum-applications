@@ -5,9 +5,9 @@ This script runs the experiment from notebooks/02_Reversible_Logic.ipynb
 from the command line. The notebook defines every term used here and explains
 each step. This file is the same code without the explanations.
 
-We run CX, SWAP, CCX and the oracle U_f for f(x1, x0) = x1 AND NOT x0 on
+We run CX, SWAP, CCX, and the oracle U_f for f(x1, x0) = x1 AND NOT x0 on
 every input bitstring and compare the measured truth tables with the ideal
-ones. Each gate is first built from a, a_dag, n and n_bar and checked against
+ones. Each gate is first built from a, a_dag, n, and n_bar and checked against
 Qiskit's gate:
 
     CX   = n_bar_0 + n_0 X_1
@@ -17,9 +17,9 @@ Qiskit's gate:
 The recipe
 ----------
     Encoding   prepare each input bitstring with NOT gates.
-    Operator   the gate as a circuit, and the classical rule it should follow;
-               also the number of CX gates each operation costs.
-    Execution  transpile for each target; all the circuits go into one job.
+    Operator   the gate as a circuit, and the classical rule it should follow,
+               and also the number of CX gates each operation costs.
+    Execution  transpile for each target. All the circuits go into one job.
     Analysis   for each gate, the truth table: input, most frequent output,
                ideal output, and the fraction of shots on the ideal output,
                which should be 1.000 on the simulator.
@@ -78,7 +78,7 @@ def derived_matrices():
 
 
 def oracle_circuit():
-    """U_f for f(x1, x0) = x1 AND NOT x0; input on qubits 0, 1, ancilla on qubit 2."""
+    """U_f for f(x1, x0) = x1 AND NOT x0. Input on qubits 0 and 1, ancilla on qubit 2."""
     circuit = QuantumCircuit(3, name="U_f")
     circuit.x(0)
     circuit.ccx(0, 1, 2)

@@ -17,7 +17,7 @@ transformation multiplies the state by (-1)^x1.
 
 The recipe
 ----------
-    Encoding   a NOT on qubit 1 when orbital 1 is occupied; then H on qubit 0,
+    Encoding   a NOT on qubit 1 when orbital 1 is occupied. Then H on qubit 0,
                CX from qubit 0 to qubit 2, and a NOT on qubit 2, which give
                (|1 x1 0> + |0 x1 1>)/sqrt(2).
     Operator   the two energies as SparsePauliOps. Qiskit labels put qubit 0

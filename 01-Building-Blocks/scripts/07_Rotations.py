@@ -13,12 +13,12 @@ both gates and measures in both bases.
 
 The recipe
 ----------
-    Encoding   every qubit starts in |0>; nothing else is needed.
+    Encoding   every qubit starts in |0>. Nothing else is needed.
     Operator   R_y(theta) or R_x(theta), then a Z-basis or an X-basis
                measurement (H first): four circuits, each with the single
                parameter theta.
-    Execution  transpile each circuit once, with theta still a placeholder;
-               each PUB is (circuit, THETA_VALUES), so four PUBs carry all 36
+    Execution  transpile each circuit once, with theta still a placeholder.
+               Each PUB is (circuit, THETA_VALUES), so four PUBs carry all 36
                runs in one Sampler job.
     Analysis   a table of measured probabilities next to the predictions, for
                each angle.

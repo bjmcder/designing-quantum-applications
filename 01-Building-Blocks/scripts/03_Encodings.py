@@ -15,12 +15,12 @@ Every shot should decode to m + 1. The CX cost of E_m differs by encoding:
 The recipe
 ----------
     Encoding   prepare the code of m with NOT gates.
-    Operator   the neighbor step E_m, then measure every qubit; the table of
-               CX gates each E_m needs, and a check that it exchanges the
+    Operator   the neighbor step E_m, then measure every qubit. Also the table
+               of CX gates each E_m needs, and a check that it exchanges the
                two codes.
-    Execution  transpile for each target; all the circuits go into one job.
-    Analysis   decode each shot as correct (m + 1), wrong (another value) or
-               invalid (no value; only possible for one-hot), and report the
+    Execution  transpile for each target. All the circuits go into one job.
+    Analysis   decode each shot as correct (m + 1), wrong (another value), or
+               invalid (no value, only possible for one-hot), and report the
                average one-hot penalty (w - 1)^2. On the simulator every shot
                is correct.
 
@@ -137,7 +137,7 @@ def prepare(code):
 
 
 def print_cx_costs():
-    """Print the CX gates each neighbor step needs; '!' marks a failed check."""
+    """Print the CX gates each neighbor step needs. '!' marks a failed check."""
     reference = generate_preset_pass_manager(
         basis_gates=["cx", "rz", "sx", "x"], optimization_level=1
     )
@@ -147,7 +147,7 @@ def print_cx_costs():
         row = []
         for m in range(N - 1):
             step = neighbor_step(encoding, m)
-            # For one-hot only the valid codes matter;
+            # For one-hot only the valid codes matter.
             # SWAP also moves some invalid patterns.
             check_all = encoding != "one-hot"
             ok = is_exchange(step, encode(m), encode(m + 1), check_all=check_all)

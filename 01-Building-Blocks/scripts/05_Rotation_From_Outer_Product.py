@@ -14,13 +14,13 @@ takes |psi> to |phi>. We test it on three cases: |0> -> |+>, |+> -> |-i>, and
 a generic pair with Bloch angles (theta, phi) = (1.0, 0.5) for the start and
 (2.2, -1.3) for the goal. Each case runs V_psi, then U, then V_phi^dagger,
 then a Z-basis measurement, so a correct U gives 0 on every shot. The control
-circuit leaves out U; it gives 0 with probability equal to the overlap
+circuit leaves out U. It gives 0 with probability equal to the overlap
 |<phi|psi>|^2.
 
 The recipe
 ----------
     Encoding   V_psi prepares the start state |psi> from |0>.
-    Operator   U, then V_phi^dagger, which maps the goal back to |0>; the
+    Operator   U, then V_phi^dagger, which maps the goal back to |0>. The
                control circuit leaves out U.
     Execution  transpile for each target, one PUB per circuit, one Sampler job.
     Analysis   P(0) for each circuit next to the ideal value: 1 with U, the
