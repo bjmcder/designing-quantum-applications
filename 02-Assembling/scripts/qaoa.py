@@ -4,8 +4,10 @@
 The problem
 -----------
 Given a graph, split its nodes into two groups so that as many edges as
-possible connect one group to the other. An edge that crosses between the
-groups is "cut". This is Max-Cut. Checking every split costs 2^n, and no
+possible connect one group to the other. An edge is "cut" when its two nodes
+are in different groups. A split of the nodes into two groups is also called
+a cut, and its size is the number of edges that it cuts. Finding a cut of the
+largest size (the "max cut") is Max-Cut. Checking every split costs 2^n, and no
 known classical algorithm solves Max-Cut exactly in time that grows only
 polynomially with the graph size. QAOA is a quantum heuristic that looks for
 a good (not always perfect) split.
@@ -78,13 +80,12 @@ choose how the hardware jobs are grouped (default: session).
 
 import itertools
 import json
-import os
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
-from _common import SeededEstimator, SeededSampler, connect, make_parser
+from _common import SeededEstimator, SeededSampler, connect, display_path, make_parser
 from qiskit import QuantumCircuit
 from qiskit.circuit import ParameterVector
 from qiskit.quantum_info import SparsePauliOp
@@ -243,7 +244,8 @@ def best_of_starts(
 ) -> dict:
     """Run the optimizer from several random starts and keep the lowest energy.
 
-    The angle landscape has several valleys, so one start can settle in a poor
+    The angle landscape can have valleys of different depths (for p >= 2, and
+    on the house graph even for p = 1), so one start can settle in a poor
     one. Cost angles gamma come first, then mixer angles beta. The returned
     dict is the best run's, plus ``start_energies``: the best energy of every
     start, so you can see how much the starting point mattered.
@@ -318,7 +320,7 @@ def save_results(outdir: Path, args, max_cut: int, records: dict) -> Path:
         "layers": records,
     }
     path.write_text(json.dumps(payload, indent=2))
-    print(f"Saved {os.path.relpath(path)}")
+    print(f"Saved {display_path(path)}")
     return path
 
 
@@ -386,7 +388,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     out = outdir / "qaoa_comparison.png"
     fig.savefig(out, dpi=150)
-    print(f"Saved {os.path.relpath(out)}")
+    print(f"Saved {display_path(out)}")
     if show:
         plt.show()
     return 0
