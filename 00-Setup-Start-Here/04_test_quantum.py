@@ -7,8 +7,8 @@ post-processing of raw shot data into counts. No plotting here.
 
 Run with no arguments to run only on the local Aer simulator. Add --hardware
 to also run the same circuit on the IBM backend of the class. Every course
-script and notebook uses the same rule: the simulator by default, hardware
-only when you ask for it.
+script and notebook that runs circuits uses the same rule: the simulator by
+default, hardware only when you ask for it.
 
 The hardware queue can be long, so while it waits this script prints a
 status and queue update every few seconds (see --poll-interval). The job ID is
