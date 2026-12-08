@@ -177,6 +177,7 @@ def make_parser(
     seed: int,
     hardware_help: str = ALSO_HARDWARE_HELP,
     poll_interval: bool = True,
+    shots_help: str | None = None,
 ) -> argparse.ArgumentParser:
     """Create an argument parser with the options every script shares.
 
@@ -189,6 +190,10 @@ def make_parser(
     hardware_help : str, optional
         Help text of --hardware. The two variational scripts run on hardware
         *instead of* Aer, so they pass their own text.
+    shots_help : str, optional
+        Help text of --shots. The Estimator scripts pass their own text,
+        because for the Estimator the setting is a precision, not a shot
+        count.
     poll_interval : bool, optional
         Add --poll-interval (default True). The two variational scripts wait
         for each Runtime job with ``job.result()`` and never poll, so they
@@ -208,7 +213,8 @@ def make_parser(
         "--shots",
         type=int,
         default=DEFAULT_SHOTS,
-        help=f"Shots (repeated runs) per circuit (default: {DEFAULT_SHOTS}).",
+        help=shots_help
+        or f"Shots (repeated runs) per circuit (default: {DEFAULT_SHOTS}).",
     )
     parser.add_argument(
         "--seed",

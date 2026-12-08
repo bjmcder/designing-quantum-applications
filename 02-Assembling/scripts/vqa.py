@@ -465,6 +465,10 @@ def main() -> int:
         "Simple VQE: compare two ansatzes on a small spin chain.",
         seed=SEED,
         poll_interval=False,
+        shots_help=(
+            "Sets the Estimator precision 1/sqrt(shots) (default: 4096). "
+            "It is not a shot count."
+        ),
         hardware_help=(
             "Run on IBM hardware instead of the Aer simulator (default: Aer). "
             "--mode chooses how the hardware jobs are grouped."

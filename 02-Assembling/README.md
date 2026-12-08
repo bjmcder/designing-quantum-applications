@@ -57,7 +57,7 @@ uv run python grover.py --help
 
 Like the Unit 1 scripts, the first six scripts run only on Aer by default. Pass `--hardware` to also run on hardware. The two variational scripts, `vqa.py` and `qaoa.py`, also run on Aer by default. With `--hardware` they run on hardware instead of Aer, and `--mode job`, `--mode session` (the default), or (for `vqa.py` only) `--mode batch` chooses how the hardware jobs are grouped.
 
-Every script accepts `--shots`, `--seed`, `--backend`, `--name` (saved account name), and `--hardware`. Without `--hardware`, `--backend` is ignored and the script says so. The first six scripts also accept `--poll-interval`. In `vqa.py` and `qaoa.py`, `--shots` only sets the Estimator precision $1/\sqrt{\text{shots}}$ (it is not a shot count). These flags are specific to each script:
+Every script accepts `--shots`, `--seed`, `--backend`, `--name` (saved account name), and `--hardware`. Without `--hardware`, `--backend` is ignored and the script says so. The first six scripts also accept `--poll-interval`. In `vqa.py`, `--shots` only sets the Estimator precision $1/\sqrt{\text{shots}}$ (it is not a shot count). In `qaoa.py`, it sets that precision for the optimizer loop and is a real shot count for the final sampling step. These flags are specific to each script:
 
 | Script | Extra flags |
 |---|---|

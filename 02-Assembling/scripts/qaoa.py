@@ -397,6 +397,10 @@ def main() -> int:
         "QAOA: Max-Cut on a small graph, comparing p = 1 and p = 2.",
         seed=SEED,
         poll_interval=False,
+        shots_help=(
+            "Sets the Estimator precision 1/sqrt(shots) in the optimizer loop, "
+            "and the number of shots of the final Sampler run (default: 4096)."
+        ),
         hardware_help=(
             "Run on IBM hardware instead of the Aer simulator (default: Aer). "
             "--mode chooses how the hardware jobs are grouped."
