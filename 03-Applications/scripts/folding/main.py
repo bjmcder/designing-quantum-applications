@@ -69,7 +69,11 @@ def main() -> int:
     parser.add_argument(
         "--grid",
         type=parse_grid,
-        help="Lattice size such as 2x3 (default: automatic).",
+        help=(
+            "Lattice size such as 2x3 (default: automatic). Bead 0 always "
+            "sits on an even site. On a grid with an odd number of sites, "
+            "such as 3x3, the best fold can be out of reach."
+        ),
     )
     parser.add_argument("--reps", type=int, default=2, help="QAOA layers.")
     parser.add_argument(

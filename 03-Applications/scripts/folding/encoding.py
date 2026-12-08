@@ -126,7 +126,12 @@ def coordinate_cardinality(n_beads: int, grid: tuple[int, ...]) -> list[int]:
 
     Consecutive beads sit on opposite colors of the checkerboard, so each bead
     can use only the sites of its own color. Bead 0 gets the larger color, the
-    one containing site (0, 0).
+    one containing site (0, 0). On a grid with an even number of sites the two
+    colors are mirror images, so no fold is lost. On a grid with an odd number
+    of sites, folds that start on an odd site cannot be encoded, and for some
+    sequences the best fold is one of them. For example, HPHPPHHP on 3x3 has a
+    best fold of energy -2, but the best fold that starts on an even site has
+    energy -1.
 
     Args:
         n_beads: Length of the chain.

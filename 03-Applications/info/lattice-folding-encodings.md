@@ -229,7 +229,12 @@ $$
 $$
 
 The first bead uses the ceiling, which is the larger (even) sublattice when the
-site count is odd. After that the entries alternate.
+site count is odd. After that the entries alternate. The course code always puts
+the first bead on the even sublattice. With an even site count the two
+sublattices are mirror images, so no fold is lost. With an odd site count, folds
+that start on an odd site cannot be encoded, and for some sequences the best fold
+is one of them (for example `HPHPPHHP` on $3\times3$: energy $-2$ on the full
+grid, $-1$ from an even start).
 
 Bitstring to conformation. Index the sites of each parity class $0,1,2,\dots$ in
 some fixed order, for example row-major. The code of bead $i$ (unary, binary, or
