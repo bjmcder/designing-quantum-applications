@@ -214,17 +214,18 @@ def fock_hamiltonian(distance: float) -> np.ndarray:
         A 16 x 16 complex matrix in hartree.
     """
     h, eri, e_nuc = molecular_integrals(distance)
-    a = [_annihilation(j) for j in range(N_SPIN_ORBITALS)]
-    ad = [x.conj().T for x in a]
+    # c[p] is the fermion operator c_p of the notebook, cd[p] its adjoint.
+    c = [_annihilation(j) for j in range(N_SPIN_ORBITALS)]
+    cd = [x.conj().T for x in c]
     H = e_nuc * np.eye(16, dtype=complex)
     for P in range(4):
         for Q in range(4):
             if spin(P) == spin(Q):
-                H += h[orbital(P), orbital(Q)] * ad[P] @ a[Q]
+                H += h[orbital(P), orbital(Q)] * cd[P] @ c[Q]
     for P, Q, R, S_ in np.ndindex(4, 4, 4, 4):
         if spin(P) == spin(Q) and spin(R) == spin(S_):
             g = eri[orbital(P), orbital(Q), orbital(R), orbital(S_)]
-            H += 0.5 * g * ad[P] @ ad[R] @ a[S_] @ a[Q]
+            H += 0.5 * g * cd[P] @ cd[R] @ c[S_] @ c[Q]
     return H
 
 
@@ -237,11 +238,11 @@ def excitation_generators() -> dict[str, np.ndarray]:
     Returns:
         16 x 16 matrices keyed "single_up", "single_down" and "double".
     """
-    a = [_annihilation(j) for j in range(N_SPIN_ORBITALS)]
-    ad = [x.conj().T for x in a]
-    single_up = ad[1] @ a[0]
-    single_down = ad[3] @ a[2]
-    double = ad[1] @ ad[3] @ a[2] @ a[0]
+    c = [_annihilation(j) for j in range(N_SPIN_ORBITALS)]
+    cd = [x.conj().T for x in c]
+    single_up = cd[1] @ c[0]
+    single_down = cd[3] @ c[2]
+    double = cd[1] @ cd[3] @ c[2] @ c[0]
     return {
         "single_up": single_up - single_up.conj().T,
         "single_down": single_down - single_down.conj().T,
