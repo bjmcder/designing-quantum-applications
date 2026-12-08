@@ -6,12 +6,17 @@ IBM hardware if you ask for it) and then runs the same steps against each
 one. A notebook asks with `use_hardware=True` in its SETTINGS cell, and a
 script asks with the --hardware option. Both are off by default.
 
-It also makes simulator runs repeatable. Each notebook and script has one
-constant SEED and makes one random generator from it,
-``rng = np.random.default_rng(SEED)``. The simulator's Sampler and Estimator
-take a fresh seed from that generator on every call, so a second run prints
-the same numbers, while two calls in one run still get different random
-noise. A run on hardware is never repeatable by seed.
+It also makes simulator runs reproducible. Each notebook and script has one
+constant SEED and makes one random generator from it: a notebook with
+``rng = np.random.default_rng(SETTINGS.seed)``, where ``SETTINGS.seed`` is
+SEED, and a script with ``np.random.default_rng(args.seed)``, where --seed
+defaults to SEED. The simulator's Sampler takes a fresh seed from that
+generator on every call, and its Estimator takes one for every PUB. So a
+second run prints the same numbers, while two calls in one run, or two PUBs
+in one Estimator call, still get different random noise. The transpiler
+needs no seed on the simulator, because the simulator has no qubit
+connections to route around. A run on hardware is never reproducible by
+seed.
 
 Everything that teaches a Qiskit concept stays in the notebooks and scripts
 themselves so you can see it: the Encoding, Operator, Execution, and Analysis
@@ -66,7 +71,7 @@ class SeededSampler(AerSampler):
     """Aer SamplerV2 that takes a fresh seed from ``rng`` on every run() call.
 
     One fixed seed would repeat the same shots on every call. A fresh seed
-    per call, drawn in program order, keeps the run repeatable and the calls
+    per call, drawn in program order, keeps the run reproducible and the calls
     independent.
     """
 
@@ -172,7 +177,7 @@ class Target:
         # (05_retrieve_job.py prints every PUB result: Sampler counts or
         # Estimator values.)
         save_last_job(job.job_id(), self.backend.name, self.account_name)
-        print(f"  submitted job {job.job_id()} on {self.label}; waiting...")
+        print(f"  submitted job {job.job_id()} on {self.label}, waiting...")
         try:
             return wait_for_job(job, self.backend, poll_interval=self.poll_interval)
         except KeyboardInterrupt:
