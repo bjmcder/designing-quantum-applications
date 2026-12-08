@@ -57,7 +57,7 @@ uv run python grover.py --help
 
 Like the Unit 1 scripts, the first six scripts run only on Aer by default. Pass `--hardware` to also run on hardware. The two variational scripts, `vqa.py` and `qaoa.py`, also run on Aer by default. With `--hardware` they run on hardware instead of Aer, and `--mode job`, `--mode session` (the default), or (for `vqa.py` only) `--mode batch` chooses how the hardware jobs are grouped.
 
-Every script accepts `--shots`, `--backend`, `--name` (saved account name), `--hardware`, and `--poll-interval`. Without `--hardware`, `--backend` is ignored and the script says so. In `vqa.py` and `qaoa.py`, `--shots` only sets the Estimator precision $1/\sqrt{\text{shots}}$ (it is not a shot count), and `--poll-interval` is accepted but not used. These flags are specific to each script:
+Every script accepts `--shots`, `--seed`, `--backend`, `--name` (saved account name), and `--hardware`. Without `--hardware`, `--backend` is ignored and the script says so. The first six scripts also accept `--poll-interval`. In `vqa.py` and `qaoa.py`, `--shots` only sets the Estimator precision $1/\sqrt{\text{shots}}$ (it is not a shot count). These flags are specific to each script:
 
 | Script | Extra flags |
 |---|---|
@@ -66,8 +66,8 @@ Every script accepts `--shots`, `--backend`, `--name` (saved account name), `--h
 | `grover.py` | `--qubits`, `--marked`, `--iterations` |
 | `phase_estimation.py` | `--counting`, `--theta` |
 | `phase_kickback.py` | `--phases` |
-| `vqa.py` | `--hamiltonian`, `--qubits`, `--mode`, `--maxiter`, `--starts`, `--seed`, `--outdir`, `--plot`, `--show` |
-| `qaoa.py` | `--graph`, `--mode`, `--maxiter`, `--starts`, `--seed`, `--outdir`, `--plot`, `--show` |
+| `vqa.py` | `--hamiltonian`, `--qubits`, `--mode`, `--maxiter`, `--starts`, `--outdir`, `--plot`, `--show` |
+| `qaoa.py` | `--graph`, `--mode`, `--maxiter`, `--starts`, `--outdir`, `--plot`, `--show` |
 
 Without `uv`, use plain `python` (Option C of the root README).
 

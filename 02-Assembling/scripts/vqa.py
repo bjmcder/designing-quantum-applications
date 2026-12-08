@@ -78,6 +78,7 @@ batch to choose how the hardware jobs are grouped (default: session).
 """
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -343,7 +344,7 @@ def save_results(outdir: Path, args, target: float, records: dict) -> Path:
         "ansatzes": records,
     }
     path.write_text(json.dumps(payload, indent=2))
-    print(f"Saved {path}")
+    print(f"Saved {os.path.relpath(path)}")
     return path
 
 
@@ -453,7 +454,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     out = outdir / "vqa_comparison.png"
     fig.savefig(out, dpi=150)
-    print(f"Saved {out}")
+    print(f"Saved {os.path.relpath(out)}")
     if show:
         plt.show()
     return 0
@@ -463,6 +464,7 @@ def main() -> int:
     parser = make_parser(
         "Simple VQE: compare two ansatzes on a small spin chain.",
         seed=SEED,
+        poll_interval=False,
         hardware_help=(
             "Run on IBM hardware instead of the Aer simulator (default: Aer). "
             "--mode chooses how the hardware jobs are grouped."
@@ -490,7 +492,10 @@ def main() -> int:
         "--starts", type=int, default=4, help="Random starts to screen in batch mode."
     )
     parser.add_argument(
-        "--outdir", type=Path, default=Path("vqa_results"), help="Results folder."
+        "--outdir",
+        type=Path,
+        default=Path(__file__).resolve().parent / "vqa_results",
+        help="Results folder (default: vqa_results next to this script).",
     )
     parser.add_argument(
         "--plot",

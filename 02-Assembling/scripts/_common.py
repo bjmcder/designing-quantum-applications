@@ -172,7 +172,11 @@ class _ScriptParser(argparse.ArgumentParser):
 
 
 def make_parser(
-    description: str, *, seed: int, hardware_help: str = ALSO_HARDWARE_HELP
+    description: str,
+    *,
+    seed: int,
+    hardware_help: str = ALSO_HARDWARE_HELP,
+    poll_interval: bool = True,
 ) -> argparse.ArgumentParser:
     """Create an argument parser with the options every script shares.
 
@@ -185,12 +189,17 @@ def make_parser(
     hardware_help : str, optional
         Help text of --hardware. The two variational scripts run on hardware
         *instead of* Aer, so they pass their own text.
+    poll_interval : bool, optional
+        Add --poll-interval (default True). The two variational scripts wait
+        for each Runtime job with ``job.result()`` and never poll, so they
+        pass False.
 
     Returns
     -------
     argparse.ArgumentParser
         A parser with --shots, --seed, --backend, --name, --hardware, and
-        --poll-interval. Each script adds its own algorithm options.
+        (unless ``poll_interval`` is False) --poll-interval. Each script adds
+        its own algorithm options.
         Like the Unit 1 scripts, a script runs on Aer only unless you pass
         --hardware.
     """
@@ -226,12 +235,13 @@ def make_parser(
     parser.add_argument(
         "--hardware", dest="use_hardware", action="store_true", help=hardware_help
     )
-    parser.add_argument(
-        "--poll-interval",
-        type=int,
-        default=DEFAULT_POLL_INTERVAL,
-        help=f"Seconds between hardware status checks (default: {DEFAULT_POLL_INTERVAL}).",
-    )
+    if poll_interval:
+        parser.add_argument(
+            "--poll-interval",
+            type=int,
+            default=DEFAULT_POLL_INTERVAL,
+            help=f"Seconds between hardware status checks (default: {DEFAULT_POLL_INTERVAL}).",
+        )
     return parser
 
 

@@ -78,6 +78,7 @@ choose how the hardware jobs are grouped (default: session).
 
 import itertools
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -317,7 +318,7 @@ def save_results(outdir: Path, args, max_cut: int, records: dict) -> Path:
         "layers": records,
     }
     path.write_text(json.dumps(payload, indent=2))
-    print(f"Saved {path}")
+    print(f"Saved {os.path.relpath(path)}")
     return path
 
 
@@ -385,7 +386,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     out = outdir / "qaoa_comparison.png"
     fig.savefig(out, dpi=150)
-    print(f"Saved {out}")
+    print(f"Saved {os.path.relpath(out)}")
     if show:
         plt.show()
     return 0
@@ -395,6 +396,7 @@ def main() -> int:
     parser = make_parser(
         "QAOA: Max-Cut on a small graph, comparing p = 1 and p = 2.",
         seed=SEED,
+        poll_interval=False,
         hardware_help=(
             "Run on IBM hardware instead of the Aer simulator (default: Aer). "
             "--mode chooses how the hardware jobs are grouped."
@@ -417,7 +419,10 @@ def main() -> int:
         "--starts", type=int, default=3, help="Random starting angles to try."
     )
     parser.add_argument(
-        "--outdir", type=Path, default=Path("qaoa_results"), help="Results folder."
+        "--outdir",
+        type=Path,
+        default=Path(__file__).resolve().parent / "qaoa_results",
+        help="Results folder (default: qaoa_results next to this script).",
     )
     parser.add_argument(
         "--plot",
