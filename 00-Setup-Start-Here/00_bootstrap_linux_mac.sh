@@ -43,8 +43,10 @@ Next steps:
      (paste your key at the hidden prompt, or use --from-file apikey.json)
   2. Verify the token and check your instance:
        uv run 00-Setup-Start-Here/03_check_token.py
-  3. Run a real circuit:
+  3. Run a test circuit on the Aer simulator:
        uv run 00-Setup-Start-Here/04_test_quantum.py
+  4. Run the same circuit on IBM hardware:
+       uv run 00-Setup-Start-Here/04_test_quantum.py --hardware
 
 See README.md for full details.
 EOF

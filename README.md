@@ -173,14 +173,20 @@ see what the script does, follow steps 1 to 3 manually.
    Then run `uv run 00-Setup-Start-Here/03_check_token.py` again. Make sure
    that the class instance is now marked as the default.
 
-6. **Run a real circuit:**
+6. **Run a test circuit, first on the simulator and then on hardware:**
    ```
    uv run 00-Setup-Start-Here/04_test_quantum.py
    ```
    The script builds a Bell state (a two-qubit entangled state, defined in
-   Unit 1, Notebook 10). It runs the circuit first on a local, noiseless Aer
-   simulator, then on the IBM hardware backend of the class. Each run uses
-   10,000 shots (repeated runs of the circuit).
+   Unit 1, Notebook 10) and runs it on a local, noiseless Aer simulator. This
+   check needs no token and finishes in a few seconds. Each run uses 10,000
+   shots (repeated runs of the circuit).
+
+   Then run the same circuit on the IBM hardware backend of the class:
+   ```
+   uv run 00-Setup-Start-Here/04_test_quantum.py --hardware
+   ```
+   The script runs the circuit on Aer again, then on the hardware.
 
    The hardware queue can be long. If the script loses its connection while
    it waits, or if you close your laptop, the job continues to run on the
@@ -240,16 +246,19 @@ order the first time:
   the saved token to check that it works. It lists every instance that you can
   use, and shows which one is your default.
 - [`04_test_quantum.py`](00-Setup-Start-Here/04_test_quantum.py): builds a Bell
-  state and runs it on the Aer simulator and on real IBM hardware. It shows
+  state and runs it on the Aer simulator. With `--hardware`, it also runs the
+  state on real IBM hardware. It shows
   named registers, named circuits, PUBs (a primitive unified bloc is the unit of
   work that you send to a Sampler), samplers, job submission and retrieval, and
-  post-processing. It saves the job ID locally as soon as the job is
-  submitted, so a lost connection does not lose the job.
+  post-processing. On hardware, it saves the job ID locally as soon as the
+  job is submitted, so a lost connection does not lose the job.
 - [`05_retrieve_job.py`](00-Setup-Start-Here/05_retrieve_job.py): gets the
   result of a hardware job that you submitted earlier, by job ID or (by
   default) the most recent job. It does not submit the job again.
 - [`06_test_notebook.ipynb`](00-Setup-Start-Here/06_test_notebook.ipynb): a
-  notebook that checks that Jupyter works in your environment.
+  notebook that checks that Jupyter works in your environment. It runs on the
+  Aer simulator. Its last section runs on IBM hardware only when you set
+  `USE_HARDWARE = True` in its Setup cell.
 - `_job_state.py`: a helper module that saves job IDs. Scripts 04 and 05 use
   it. You do not run it.
 

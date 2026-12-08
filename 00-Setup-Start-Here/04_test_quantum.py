@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Build a Bell state and run it on a simulator, then on real IBM hardware.
+"""Run a Bell state on the Aer simulator, and on IBM hardware if asked.
 
 A guided walkthrough of the modern Qiskit Runtime workflow: named
-registers, a named circuit, PUBs, samplers, job submission/retrieval, and
-post-processing raw shot data into counts. No plotting here.
+registers, a named circuit, PUBs, samplers, job submission and retrieval, and
+post-processing of raw shot data into counts. No plotting here.
 
-The hardware queue can be long, so while waiting this script prints a
-status/queue update every few seconds (see --poll-interval). The job ID is
-also saved locally as soon as it's submitted -- if this script loses its
-connection (or you close your laptop) while waiting, the job keeps running
-on IBM's servers regardless; fetch its result later with
-05_retrieve_job.py instead of resubmitting.
+Run with no arguments to run only on the local Aer simulator. Add --hardware
+to also run the same circuit on the IBM backend of the class. Every course
+script and notebook uses the same rule: the simulator by default, hardware
+only when you ask for it.
 
-Run with no arguments. Unlike the scripts in Units 1 and 2, this script runs on
-hardware by default. Pass --skip-hardware to run only the simulator step.
+The hardware queue can be long, so while it waits this script prints a
+status and queue update every few seconds (see --poll-interval). The job ID is
+also saved locally as soon as the job is submitted. If this script loses its
+connection (or you close your laptop) while it waits, the job keeps running
+on the IBM servers. Get its result later with
+00-Setup-Start-Here/05_retrieve_job.py, and do not submit the job again.
 """
 
 import argparse
@@ -270,7 +272,8 @@ def build_parser() -> argparse.ArgumentParser:
     """
     parser = argparse.ArgumentParser(
         description=(
-            "Build a Bell state and run it on Aer, then on IBM hardware."
+            "Build a Bell state and run it on the Aer simulator. "
+            "Add --hardware to also run it on IBM hardware."
         ),
     )
     parser.add_argument(
@@ -280,19 +283,22 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Shots per run (default: {DEFAULT_SHOTS}).",
     )
     parser.add_argument(
+        "--hardware",
+        action="store_true",
+        help="Also run on IBM hardware (default: Aer simulator only).",
+    )
+    parser.add_argument(
         "--backend",
-        default=DEFAULT_BACKEND,
-        help=f"IBM backend to run on (default: {DEFAULT_BACKEND}).",
+        default=None,
+        help=(
+            "Name of the IBM device that --hardware uses "
+            f"(default: {DEFAULT_BACKEND}). Without --hardware it is ignored."
+        ),
     )
     parser.add_argument(
         "--name",
         default="default",
         help="Name of the saved account to use (default: 'default').",
-    )
-    parser.add_argument(
-        "--skip-hardware",
-        action="store_true",
-        help="Only run on the Aer simulator.",
     )
     parser.add_argument(
         "--poll-interval",
@@ -307,7 +313,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
-    """Build a Bell state and run it on a simulator, then on real IBM hardware.
+    """Build a Bell state and run it on Aer, and on IBM hardware if asked.
 
     Returns
     -------
@@ -316,6 +322,12 @@ def main() -> int:
     """
     parser = build_parser()
     args = parser.parse_args()
+    if args.backend is not None and not args.hardware:
+        print(
+            "Ignoring --backend: running on the Aer simulator. "
+            "Add --hardware to use the device."
+        )
+    backend_name = args.backend or DEFAULT_BACKEND
     overall_start = time.perf_counter()
 
     circuit_start = time.perf_counter()
@@ -328,11 +340,11 @@ def main() -> int:
     aer_counts = run_on_aer(circuit, args.shots)
 
     hardware_counts = None
-    if not args.skip_hardware:
+    if args.hardware:
         hardware_counts = run_on_hardware(
             circuit,
             args.shots,
-            args.backend,
+            backend_name,
             args.name,
             poll_interval=args.poll_interval,
         )
@@ -341,9 +353,14 @@ def main() -> int:
     print("\n=== Summary ===")
     print(f"Aer (ideal) counts:       {aer_counts}")
     if hardware_counts is not None:
-        print(f"{args.backend} counts: {hardware_counts}")
-    elif not args.skip_hardware:
-        print(f"{args.backend}: run failed or was unreachable (see above).")
+        print(f"{backend_name} counts: {hardware_counts}")
+    elif args.hardware:
+        print(f"{backend_name}: run failed or was unreachable (see above).")
+    else:
+        print(
+            "Hardware run skipped. To run the same circuit on IBM hardware:\n"
+            "  uv run 00-Setup-Start-Here/04_test_quantum.py --hardware"
+        )
     print(f"\nTotal program time: {overall_time:.2f}s")
 
     return 0
