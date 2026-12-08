@@ -51,10 +51,11 @@ eigenstate with eigenvalue 1.
                       This special case is the one used in Deutsch-Jozsa and
                       Bernstein-Vazirani.
 
-Note that CP(phi) is symmetric in control and target, so "the phase lands on
-the control" is just a relabeling for that gate. The CX-on-|-> case is the
-more convincing demonstration: there the target stays |-> and the control
-flips.
+Note that CP(phi) is symmetric in control and target. Its matrix is
+diag(1, 1, 1, e^(i*phi)), which does not change when the two qubits swap. So
+"the phase lands on the control" is only a relabeling for that gate. The
+CX-on-|-> case is the more convincing demonstration: there the target stays
+|-> and the control flips.
 
 Run with no arguments. Pass --hardware to also run on IBM hardware.
 """

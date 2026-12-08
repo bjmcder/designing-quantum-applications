@@ -39,10 +39,11 @@ ones, the multi-controlled Z flips the sign of the all-ones state, and the X
 gates are then undone. The diffuser is this same gate for the state
 |00...0>, sandwiched between Hadamard layers.
 
-On hardware, the n = 3, k = 2 circuit is deep (about 45 two-qubit gates after transpiling for a fake IBM backend at optimization level 1, the level _common.py uses), so P(marked) will be noticeably lower than the ideal 0.945, and k = 1 may do better than k = 2.
-The
-ideal curve ignores noise, so hardware results show how errors accumulate with
-circuit depth.
+On hardware, the n = 3, k = 2 circuit is deep. Transpiled for a fake IBM
+backend at optimization level 1, the level _common.py uses, it has about 45
+two-qubit gates. So P(marked) will be noticeably lower than the ideal 0.945,
+and k = 1 may do better than k = 2. The ideal curve ignores noise, so hardware
+results show how errors accumulate with circuit depth.
 
 Run with no arguments for n = 3 and marked state 0b110. Pass --hardware
 to also run on IBM hardware.
