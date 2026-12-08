@@ -229,7 +229,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | decoding | finding the value a bitstring stands for | [03](notebooks/03_Encodings.ipynb) |
 | diagonal Hamiltonian | a Hamiltonian with a diagonal matrix; every bitstring is an eigenvector, with its cost as eigenvalue | [08](notebooks/08_Pauli_Sums.ipynb) |
 | encoding | a rule that assigns each value of a problem a bitstring | [03](notebooks/03_Encodings.ipynb) |
-| entangled state | a two-qubit state that is not a product state; for a classical mixture, one that is not a mixture of product states | [10](notebooks/10_Bell_States.ipynb) |
+| entangled, entangled state | a two-qubit state that is not a product state; for a classical mixture, one that is not a mixture of product states | [10](notebooks/10_Bell_States.ipynb) |
 | entanglement witness | a quantity from measurements, here $S = \lvert\langle ZZ\rangle\rvert + \lvert\langle XX\rangle\rvert + \lvert\langle YY\rangle\rvert$, that is at most 1 for every product state and every mixture of them | [10](notebooks/10_Bell_States.ipynb) |
 | error mitigation, readout-error mitigation | processing that corrects measured values for known hardware errors; readout-error mitigation corrects for misread 0s and 1s | [09](notebooks/09_Sampler_vs_Estimator.ipynb) |
 | Estimator | the primitive that takes a circuit without measurements and an observable, and returns `evs` and `stds` | [09](notebooks/09_Sampler_vs_Estimator.ipynb) |
