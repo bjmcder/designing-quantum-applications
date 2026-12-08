@@ -83,17 +83,17 @@ import time
 from pathlib import Path
 
 import numpy as np
-from _common import connect, make_parser
+from _common import SeededEstimator, connect, make_parser
 from qiskit import QuantumCircuit
 from qiskit.circuit import ParameterVector
 from qiskit.quantum_info import SparsePauliOp
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
-from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 from qiskit_ibm_runtime import Batch, Session
 from qiskit_ibm_runtime import EstimatorV2 as RuntimeEstimator
 from scipy.optimize import minimize
 
+SEED = 1  # default --seed: the same seed gives the same simulator numbers
 OPTIMIZATION_LEVEL = 3
 
 
@@ -135,13 +135,19 @@ def transpile_problem(
     return isa_ansatz, isa_hamiltonian
 
 
-def make_estimator(backend, mode: Session | Batch | None = None):
+def make_estimator(
+    backend, rng: np.random.Generator, mode: Session | Batch | None = None
+):
     """Return an Estimator that runs on Aer or on IBM hardware.
 
     Parameters
     ----------
     backend
         An ``AerSimulator`` or an IBM backend.
+    rng : numpy.random.Generator
+        The run's one random generator. On Aer, every PUB draws its noise seed
+        from it, so a run is reproducible and two evaluations still get
+        different noise. Not used on hardware.
     mode : Session or Batch, optional
         An open Runtime ``Session`` or ``Batch`` on ``backend``. With neither,
         every job is queued independently ("job mode"). Ignored for Aer.
@@ -153,7 +159,7 @@ def make_estimator(backend, mode: Session | Batch | None = None):
         parameter_values, precision)])``.
     """
     if isinstance(backend, AerSimulator):
-        return AerEstimator()
+        return SeededEstimator(rng)
     return RuntimeEstimator(mode=mode if mode is not None else backend)
 
 
@@ -456,6 +462,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 def main() -> int:
     parser = make_parser(
         "Simple VQE: compare two ansatzes on a small spin chain.",
+        seed=SEED,
         hardware_help=(
             "Run on IBM hardware instead of the Aer simulator (default: Aer). "
             "--mode chooses how the hardware jobs are grouped."
@@ -482,7 +489,6 @@ def main() -> int:
     parser.add_argument(
         "--starts", type=int, default=4, help="Random starts to screen in batch mode."
     )
-    parser.add_argument("--seed", type=int, default=1, help="Random seed.")
     parser.add_argument(
         "--outdir", type=Path, default=Path("vqa_results"), help="Results folder."
     )
@@ -528,7 +534,7 @@ def main() -> int:
             batch = Batch(backend=backend)
 
     try:
-        estimator = make_estimator(backend, session or batch)
+        estimator = make_estimator(backend, rng, session or batch)
         for name, ansatz in ansatzes.items():
             isa_ansatz, isa_hamiltonian = transpile_problem(
                 ansatz, hamiltonian, backend

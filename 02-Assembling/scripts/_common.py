@@ -20,6 +20,17 @@ SETTINGS cell. Both are off by default. For each backend it does this:
    the hardware queue, however many circuits you have.
 4. Read the result: entry ``i`` belongs to circuit ``i`` (``counts_by_name``).
 
+Simulator runs are reproducible. Each notebook and script has one constant
+SEED and makes one random generator from it: a notebook with
+``rng = np.random.default_rng(SETTINGS.seed)``, where ``SETTINGS.seed`` is
+SEED, and a script with ``np.random.default_rng(args.seed)``, where --seed
+defaults to SEED. The simulator's Sampler takes a fresh seed from that
+generator on every call, and its Estimator (used by vqa.py and qaoa.py) takes
+one for every PUB. So a second run prints the same numbers, while two calls in
+one run still get different random noise. The transpiler needs no seed on the
+simulator, because the simulator has no qubit connections to route around. A
+run on hardware is never reproducible by seed.
+
 The hardware steps are the same ones taught in
 ``00-Setup-Start-Here/04_test_quantum.py``: transpile, submit, save the job ID,
 wait, and read the counts. If a hardware run is interrupted, recover the job
@@ -37,9 +48,14 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+import numpy as np
 from qiskit import QuantumCircuit
+from qiskit.primitives import PrimitiveResult
+from qiskit.primitives.containers.estimator_pub import EstimatorPub
+from qiskit.primitives.primitive_job import PrimitiveJob
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
+from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 from qiskit_aer.primitives import SamplerV2 as AerSampler
 from qiskit_ibm_runtime import QiskitRuntimeService
 from qiskit_ibm_runtime import SamplerV2 as RuntimeSampler
@@ -68,6 +84,70 @@ IGNORED_BACKEND_MESSAGE = (
 )
 ALSO_HARDWARE_HELP = "Also run on IBM hardware (default: only the Aer simulator)."
 
+
+
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator ``rng``."""
+    return int(rng.integers(2**31 - 1))
+
+
+class SeededSampler(AerSampler):
+    """Aer SamplerV2 that takes a fresh seed from ``rng`` on every run() call.
+
+    One fixed seed would repeat the same shots on every call. A fresh seed
+    per call, drawn in program order, keeps the run reproducible and the calls
+    independent.
+    """
+
+    def __init__(self, rng, *, default_shots=1024, options=None):
+        super().__init__(default_shots=default_shots, options=options)
+        self._rng = rng
+        self._init_options = options
+
+    def run(self, pubs, *, shots=None):
+        # A new inner sampler per call fixes the seed now, in program order.
+        inner = AerSampler(
+            default_shots=self.default_shots,
+            seed=child_seed(self._rng),
+            options=self._init_options,
+        )
+        return inner.run(pubs, shots=shots)
+
+
+class SeededEstimator(AerEstimator):
+    """Aer EstimatorV2 that gives every PUB its own seed from ``rng``.
+
+    The Aer Estimator draws its noise for each PUB from the one seed it is
+    given, so one fixed seed would give every call the same noise. A seed per
+    PUB keeps them independent.
+    """
+
+    def __init__(self, rng, *, options=None):
+        super().__init__(options=options)
+        self._rng = rng
+
+    def run(self, pubs, *, precision=None):
+        if precision is None:
+            precision = self.options.default_precision
+        coerced = [EstimatorPub.coerce(pub, precision) for pub in pubs]
+        self._validate_pubs(coerced)
+        seeds = [child_seed(self._rng) for _ in coerced]
+        job = PrimitiveJob(self._run_seeded, coerced, seeds)
+        job._submit()
+        return job
+
+    def _run_seeded(self, pubs, seeds):
+        results = []
+        for pub, seed in zip(pubs, seeds):
+            options = {
+                "default_precision": self.options.default_precision,
+                "backend_options": dict(self.options.backend_options),
+                "run_options": {**self.options.run_options, "seed_simulator": seed},
+            }
+            results.append(AerEstimator(options=options)._run_pub(pub))
+        return PrimitiveResult(results, metadata={"version": 2})
+
+
 # A report function is called as report(where, circuit_name, counts), where
 # `where` is "aer" or the hardware backend's name.
 ReportFn = Callable[[str, str, dict], None]
@@ -92,7 +172,7 @@ class _ScriptParser(argparse.ArgumentParser):
 
 
 def make_parser(
-    description: str, hardware_help: str = ALSO_HARDWARE_HELP
+    description: str, *, seed: int, hardware_help: str = ALSO_HARDWARE_HELP
 ) -> argparse.ArgumentParser:
     """Create an argument parser with the options every script shares.
 
@@ -100,6 +180,8 @@ def make_parser(
     ----------
     description : str
         Text shown at the top of ``--help``.
+    seed : int
+        Default of --seed: the script's own SEED constant.
     hardware_help : str, optional
         Help text of --hardware. The two variational scripts run on hardware
         *instead of* Aer, so they pass their own text.
@@ -107,7 +189,7 @@ def make_parser(
     Returns
     -------
     argparse.ArgumentParser
-        A parser with --shots, --backend, --name, --hardware, and
+        A parser with --shots, --seed, --backend, --name, --hardware, and
         --poll-interval. Each script adds its own algorithm options.
         Like the Unit 1 scripts, a script runs on Aer only unless you pass
         --hardware.
@@ -118,6 +200,15 @@ def make_parser(
         type=int,
         default=DEFAULT_SHOTS,
         help=f"Shots (repeated runs) per circuit (default: {DEFAULT_SHOTS}).",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=seed,
+        help=(
+            f"Seed of the random generator (default: {seed}). The same seed "
+            "gives the same simulator results."
+        ),
     )
     parser.add_argument(
         "--backend",
@@ -206,7 +297,9 @@ def counts_by_name(circuits: dict[str, QuantumCircuit], result) -> dict[str, dic
     }
 
 
-def run_on_aer(circuits: dict[str, QuantumCircuit], shots: int) -> dict[str, dict]:
+def run_on_aer(
+    circuits: dict[str, QuantumCircuit], shots: int, rng: np.random.Generator
+) -> dict[str, dict]:
     """Run all circuits in one job on the noiseless Aer simulator.
 
     Parameters
@@ -215,6 +308,8 @@ def run_on_aer(circuits: dict[str, QuantumCircuit], shots: int) -> dict[str, dic
         Circuits to simulate, keyed by name. Each must end with measurements.
     shots : int
         Number of times to run each circuit.
+    rng : numpy.random.Generator
+        The run's one random generator. The Sampler draws its seed from it.
 
     Returns
     -------
@@ -222,7 +317,7 @@ def run_on_aer(circuits: dict[str, QuantumCircuit], shots: int) -> dict[str, dic
         Maps each circuit name to its counts.
     """
     pubs = build_pubs(circuits, AerSimulator())
-    job = AerSampler().run(pubs, shots=shots)
+    job = SeededSampler(rng).run(pubs, shots=shots)
     return counts_by_name(circuits, job.result())
 
 
@@ -348,7 +443,12 @@ def run_on_hardware(
     return counts_by_name(circuits, result)
 
 
-def run_experiments(circuits: dict[str, QuantumCircuit], args, report: ReportFn) -> int:
+def run_experiments(
+    circuits: dict[str, QuantumCircuit],
+    args,
+    report: ReportFn,
+    rng: np.random.Generator,
+) -> int:
     """Run every circuit on Aer, then (only if requested) on IBM hardware.
 
     Each backend gets one job that carries all the circuits (one PUB each).
@@ -364,6 +464,9 @@ def run_experiments(circuits: dict[str, QuantumCircuit], args, report: ReportFn)
         a notebook.
     report : ReportFn
         Called once per circuit and backend to print what the counts mean.
+    rng : numpy.random.Generator
+        The run's one random generator, made from SEED. The simulator's
+        Sampler draws its seed from it.
 
     Returns
     -------
@@ -375,7 +478,7 @@ def run_experiments(circuits: dict[str, QuantumCircuit], args, report: ReportFn)
     print(first.draw(output="text"))
 
     print(f"\n--- Aer simulator (noiseless), {args.shots} shots ---")
-    for name, counts in run_on_aer(circuits, args.shots).items():
+    for name, counts in run_on_aer(circuits, args.shots, rng).items():
         report("aer", name, counts)
 
     if not args.use_hardware:

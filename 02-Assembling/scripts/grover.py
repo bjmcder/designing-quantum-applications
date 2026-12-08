@@ -51,8 +51,11 @@ to also run on IBM hardware.
 import math
 import sys
 
+import numpy as np
 from _common import make_parser, run_experiments
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
+
+SEED = 1  # default --seed: the same seed gives the same simulator counts
 
 
 def _flip_phase_of(circuit: QuantumCircuit, qubits: list, state: int) -> None:
@@ -178,7 +181,10 @@ def build_grover_circuit(n: int, marked: list[int], iterations: int) -> QuantumC
 
 def main() -> int:
     """Search for the marked state(s) on Aer, then on hardware."""
-    parser = make_parser("Grover search on Aer (add --hardware for IBM hardware).")
+    parser = make_parser(
+        "Grover search on Aer (add --hardware for IBM hardware).",
+        seed=SEED,
+    )
     parser.add_argument(
         "-n",
         "--qubits",
@@ -201,6 +207,7 @@ def main() -> int:
         help="Iteration count(s) to run (default: the optimal count).",
     )
     args = parser.parse_args()
+    rng = np.random.default_rng(args.seed)
     n = args.qubits
     if n < 2 or any(not 0 <= w < 2**n for w in args.marked):
         parser.error(f"need n >= 2 and --marked values that fit in {n} bits")
@@ -226,7 +233,7 @@ def main() -> int:
         top = sorted(counts.items(), key=lambda kv: -kv[1])[:4]
         print(f"[{prefix}] top counts: {dict(top)}")
 
-    return run_experiments(circuits, args, report)
+    return run_experiments(circuits, args, report, rng)
 
 
 if __name__ == "__main__":

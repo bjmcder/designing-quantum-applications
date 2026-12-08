@@ -83,20 +83,18 @@ import time
 from pathlib import Path
 
 import numpy as np
-from _common import connect, make_parser
+from _common import SeededEstimator, SeededSampler, connect, make_parser
 from qiskit import QuantumCircuit
 from qiskit.circuit import ParameterVector
 from qiskit.quantum_info import SparsePauliOp
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
-from qiskit_aer.primitives import EstimatorV2 as AerEstimator
-from qiskit_aer.primitives import SamplerV2 as AerSampler
 from qiskit_ibm_runtime import EstimatorV2 as RuntimeEstimator
 from qiskit_ibm_runtime import SamplerV2 as RuntimeSampler
 from qiskit_ibm_runtime import Session
 from scipy.optimize import minimize
 
-
+SEED = 1  # default --seed: the same seed gives the same simulator numbers
 OPTIMIZATION_LEVEL = 3
 
 # Each graph is (number of nodes, list of edges).
@@ -187,15 +185,18 @@ def transpile_problem(
     return isa_circuit, isa_hamiltonian
 
 
-def make_primitives(backend, session: Session | None = None):
+def make_primitives(
+    backend, rng: np.random.Generator, session: Session | None = None
+):
     """Return (estimator, sampler) that run on Aer or on IBM hardware.
 
-    Both kinds are called the same way. ``session`` is an open Runtime
-    ``Session`` on ``backend``; with None, every job is queued independently
+    Both kinds are called the same way. On Aer, both draw their seeds from
+    ``rng``, the run's one random generator. ``session`` is an open Runtime
+    ``Session`` on ``backend``. With None, every job is queued independently
     ("job mode"). It is ignored for Aer.
     """
     if isinstance(backend, AerSimulator):
-        return AerEstimator(), AerSampler()
+        return SeededEstimator(rng), SeededSampler(rng)
     mode = session if session is not None else backend
     return RuntimeEstimator(mode=mode), RuntimeSampler(mode=mode)
 
@@ -393,6 +394,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 def main() -> int:
     parser = make_parser(
         "QAOA: Max-Cut on a small graph, comparing p = 1 and p = 2.",
+        seed=SEED,
         hardware_help=(
             "Run on IBM hardware instead of the Aer simulator (default: Aer). "
             "--mode chooses how the hardware jobs are grouped."
@@ -414,7 +416,6 @@ def main() -> int:
     parser.add_argument(
         "--starts", type=int, default=3, help="Random starting angles to try."
     )
-    parser.add_argument("--seed", type=int, default=1, help="Random seed.")
     parser.add_argument(
         "--outdir", type=Path, default=Path("qaoa_results"), help="Results folder."
     )
@@ -452,7 +453,7 @@ def main() -> int:
             session = Session(backend=backend)
 
     try:
-        estimator, sampler = make_primitives(backend, session)
+        estimator, sampler = make_primitives(backend, rng, session)
         pass_manager = generate_preset_pass_manager(
             backend=backend, optimization_level=OPTIMIZATION_LEVEL
         )

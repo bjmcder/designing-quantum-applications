@@ -62,8 +62,11 @@ Run with no arguments. Pass --hardware to also run on IBM hardware.
 import math
 import sys
 
+import numpy as np
 from _common import make_parser, run_experiments
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
+
+SEED = 1  # default --seed: the same seed gives the same simulator counts
 
 # How far a measured P(1) may be from the ideal value and still be marked "ok".
 # This leaves room for shot noise and hardware errors.
@@ -126,7 +129,10 @@ def build_cx_on_minus() -> QuantumCircuit:
 
 def main() -> int:
     """Run the kickback cases on Aer, then on hardware."""
-    parser = make_parser("Phase kickback on Aer (add --hardware for IBM hardware).")
+    parser = make_parser(
+        "Phase kickback on Aer (add --hardware for IBM hardware).",
+        seed=SEED,
+    )
     parser.add_argument(
         "--phases",
         type=float,
@@ -135,6 +141,7 @@ def main() -> int:
         help="Phases phi to kick back, in units of pi (default: 0 0.5 1).",
     )
     args = parser.parse_args()
+    rng = np.random.default_rng(args.seed)
 
     circuits: dict[str, QuantumCircuit] = {}
     expected_p1: dict[str, float] = {}  # ideal P(1) for each circuit
@@ -154,7 +161,7 @@ def main() -> int:
         status = "ok" if abs(p1 - exp) <= TOLERANCE else "OFF"
         print(f"[{prefix}] {name:<22} P(1) = {p1:.3f} (expected {exp:.3f}: {status})")
 
-    return run_experiments(circuits, args, report)
+    return run_experiments(circuits, args, report, rng)
 
 
 if __name__ == "__main__":

@@ -41,8 +41,11 @@ Run with no arguments to recover the secret 0b110 using 3 qubits. Pass
 
 import sys
 
+import numpy as np
 from _common import make_parser, run_experiments
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
+
+SEED = 1  # default --seed: the same seed gives the same simulator counts
 
 DEFAULT_SECRET = 0b110
 
@@ -113,7 +116,10 @@ def build_bv_circuit(n: int, secret: int) -> QuantumCircuit:
 
 def main() -> int:
     """Recover a hidden bit string on Aer, then on hardware."""
-    parser = make_parser("Bernstein-Vazirani on Aer (add --hardware for IBM hardware).")
+    parser = make_parser(
+        "Bernstein-Vazirani on Aer (add --hardware for IBM hardware).",
+        seed=SEED,
+    )
     parser.add_argument(
         "-n",
         "--qubits",
@@ -128,6 +134,7 @@ def main() -> int:
         help="Hidden string, e.g. 0b101 (default: 0b110).",
     )
     args = parser.parse_args()
+    rng = np.random.default_rng(args.seed)
     n = args.qubits
     if not 0 <= args.secret < (1 << n):
         parser.error(f"--secret must fit in {n} bits")
@@ -145,7 +152,7 @@ def main() -> int:
         print(f"[{prefix}] counts: {counts}")
 
     return run_experiments(
-        {"bernstein_vazirani": build_bv_circuit(n, args.secret)}, args, report
+        {"bernstein_vazirani": build_bv_circuit(n, args.secret)}, args, report, rng
     )
 
 
