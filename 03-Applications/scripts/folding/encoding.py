@@ -383,7 +383,9 @@ def build_ansatz(
     bitstring is reachable, so every rule must be a penalty in the cost.
     unary: start in a one-hot state and use the XY mixer, so the circuit
     itself never leaves the "one site per bead" states. The one-hot penalty
-    in ops.py is then zero on every state the circuit reaches.
+    in ops.py is then zero on every state the circuit reaches. It stays in
+    the cost operator anyway, so its terms still count in the unary term
+    count and still cost gates in the cost layer.
 
     Args:
         cost: Cost Hamiltonian H_C.

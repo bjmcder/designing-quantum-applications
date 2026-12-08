@@ -513,10 +513,13 @@ qubits. The study draws $c_i$ from the uniform distribution $\mathcal U(2,100)$
     bitstring is reachable. All constraints must then be penalty terms. Here $X$
     is the Pauli-$X$ operator.
   - For unary codes, a Hamming-weight-preserving (XY) mixer started from a valid
-    one-hot state stays inside the one-hot subspace. That removes the
-    one-site-per-bead constraint of Sec. 3.1 from the cost. This is the
+    one-hot state stays inside the one-hot subspace. That makes the
+    one-site-per-bead penalty of Sec. 3.1 unnecessary. This is the
     alternating operator ansatz idea of Ref. 37 and is not analyzed in this
-    paper.
+    paper. The course code keeps the one-hot penalty in the cost anyway. It
+    is zero on every state that the circuit reaches, so it changes no energy
+    that QAOA sees, but its terms still count in the unary term count and
+    still cost gates in the cost layer.
 - Encoding versus hardware (Sec. V).
   - Binary has the fewest qubits and the smallest infeasible set but the highest
     locality. It suits hardware with native multiqubit gates, such as trapped
