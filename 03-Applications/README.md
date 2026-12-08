@@ -107,35 +107,36 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | combinatorial optimization | the search for the best of a finite but very large set of discrete choices, such as the orders in which to visit cities | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | computational error | the part of the error of an answer that comes from the circuit and the optimizer not finding the lowest energy of the model | [deuteron](notebooks/deuteron.ipynb) |
 | correlation energy | the exact ground-state energy minus the Hartree-Fock energy | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
-| double excitation | the move of both electrons from $\sigma_g$ to $\sigma_u$, written $T$ | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| depth | the number of layers of gates in a circuit, where the gates of one layer act on different qubits and can run at the same time | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
+| double excitation | the move of both electrons from $\sigma_g$ to $\sigma_u$, the operator $T = c^\dagger_1 c^\dagger_3 c_2 c_0$ | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | doubly degenerate | said of an energy level that two different states share | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | energy spectrum | a bar chart of the probability of sampling a fold at each energy, with one bar for invalid samples | [folding](notebooks/folding.ipynb) |
 | error | in the deuteron and hydrogen notebooks, the energy that VQE found minus the exact energy of the same Hamiltonian | [deuteron](notebooks/deuteron.ipynb) |
 | fitting | tuning a model parameter so that the model reproduces one measurement, then using the model to predict others | [deuteron](notebooks/deuteron.ipynb) |
-| ground-state energy | the lowest energy that a system can have, the lowest eigenvalue $E_0$ of its Hamiltonian | [deuteron](notebooks/deuteron.ipynb) |
 | harmonic oscillator | a particle held by a force that grows in proportion to its distance from a center, like a spring. Its energy levels are equally spaced, $\hbar\omega$ apart | [deuteron](notebooks/deuteron.ipynb) |
 | Hartree-Fock (HF) | the state with both electrons in the lowest orbital $\sigma_g$, one with spin up and one with spin down: the best single occupation pattern if the electrons ignored each other's motion | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | HP lattice model | a protein model in which each bead is H (hydrophobic) or P (polar), the chain sits on a grid with one bead per site, and each pair of H beads that touch without being chain neighbors lowers the energy by 1 | [folding](notebooks/folding.ipynb) |
 | invalid code | a bit pattern that encodes no choice, for example `101` in binary when $c=5$ | [folding](notebooks/folding.ipynb) |
-| Ising Hamiltonian | a Hamiltonian made only of products of Pauli-$Z$ operators. It is diagonal, so every bitstring is an eigenstate | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
+| Ising Hamiltonian | a Hamiltonian that is a sum of Pauli-$Z$ operators, products of them, and a constant. It is diagonal, so every bitstring is an eigenstate | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | minimal basis | the smallest set of orbitals for a molecule. For $\mathrm{H_2}$ it is one $1s$ orbital per atom (the STO-3G basis) | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | modeling error | the part of the error of an answer that comes from the model Hamiltonian not being exactly the real system | [deuteron](notebooks/deuteron.ipynb) |
 | parity mapping | the qubit mapping in which qubit $k$ stores the parity $x_0+\dots+x_k \bmod 2$ of the occupations up to orbital $k$ | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
-| permutation matrix | a square table of 0s and 1s with exactly one 1 in every row and every column | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | pionless effective field theory | the description of the nuclear force at low energy as a contact force, felt only when the two particles are on top of each other | [deuteron](notebooks/deuteron.ipynb) |
 | qubit 0 first | the order of a printed bitstring in which qubit 0 is the leftmost character, the reverse of the order of Qiskit's count keys | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | qubit mapping | the rule that says which qubit basis state stands for which basis state of the problem. It changes the Pauli strings of the Hamiltonian, not its eigenvalues | [deuteron](notebooks/deuteron.ipynb) |
-| QUBO | quadratic unconstrained binary optimization: a cost that is a quadratic function of bits, $x^TQx$ plus a constant, with no constraints | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
+| QUBO | quadratic unconstrained binary optimization: a cost that is a quadratic function of bits, $x^TQx$ plus a constant, with no side conditions on the bits. Every rule is written into the cost as a penalty | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | reduced Hamiltonian | the 2-qubit Hamiltonian left after the two parity-mapping qubits that never change are removed | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | S wave | a state of relative motion with no angular momentum, in which the two particles do not rotate about each other | [deuteron](notebooks/deuteron.ipynb) |
 | second quantization | writing a state of the electrons by listing which spin orbitals are occupied, and the Hamiltonian with the operators $c^\dagger_p$ and $c_p$ that fill and empty them | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| single excitation | the move of one electron from $\sigma_g$ to $\sigma_u$ with its spin kept, $c^\dagger_1 c_0$ or $c^\dagger_3 c_2$ | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | spherical coordinates | angles that describe a unit vector. A real vector with $N$ components needs $N-1$ of them, as in $c_0=\cos\theta_0$, $c_1=\sin\theta_0\cos\theta_1$ | [deuteron](notebooks/deuteron.ipynb) |
 | spin orbital | an orbital together with one spin direction, up or down. It holds at most one electron | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | tour | a route that visits every city exactly once and returns to the first city | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | tour spectrum | a bar chart of the probability with which the circuit sampled each possible tour, cheapest first, with one bar for invalid samples | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | tridiagonal matrix | a matrix whose only nonzero entries are on the main diagonal and the two diagonals next to it | [deuteron](notebooks/deuteron.ipynb) |
 | truncation | keeping only the first $N$ basis states, which turns the problem into an $N\times N$ matrix | [deuteron](notebooks/deuteron.ipynb) |
-| unitary coupled cluster (UCC) | a family of chemistry ansatzes $e^{\theta(T-T^\dagger)}$ built from excitations. UCCD uses double excitations, and UCCSD uses single and double excitations | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| unitary coupled cluster (UCC) | a family of chemistry ansatzes $e^{\theta(T-T^\dagger)}$ built from excitations. UCCD uses the double excitation, and UCCSD adds the single excitations | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| weight of a Pauli term | the number of qubits on which a Pauli term acts with $X$, $Y$, or $Z$ (not $I$). A term of weight $k$ is also called a $k$-body term | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | XY mixer | a QAOA mixer made of hopping operators $\tfrac12(XX+YY)$ (Unit 1, Notebook 08) between qubits of the same bead. It moves a 1 between qubits and keeps the number of 1s | [folding](notebooks/folding.ipynb) |
 
 ## Glossary of symbols
