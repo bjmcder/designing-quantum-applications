@@ -1,4 +1,4 @@
-"""Ops: the observable, the read-out error model, and what each fix predicts.
+"""Ops: the observable, the readout error model, and what each fix predicts.
 
 The problem: the last step of every circuit is a measurement, and the
 measurement misreads bits. A qubit that is in |1> is read as 0 more often
@@ -109,7 +109,7 @@ def average_error(p01: float, p10: float) -> float:
 
 
 def measured_z(z, p01: float, p10: float, twirled: bool = False):
-    """What the noisy read-out reports for a true value z.
+    """What the noisy readout reports for a true value z.
 
     Args:
         z: True expectation value or array of values.
@@ -125,7 +125,7 @@ def measured_z(z, p01: float, p10: float, twirled: bool = False):
 
 
 def simulator_truth() -> dict:
-    """The read-out error the simulator was built with.
+    """The readout error the simulator was built with.
 
     Returns:
         p01, p10, and the a, b, and average error that follow from them.

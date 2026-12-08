@@ -16,7 +16,7 @@ back: the counts of 0 and 1 are exchanged. Only two compiled circuits exist per 
 (with and without the X), and the coin flips pick between them.
 
 Called from main.py. With no backend name it runs on the Aer simulator with
-the read-out error of ops.py and nothing else, so the corrections can be
+the readout error of ops.py and nothing else, so the corrections can be
 checked against the built-in values. With a backend name it runs on IBM
 hardware, and the device supplies the error. On hardware one more job runs:
 the Estimator with IBM's own measurement mitigation, the same idea as the
@@ -49,7 +49,7 @@ def get_primitives(backend_name: str | None):
 
     Returns:
         (backend, sampler). On the simulator the backend carries the
-        read-out error.
+        readout error.
     """
     if backend_name is None:
         noise = NoiseModel()

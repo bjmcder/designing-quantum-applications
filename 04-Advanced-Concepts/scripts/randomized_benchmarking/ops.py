@@ -23,7 +23,7 @@ lost to a fair coin flip. After m Cliffords the survival probability is
 
     F(m) = A p^m + B
 
-A and B absorb the errors of preparation and read-out, which do not grow
+A and B absorb the errors of preparation and readout, which do not grow
 with m, so the decay rate p is blind to them. From p we get the error per
 Clifford for one qubit (dimension d = 2):
 
@@ -45,7 +45,7 @@ from qiskit.quantum_info import Clifford
 LENGTHS = (1, 5, 10, 20, 40, 80, 120, 160, 240, 320)  # Cliffords per sequence
 
 # The simulated qubit: a depolarizing error on every H and S gate, and a
-# read-out error that flips 0 to 1 with probability SIM_READOUT[0] and 1 to 0
+# readout error that flips 0 to 1 with probability SIM_READOUT[0] and 1 to 0
 # with probability SIM_READOUT[1].
 SIM_GATE_ERROR = 0.004
 SIM_READOUT = (0.02, 0.04)

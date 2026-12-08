@@ -64,7 +64,7 @@ DIM = 4  # dimension of a pair of qubits
 
 # The simulated chain: a depolarizing error on every CX of each link, in the
 # order of the links 0-1, 1-2, 2-3. The pattern repeats for longer chains.
-# Read-out flips 0 to 1 with probability SIM_READOUT[0], 1 to 0 with [1].
+# Readout flips 0 to 1 with probability SIM_READOUT[0], 1 to 0 with [1].
 SIM_LINK_ERROR = (0.010, 0.025, 0.015)
 SIM_READOUT = (0.02, 0.04)
 

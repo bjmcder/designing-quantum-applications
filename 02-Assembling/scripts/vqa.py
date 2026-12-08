@@ -3,9 +3,11 @@
 
 The problem
 -----------
-Given a Hamiltonian H (a Hermitian matrix, written as a sum of Pauli strings),
+Given a Hamiltonian Ham (a Hermitian matrix, written as a sum of Pauli strings;
+the notebooks write it as script H, here it is Ham to keep it apart from the
+Hadamard gate H),
 find its lowest eigenvalue E_0, the "ground-state energy". Solving this system
-exactly with exact diagonalization costs memory that grows as 2^n, which is
+exactly with exact diagonalization costs memory that grows as 4^n (a dense 2^n x 2^n matrix), which is
 hopeless for large systems. The Variational Quantum Eigensolver (VQE) instead
 lets a quantum computer do the part that is hard classically and a classical
 optimizer do the rest.
@@ -15,7 +17,7 @@ The variational principle
 For ANY normalized state |psi>, the energy expectation value is bounded
 below by the ground-state energy:
 
-    E(psi) = <psi|H|psi>  >=  E_0.
+    E(psi) = <psi|Ham|psi>  >=  E_0.
 
 So minimizing E over a family of states gets us closer to E_0 from above, and
 never below it (in the ideal, noiseless case). The better the family, the
@@ -25,16 +27,16 @@ How it works
 ------------
 1. Ansatz: a parameterized circuit U(theta) acting on |0...0> prepares a
    trial state |psi(theta)>. The parameters theta are rotation angles.
-2. Measure: write H = sum_k c_k P_k with Pauli strings P_k. The quantum
-   computer estimates each <P_k> from repeated shots (the Estimator
-   primitive does this), and we combine them as E(theta) = sum_k c_k <P_k>.
+2. Measure: write Ham = sum_P c_P P with Pauli strings P. The quantum
+   computer estimates each <P> from repeated shots (the Estimator
+   primitive does this), and we combine them as E(theta) = sum_P c_P <P>.
 3. Optimize: a classical optimizer (COBYLA, SPSA, gradient descent, ...)
    proposes new angles theta to lower E(theta).
 4. Repeat steps 2-3 until the energy stops improving.
 
 Loop (quantum on the left, classical on the right):
 
-    theta --> [ prepare U(theta)|0> ] --> [ measure <H> ] --> E(theta)
+    theta --> [ prepare U(theta)|0> ] --> [ measure <Ham> ] --> E(theta)
       ^                                                          |
       +------------- optimizer updates theta <-------------------+
 
@@ -155,7 +157,7 @@ def make_estimator(backend, mode: Session | Batch | None = None):
 
 
 def product_ansatz(num_qubits: int) -> QuantumCircuit:
-    """Simplest ansatz: one independent RY rotation per qubit, no entanglement.
+    """Simplest ansatz: one independent R_y rotation per qubit, no entanglement.
 
     Only ``num_qubits`` parameters and depth 1, so every optimizer step is
     cheap and the landscape is easy to search. The price is expressibility:
@@ -170,10 +172,10 @@ def product_ansatz(num_qubits: int) -> QuantumCircuit:
 
 
 def entangled_ansatz(num_qubits: int, reps: int = 2) -> QuantumCircuit:
-    """Hardware-efficient ansatz: RY/RZ rotation layers split by CX ladders.
+    """Hardware-efficient ansatz: R_y/R_z rotation layers split by CX ladders.
 
     Has ``2 * num_qubits * (reps + 1)`` parameters. The CX ladder entangles
-    neighbouring qubits, so it can reach ground states the product ansatz
+    neighboring qubits, so it can reach ground states the product ansatz
     cannot. The price is a bigger search space for the optimizer (more
     iterations to converge) and extra two-qubit gates, which are the noisiest
     operations on hardware.
@@ -192,7 +194,7 @@ def entangled_ansatz(num_qubits: int, reps: int = 2) -> QuantumCircuit:
 
 
 def _chain_terms(num_qubits: int, pauli: str, coeff: float) -> list[tuple[str, float]]:
-    """Return ``coeff * pauli_i pauli_(i+1)`` for each neighbouring pair."""
+    """Return ``coeff * pauli_i pauli_(i+1)`` for each neighboring pair."""
     terms = []
     for i in range(num_qubits - 1):
         label = ["I"] * num_qubits
@@ -213,18 +215,19 @@ def _field_terms(num_qubits: int, pauli: str, coeff: float) -> list[tuple[str, f
 
 
 def ising_hamiltonian(num_qubits: int) -> SparsePauliOp:
-    """Easy case: H = -sum X_i X_(i+1) - 0.5 sum X_i.
+    """Easy case: Ham = -sum X_i X_(i+1) - 0.5 sum X_i.
 
-    Every term commutes with every other, so the ground state is simply every
-    qubit in |+>. That is a *product* state: no entanglement is needed, and
-    both ansatzes should reach the exact energy.
+    The state with every qubit in |+> gives every term its lowest possible value,
+    so it is the ground state. That is a *product* state: no entanglement is
+    needed. The product ansatz can represent it, and the entangled ansatz can
+    represent it too but may stall short of E_0.
     """
     terms = _chain_terms(num_qubits, "X", -1.0) + _field_terms(num_qubits, "X", -0.5)
     return SparsePauliOp.from_list(terms)
 
 
 def heisenberg_hamiltonian(num_qubits: int) -> SparsePauliOp:
-    """Hard case: H = sum (X_i X_(i+1) + Y_i Y_(i+1) + Z_i Z_(i+1)).
+    """Hard case: Ham = sum (X_i X_(i+1) + Y_i Y_(i+1) + Z_i Z_(i+1)).
 
     The antiferromagnetic Heisenberg chain. For two qubits the ground state is
     the entangled singlet (|01> - |10>)/sqrt(2) with E_0 = -3. No product state

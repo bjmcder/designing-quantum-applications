@@ -24,7 +24,7 @@ import matplotlib
 matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
 import matplotlib.pyplot as plt
 import numpy as np
-from ops import EXPERIMENTS, MODELS, NAMES, PARAMETERS, initial_guess
+from ops import DETUNING, EXPERIMENTS, MODELS, NAMES, PARAMETERS, initial_guess
 from scipy.optimize import curve_fit
 
 # Color-blind-safe colors, one per experiment (used in every panel).
@@ -90,7 +90,7 @@ def print_table(data: dict, fits: dict) -> None:
         print(f"{NAMES[name]:<16} {tau:>9.1f} +/- {err:<4.1f} {built} {amp:>10.2f}")
     if "t2star" in fits:
         f = fits["t2star"]["params"]["freq"]
-        print(f"\nRamsey fringe frequency: {f * 1000:.1f} kHz (programmed: 50.0 kHz)")
+        print(f"\nRamsey fringe frequency: {f * 1000:.1f} kHz (programmed: {DETUNING * 1000:.1f} kHz)")
 
 
 def plot_panel(ax_top, ax_res, name: str, record: dict, result: dict) -> None:

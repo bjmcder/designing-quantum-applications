@@ -7,16 +7,16 @@ of protons and neutrons, so two of the four ansatzes below are built from
 
 ref        The reference filling (no angles). Each nucleon sits in the lowest
            free oscillator state. The baseline: no mixing.
-uccs       Reference followed by rotations exp(theta (a+_a a_i - a+_i a_a))
+uccs       Reference followed by rotations exp(theta (c+_a c_i - c+_i c_a))
            that move one nucleon from orbital i to orbital a of the same
            kind. Each nucleon can then move to a different oscillator state,
            but the nucleons stay independent of each other (a mean-field
            state).
 uccsd      The same plus pair rotations that move two nucleons at once
-           (exp(theta (a+_a a+_b a_j a_i - h.c.)). The pairs let the
+           (exp(theta (c+_a c+_b c_j c_i - h.c.)). The pairs let the
            nucleons correlate. This is the unitary coupled cluster ansatz of
            quantum chemistry, in its singles-and-doubles form.
-hea_ref    Hardware-efficient: layers of R_Y rotations and CX gates, started
+hea_ref    Hardware-efficient: layers of R_y rotations and CX gates, started
            from the reference filling. Knows nothing about nucleons, so it
            can leave the sector with the right numbers of them.
 
@@ -114,7 +114,7 @@ def reference_state(z: int, n: int, n_orb: int, mapping: str) -> QuantumCircuit:
 
 
 def _rotation(destroy: list[int], create: list[int], width: int, mapping: str):
-    """Hermitian operator i (T - T+) for the excitation T = a+...a, as Paulis.
+    """Hermitian operator i (T - T+) for the excitation T = c+...c, as Paulis.
 
     Args:
         destroy: Orbitals to empty.

@@ -9,7 +9,7 @@ uccd      Hartree-Fock plus one double excitation, exp(theta G). One angle.
           For H2 in a minimal basis this is exact.
 uccsd     Same plus the two single excitations. Three angles. The singles are
           forbidden by symmetry, so they cannot lower the energy.
-hea       Hardware-efficient: layers of R_Y rotations and CX gates, starting
+hea       Hardware-efficient: layers of R_y rotations and CX gates, starting
           from |0...0>. Knows nothing about electrons.
 hea_hf    The same circuit, started from the Hartree-Fock state.
 

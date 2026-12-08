@@ -88,7 +88,7 @@ def twirled_z(pairs) -> tuple[float, float]:
 
 
 def calibrate(data: dict) -> dict:
-    """The read-out error from the calibration counts.
+    """The readout error from the calibration counts.
 
     Args:
         data: Output of ``execution.run``.
@@ -174,7 +174,7 @@ def estimates(data: dict) -> dict:
 
 
 def print_calibration(data: dict, res: dict) -> None:
-    """Print the read-out error and the twirled attenuation.
+    """Print the readout error and the twirled attenuation.
 
     Args:
         data: Output of ``execution.run``.
@@ -341,7 +341,7 @@ def plot_error_rates(data: dict):
         )
     ax.set_xticks(x, ["true 0", "true 1"])
     ax.set_ylabel("error rate (%)")
-    ax.set_title("Read-out error rate by true bit")
+    ax.set_title("Readout error rate by true bit")
     ax.legend()
     return fig
 
@@ -424,8 +424,8 @@ def plot_randomizations(study: dict, a: float, b: float):
 
     Args:
         study: Output of ``execution.randomization_study``.
-        a: Attenuation of the read-out.
-        b: Offset of the read-out.
+        a: Attenuation of the readout.
+        b: Offset of the readout.
 
     Returns:
         The figure.

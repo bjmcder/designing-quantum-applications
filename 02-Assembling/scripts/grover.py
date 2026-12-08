@@ -39,7 +39,7 @@ ones, the multi-controlled Z flips the sign of the all-ones state, and the X
 gates are then undone. The diffuser is this same gate for the state
 |00...0>, sandwiched between Hadamard layers.
 
-On hardware, the n = 3, k = 2 circuit is deep (about 37 two-qubit gates after transpiling for a fake IBM backend), so P(marked) will be noticeably lower than the ideal 0.945, and k = 1 may do better than k = 2.
+On hardware, the n = 3, k = 2 circuit is deep (about 45 two-qubit gates after transpiling for a fake IBM backend at optimization level 1, the level _common.py uses), so P(marked) will be noticeably lower than the ideal 0.945, and k = 1 may do better than k = 2.
 The
 ideal curve ignores noise, so hardware results show how errors accumulate with
 circuit depth.
@@ -136,9 +136,10 @@ def optimal_iterations(n: int, num_marked: int) -> int:
     Returns
     -------
     int
-        The best iteration count. It is 0 when more than about half the items
-        are marked, because the starting superposition then already beats any
-        number of Grover iterations.
+        The best iteration count. It is 0 when more than half the items are
+        marked, because one iteration cannot improve on the starting
+        superposition, and a random guess already succeeds at least half the
+        time.
     """
     theta = math.asin(math.sqrt(num_marked / 2**n))
     return max(0, round(math.pi / (4 * theta) - 0.5))

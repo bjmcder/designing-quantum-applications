@@ -32,9 +32,9 @@ QAOA is a variational algorithm (see vqa.py) with a fixed, problem-shaped
 ansatz. Start in the uniform superposition |+>^n, then repeat p times:
 
 1. Cost layer exp(-i gamma H_C). Gives each bitstring a phase proportional to
-   its energy. On hardware it is one RZZ(gamma) gate per edge.
+   its energy. On hardware it is one R_zz(gamma) gate per edge.
 2. Mixer layer exp(-i beta sum_i X_i). Moves amplitude between bitstrings. It
-   is one RX(2 beta) gate per qubit.
+   is one R_x(2 beta) gate per qubit.
 
 The 2p angles (gamma_1..gamma_p, beta_1..beta_p) are the variational
 parameters. A classical optimizer tunes them to minimize <H_C>, exactly as in
@@ -158,11 +158,11 @@ def qaoa_circuit(
     for layer in range(reps):
         circuit.barrier()
         for i, j in edges:
-            # RZZ(g) = exp(-i g Z Z / 2), which matches exp(-i gamma H_C)
+            # R_zz(g) = exp(-i g Z Z / 2), which matches exp(-i gamma H_C)
             # up to a global phase when H_C has coefficient 1/2 on Z Z.
             circuit.rzz(gamma[layer], i, j)
         for qubit in range(num_nodes):
-            # RX(2 beta) = exp(-i beta X)
+            # R_x(2 beta) = exp(-i beta X)
             circuit.rx(2 * beta[layer], qubit)
     return circuit
 
@@ -287,8 +287,9 @@ def summarize_counts(counts: dict, edges: list, max_cut: int) -> dict:
 def convergence_summary(history: list[float], max_cut: int) -> str:
     """Describe the best energy the loop saw against the exact ``-max_cut``.
 
-    A shallow QAOA circuit is not expected to reach E_0, so the gap is the
-    quality measure here, not a pass/fail test.
+    The optimizer can stop short of E_0 (and with p = 1 the circuit itself cannot
+    reach it on the ring), so the gap is the quality measure here, not a
+    pass/fail test.
     """
     return f"best <H_C> = {min(history):+.4f} (exact E_0 = {-max_cut:+.4f})"
 

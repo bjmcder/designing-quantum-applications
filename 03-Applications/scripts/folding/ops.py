@@ -28,8 +28,9 @@ that is not implemented here. The cost is a sum of four kinds of term:
                    binary and BU: add lam for every unused bit pattern
                    unary: add lam * (sum_r y[i,r] - 1)^2
 
-The penalty weight lam is larger than any possible contact gain, so breaking
-a rule never pays. Substituting x = (1 - Z) / 2 for every bit turns the
+The penalty weight lam is larger than any single contact gain. That is enough
+for the short chains used here, but a longer chain with many possible contacts
+may need a larger lam. Substituting x = (1 - Z) / 2 for every bit turns the
 polynomial into an Ising Hamiltonian (a sum of Pauli-Z strings). No
 auxiliary qubits are needed.
 """
@@ -49,7 +50,7 @@ from qiskit.quantum_info import SparsePauliOp
 SEQUENCE = "HPPHPH"
 GRID = (2, 3)
 EPS = 1.0  # energy gained per H-H contact
-LAM = 3.0  # penalty weight, larger than any possible contact gain
+LAM = 3.0  # penalty weight; enough for the short example chains, may need to grow
 
 # A polynomial in the bits, stored as {monomial: coefficient}. A monomial is a
 # frozenset of bit indices, so frozenset({0, 2}) means x_0 * x_2 and the empty

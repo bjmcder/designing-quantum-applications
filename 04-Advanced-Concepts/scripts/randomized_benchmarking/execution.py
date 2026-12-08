@@ -6,7 +6,7 @@ All circuits go out as one job, since on hardware the queue wait is paid per
 job.
 
 With no backend name the circuits run on the Aer simulator with a
-depolarizing error on every H and S gate and a read-out error. The correct
+depolarizing error on every H and S gate and a readout error. The correct
 decay rate follows from those numbers (``ops.simulator_truth``), so the fit
 can be checked. With a backend name the circuits run on IBM hardware and the
 device supplies the noise.
@@ -77,7 +77,7 @@ def run(
         backend_name: IBM backend name, or None for the Aer simulator.
         qubit: Physical qubit on hardware.
         seed: Seed of the random sequences.
-        readout: Read-out error of the simulator.
+        readout: Readout error of the simulator.
 
     Returns:
         Dict with ``backend``, ``qubit``, ``lengths``, ``shots``,

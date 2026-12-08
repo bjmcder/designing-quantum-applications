@@ -126,5 +126,7 @@ def analyze(data: dict, path=None, t1: float = T1, t2: float = T2) -> dict:
     """
     results = {name: curves(name, d, t1, t2) for name, d in data.items()}
     print_table(results, t1, t2)
-    plot_compare(results, path)
+    fig = plot_compare(results, path)
+    if path is None:  # a notebook draws the figure itself
+        plt.close(fig)
     return results

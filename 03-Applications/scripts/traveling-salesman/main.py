@@ -47,7 +47,7 @@ def main() -> int:
     )
     parser.add_argument("--shots", type=int, default=4096)
     parser.add_argument("--maxiter", type=int, default=150)
-    parser.add_argument("--seed", type=int, default=3)
+    parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--top", type=int, default=10, help="Tours to list.")
     args = parser.parse_args()
 

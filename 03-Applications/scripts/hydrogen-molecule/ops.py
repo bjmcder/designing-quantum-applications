@@ -10,10 +10,10 @@ Steps:
 
 1. integrals: the one- and two-electron integrals over the STO-3G Gaussians,
    computed here with a few lines of numpy (no chemistry package needed).
-2. second quantization: H = sum h_pq a+_p a_q + 1/2 sum (pq|rs) a+_p a+_r a_s
-   a_q + E_nuc, as a 16 x 16 matrix on the Fock space of 4 spin orbitals.
+2. second quantization: H = sum h_pq c+_p c_q + 1/2 sum (pq|rs) c+_p c+_r c_s
+   c_q + E_nuc, as a 16 x 16 matrix on the Fock space of 4 spin orbitals.
 3. qubit mapping: the same operator written for qubits. The mappings differ
-   only in how the occupation numbers n_0..n_3 are stored in the qubit bits,
+   only in how the occupation numbers x_0..x_3 are stored in the qubit bits,
    so they all have the same eigenvalues. They differ in the Pauli terms.
 
 Spin orbitals are ordered [sigma_g up, sigma_u up, sigma_g down, sigma_u down].
@@ -155,9 +155,10 @@ def molecular_integrals(distance: float):
 
 
 def _annihilation(j: int) -> np.ndarray:
-    """Annihilation operator a_j on the 16-dimensional Fock space.
+    """Fermion annihilation operator c_j on the 16-dimensional Fock space.
 
-    The Jordan-Wigner signs make the a_j anticommute.
+    The Jordan-Wigner signs make the c_j anticommute (the c_p of Unit 1,
+    Notebook 11).
 
     Args:
         j: Spin-orbital index, 0 to 3.
@@ -171,7 +172,7 @@ def _annihilation(j: int) -> np.ndarray:
     x = SparsePauliOp("".join(reversed(label)))
     label[j] = "Y"
     y = SparsePauliOp("".join(reversed(label)))
-    for k in range(j):  # Z string on the lower qubits keeps a_i, a_j anticommuting
+    for k in range(j):  # Z string on the lower qubits keeps c_i, c_j anticommuting
         z = ["I"] * n
         z[k] = "Z"
         zk = SparsePauliOp("".join(reversed(z)))
@@ -264,15 +265,15 @@ def _bits(i: int) -> list[int]:
 
 
 def encode(occupation, mapping: str) -> list[int]:
-    """Qubit bits that store the occupations n_0..n_3.
+    """Qubit bits that store the occupations x_0..x_3.
 
     jw:     qubit k holds n_k.
-    parity: qubit k holds n_0 + ... + n_k (mod 2).
+    parity: qubit k holds x_0 + ... + x_k (mod 2).
     bk:     Bravyi-Kitaev, qubit k holds the sum of a block of occupations
             ending at k whose length is the lowest set bit of k + 1.
 
     Args:
-        occupation: Occupation numbers n_0..n_3.
+        occupation: Occupation numbers x_0..x_3.
         mapping: Qubit mapping, one of ``MAPPINGS``.
 
     Returns:

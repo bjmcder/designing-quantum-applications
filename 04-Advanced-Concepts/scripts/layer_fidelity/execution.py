@@ -6,7 +6,7 @@ is paid per job.
 
 With no backend name the circuits run on the Aer simulator. Every CX gets a
 depolarizing error that depends on its link (ops.SIM_LINK_ERROR), and
-read-out has an error. The decay rate of each link follows from those
+readout has an error. The decay rate of each link follows from those
 numbers (``ops.simulator_truth``), so the fits can be checked. With a backend
 name the circuits run on IBM hardware, and the device supplies the noise.
 """

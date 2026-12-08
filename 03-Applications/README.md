@@ -11,13 +11,15 @@ The notebooks assume these Unit 1 notebooks:
 - [09 Sampler versus Estimator](../01-Building-Blocks/notebooks/09_Sampler_vs_Estimator.ipynb): expectation values and standard error.
 - [11 Fermions](../01-Building-Blocks/notebooks/11_Fermions.ipynb): needed for the hydrogen molecule only.
 
-They also assume the variational loop from Unit 2: [VQE](../02-Assembling/notebooks/vqa.ipynb) for the deuteron and hydrogen notebooks, and [QAOA](../02-Assembling/notebooks/qaoa.ipynb) for the other two. The notebooks restate both methods briefly.
+They also assume the variational loop from Unit 2: [VQE](../02-Assembling/notebooks/vqa.ipynb) for the deuteron and hydrogen notebooks, and [QAOA](../02-Assembling/notebooks/qaoa.ipynb) for the other two. Each notebook recaps its method in a few lines and links back to the Unit 2 notebook.
+
+Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#notation): $\mathcal H$ is a Hamiltonian, $c_p$ is a fermion operator, and bitstrings put qubit 0 on the right. The folding and traveling-salesman notebooks list some bitstrings with qubit 0 first and say so where they do.
 
 If any item is rusty, try three quick checks:
 
 1. How many qubits store one of 5 choices in binary, and how many in one-hot form?
 2. What is $(1-Z)/2$ on $\lvert 1\rangle$?
-3. For any normalized state $\lvert\psi\rangle$ and Hamiltonian $H$, how does $\langle\psi\vert H\vert\psi\rangle$ compare with the ground-state energy $E_0$?
+3. For any normalized state $\lvert\psi\rangle$ and Hamiltonian $\mathcal H$, how does $\langle\psi\vert\mathcal H\vert\psi\rangle$ compare with the ground-state energy $E_0$?
 
 Answers: 3 qubits in binary and 5 in one-hot form. The value is 1, because $Z\lvert 1\rangle = -\lvert 1\rangle$. The expectation value is never below $E_0$ (the variational principle, defined in the Unit 2 VQE notebook).
 
@@ -25,12 +27,12 @@ Answers: 3 qubits in binary and 5 in one-hot form. The value is 1, because $Z\lv
 
 | # | Notebook | After it you can | Builds on |
 |---|---|---|---|
-| 1 | [Traveling salesman](notebooks/traveling-salesman.ipynb) | write a tour as a table of bits, build a penalty Hamiltonian, and rank sampled tours | Unit 1: 03, 08, 09 |
-| 2 | [Protein folding](notebooks/folding.ipynb) | compare unary, binary, and block-unary codes for a lattice fold by qubit count and term weight | 1 |
+| 1 | [Traveling salesman](notebooks/traveling-salesman.ipynb) | write a tour as a table of bits, build a penalty Hamiltonian, and rank sampled tours | Unit 1: 03, 08, 09; Unit 2 QAOA |
+| 2 | [Protein folding](notebooks/folding.ipynb) | compare unary, binary, and block-unary codes for a lattice fold by qubit count and term weight | Unit 1: 02, 03, 08, 09; Unit 2 QAOA |
 | 3 | [Deuteron](notebooks/deuteron.ipynb) | compare qubit mappings and ansatzes by the energy error and circuit cost | Unit 2 VQE, Unit 1: 03, 08 |
 | 4 | [Hydrogen molecule](notebooks/hydrogen-molecule.ipynb) | compare Hamiltonian forms and ansatzes, and scan the bond length | 3, Unit 1: 11 |
 
-Notebook 1 and notebook 2 both restate QAOA in full, so either can come first. Notebook 1 refers forward to notebook 2 as the problem where the encoding choice mattered most. Notebook 4 does not cite notebook 3, but the deuteron Hamiltonian is a plain matrix with no fermion signs, so it is the easier start. Notebook 4 notes that its Operator step comes before its Encoding step, which is the swapped order that Unit 1 describes.
+Notebook 1 and notebook 2 both recap QAOA and link to the Unit 2 notebook, so either can come first. Notebook 1 refers forward to notebook 2 as the problem where the encoding choice mattered most. Notebook 4 points back to notebook 3, and the deuteron Hamiltonian is a plain matrix with no fermion signs, so it is the easier start. Notebooks 3 and 4 each put the Operator step before the Encoding step and say why, which is the swapped order that Unit 1 describes.
 
 ## What the notebooks contain
 
@@ -67,12 +69,13 @@ Hardware runs of the deuteron and hydrogen scripts submit every pair in turn. Se
 
 | Term | Notebook |
 |---|---|
-| tour, permutation matrix, QUBO, constraint penalty | 1 |
-| Quantum Approximate Optimization Algorithm (QAOA), cost layer, mixer | 1, 2 |
+| tour, permutation matrix, QUBO, constraint penalty, Ising Hamiltonian | 1 |
+| Quantum Approximate Optimization Algorithm (QAOA), cost layer, mixer | Unit 2 (`qaoa`); recapped in 1, 2 |
 | HP lattice model, cardinality vector, unary, binary, and block-unary codes | 2 |
-| invalid code, XY mixer, Ising Hamiltonian | 2 |
+| invalid code, XY mixer | 2 |
 | pionless effective field theory, harmonic-oscillator basis, truncation | 3 |
-| qubit mapping, ansatz, modeling error, computational error | 3 |
+| qubit mapping, modeling error, computational error | 3 |
+| ansatz, hardware-efficient ansatz, variational principle | Unit 2 (`vqa`); recapped in 3, 4 |
 | minimal basis, spin orbital, Hartree-Fock, correlation energy | 4 |
 | second quantization, chemical accuracy, Jordan-Wigner, parity, and Bravyi-Kitaev mappings | 4 |
 | unitary coupled cluster (UCCD, UCCSD) | 4 |

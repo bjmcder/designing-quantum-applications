@@ -2,14 +2,14 @@
 
     python readout_mitigation/main.py --backend=ibm_rensselaer --qubit=0
 
-Measures the read-out error of a qubit with two calibration circuits, sweeps
+Measures the readout error of a qubit with two calibration circuits, sweeps
 the state RY(theta)|0> so that the true <Z> runs from +1 to -1, and corrects
 the measured <Z> in two ways: by inverting the confusion matrix, and by
 twirling the measurement (a random bit flip before the measurement, undone in
-the counts) followed by a rescaling. Prints the read-out error and the bias
+the counts) followed by a rescaling. Prints the readout error and the bias
 of each method, and saves the data and a figure.
 
-Without --backend the circuits run on the Aer simulator with the read-out
+Without --backend the circuits run on the Aer simulator with the readout
 error of ops.py, so the corrections can be checked against the truth. With a
 backend the Estimator with IBM's measurement twirling and mitigation runs as
 well, and its result is added to the table.

@@ -106,7 +106,10 @@ def optimize(
         reps: Layers of the hardware-efficient ansatz.
         starts: Random restarts of the optimizer.
         shots: Shots per energy. 0 gives exact energies on the simulator;
-            otherwise the target standard error is 1 / sqrt(shots) MeV.
+            otherwise ``precision`` is 1 / sqrt(shots) MeV. On Aer this is the size
+            of Gaussian noise added to each energy, whatever the scale of H.
+            On hardware Runtime turns it into shots, and the real error of
+            the energy is larger, because H has coefficients of several MeV.
         maxiter: Maximum optimizer iterations per restart.
         seed: Seed for the random starting angles.
 

@@ -159,7 +159,7 @@ def plot_fit(
 
 
 def plot_spam(runs: dict):
-    """One curve per read-out error, on the same axes.
+    """One curve per readout error, on the same axes.
 
     Args:
         runs: Dict {label: (data, result)}.
@@ -179,7 +179,7 @@ def plot_spam(runs: dict):
             show_sequences=False,
         )
     ax.set_xlabel("sequence length (Cliffords)")
-    ax.set_title("Survival with two read-out errors")
+    ax.set_title("Survival with two readout errors")
     return fig
 
 

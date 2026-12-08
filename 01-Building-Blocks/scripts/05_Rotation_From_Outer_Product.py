@@ -6,7 +6,7 @@ notebooks/05_Rotation_From_Outer_Product.ipynb from the command line. The
 notebook defines every term used here and explains each step; this file is the
 same code without the explanations.
 
-For a start state |psi> and a goal state |phi>, the recipe gate
+For a start state |psi> and a goal state |phi>, the two-state gate
 
     U = |phi><psi| + |phi_perp><psi_perp|
 
@@ -52,7 +52,7 @@ def orthogonal(state):
 
 
 def rotation_matrix(start, goal):
-    """U = |goal><start| + |goal_perp><start_perp|"""
+    """U = |goal><start| + |goal_perp><start_perp|  (Notebook 07 calls such a turn a rotation)"""
     goal_perp, start_perp = orthogonal(goal), orthogonal(start)
     return np.outer(goal, start.conj()) + np.outer(goal_perp, start_perp.conj())
 

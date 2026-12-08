@@ -26,7 +26,10 @@ qubits or rules out bitstrings.
 ## Symbol conventions
 
 <a id="symbol-conventions"></a>
-These notes keep the symbols of the paper, so some symbols have two meanings.
+The course notation is the table in the
+[Unit 1 README](../../01-Building-Blocks/README.md#notation). These notes keep
+the symbols of the paper where they differ from it (for example, $N$ is the number
+of beads here, and $q_k$ names a qubit), so some symbols have two meanings.
 Read each one with its subscript and its context. The clashes are:
 
 - $D$ is the lattice dimension (2 or 3), as in $DN$ and $2D$. The paper also
@@ -426,6 +429,11 @@ Worked example: $N = 5$ on the cubic lattice, binary.
   is $30 + 8 + 2 = 40$.
 - In unary, each turn would be a 6-bit one-hot word, for example $-x \to 010000$
   with order $(+x,-x,+y,-y,+z,-z)$.
+- The 3-bit codes in this example (for instance $+x = 101$, $-x = 110$) are the
+  paper's App. C codes. The shipped `decode_turn` in `scripts/folding/encoding.py` does
+  not use them. It numbers the directions in the order $(+x,-x,+y,-y,+z,-z)$ and writes the
+  index in plain binary (Table I order), so $-x = 001$, and `110` (index 6) is an invalid
+  code there.
 
 Variants named in Sec. II A 2.
 - *Turn ancilla encoding* is the one above. It stores distance and interaction

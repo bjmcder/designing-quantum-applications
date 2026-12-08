@@ -11,7 +11,7 @@ ones. Each gate is first built from a, a_dag, n and n_bar and checked against
 Qiskit's gate:
 
     CX   = n_bar_0 + n_0 X_1
-    SWAP = n_bar_0 n_bar_1 + n_0 n_1 + a_dag_0 a_1 + a_0 a_dag_1
+    SWAP = n_bar_0 n_bar_1 + n_0 n_1 + a_dag_1 a_0 + a_dag_0 a_1
     CCX  = I - n_0 n_1 + n_0 n_1 X_2
 
 The recipe

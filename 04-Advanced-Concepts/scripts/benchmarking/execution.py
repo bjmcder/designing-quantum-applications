@@ -11,7 +11,7 @@ queue wait is paid per job.
 
 Called from main.py. With no backend name it runs on the Aer simulator with
 the noise of ops.py: T1 and T2 relaxation during every delay, plus a
-read-out error. The slow noise that makes T2* shorter than T2 is added as an
+readout error. The slow noise that makes T2* shorter than T2 is added as an
 ensemble: the same circuit runs for many frequency offsets and the results
 are averaged. With a backend name it runs on IBM hardware, and the device
 supplies all of this.
@@ -48,8 +48,9 @@ def get_primitives(backend_name: str | None):
         backend_name: IBM backend name, or None for the Aer simulator.
 
     Returns:
-        (backend, estimator). On the simulator the backend carries the
-        read-out error.
+        (backend, estimator). On the simulator the backend serves only
+        the timing (dt). The Aer Estimator skips the readout error, so
+        ``run`` applies it afterwards as an affine map.
     """
     if backend_name is None:
         noise = NoiseModel()
@@ -155,7 +156,7 @@ def run(
         "experiments": {},
     }
     # The Aer Estimator reads the exact expectation value and skips the
-    # read-out error, so apply it here. A read-out that turns 0 into 1 with
+    # readout error, so apply it here. A readout that turns 0 into 1 with
     # probability p01 and 1 into 0 with probability p10 maps a true value v
     # to (1 - p01 - p10) v + (p10 - p01).
     p01, p10 = SIM_READOUT

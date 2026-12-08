@@ -107,7 +107,10 @@ def optimize(
         reps: Layers of the hardware-efficient ansatzes.
         starts: Random restarts of the optimizer.
         shots: Shots per energy. 0 gives exact energies on the simulator;
-            otherwise the target standard error is 1 / sqrt(shots) MeV.
+            otherwise ``precision = 1 / sqrt(shots)`` is the target
+            standard error of a +-1 observable. Aer adds noise of exactly
+            that size to every energy. The true shot noise of <H> is larger,
+            about precision times the size of the Pauli coefficients.
         maxiter: Maximum optimizer iterations per restart.
         seed: Seed for the random starting angles.
 
@@ -134,6 +137,12 @@ def optimize(
         history.append(hist)
         if min(hist) < best_e:
             best_x, best_e = x, min(hist)
+    if shots:
+        # The smallest of many noisy energies is biased low, and it can even
+        # fall below the true ground energy. Report a fresh estimate at the
+        # best angles instead.
+        job = estimator.run([(isa, isa_h, best_x, precision)])
+        best_e = float(job.result()[0].data.evs)
     return {
         "mapping": mapping,
         "ansatz": ansatz_name,

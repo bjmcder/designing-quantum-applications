@@ -5,7 +5,8 @@
 Runs randomized benchmarking on every link of a chain of qubits, with the
 links of each layer running at the same time. Fits each link, multiplies the
 process fidelities into the layer fidelity, and prints it with the error per
-layered gate. It saves the data and two figures.
+layered gate (measured per Clifford here; see the Simplifications in the
+notebook). It saves the data and two figures.
 
 --chain gives physical qubits in order, and consecutive qubits must be
 connected on the device. Without --backend the circuits run on the Aer

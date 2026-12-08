@@ -185,7 +185,7 @@ def _site(letters: dict[int, str], width: int) -> SparsePauliOp:
 def ladder(j: int, width: int, mapping: str) -> tuple[SparsePauliOp, SparsePauliOp]:
     """Creation and annihilation operators of orbital ``j`` as Pauli sums.
 
-    Fermion operators anticommute, a_i a_j = -a_j a_i, and qubit operators on
+    Fermion operators anticommute, c_i c_j = -c_j c_i, and qubit operators on
     different qubits commute. Each mapping repairs that with a string of Z
     gates that counts the occupied orbitals:
 
@@ -201,7 +201,7 @@ def ladder(j: int, width: int, mapping: str) -> tuple[SparsePauliOp, SparsePauli
         mapping: Fermion-to-qubit mapping, one of ``MAPPINGS``.
 
     Returns:
-        (a_j^dagger, a_j).
+        (c_j^dagger, c_j).
 
     Raises:
         ValueError: If the mapping is unknown.
@@ -272,7 +272,7 @@ def build_hamiltonian(
 ) -> SparsePauliOp:
     """Qubit Hamiltonian of the nucleons, with an optional number penalty.
 
-    H = sum_kind sum_pq t[p, q] a+(kind,p) a(kind,q)
+    H = sum_kind sum_pq t[p, q] c+(kind,p) c(kind,q)
         - V0 sum_{kind < kind'} n(kind,0) n(kind',0)
         + penalty * sum_kind (N_kind - N_kind(Z, N))^2
 

@@ -216,8 +216,10 @@ def get_targets(args) -> list[Target]:
 
     Parameters
     ----------
-    args : argparse.Namespace
-        Parsed arguments from a parser built with ``make_parser``.
+    args : object
+        Any object with the attributes ``skip_hardware``, ``backend``, ``name``
+        and ``poll_interval``: the parsed arguments of a script (built with
+        ``make_parser``) or the ``SETTINGS`` namespace of a notebook.
 
     Returns
     -------

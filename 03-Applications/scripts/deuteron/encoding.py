@@ -10,7 +10,7 @@ rot       |0> followed by a chain of rotations exp(theta_k G_k), where G_k
           moves amplitude from |k> to |k+1>. N - 1 angles. These are the
           spherical coordinates of a vector, so the chain reaches every real
           state: it is exact for this problem.
-hea       Hardware-efficient: layers of R_Y rotations and CX gates, starting
+hea       Hardware-efficient: layers of R_y rotations and CX gates, starting
           from |0...0>. Knows nothing about the basis.
 hea_ref   The same circuit, started from the reference state |0>.
 

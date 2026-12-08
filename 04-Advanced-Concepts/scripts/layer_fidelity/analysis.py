@@ -121,7 +121,7 @@ def print_table(data: dict, result: dict) -> None:
         f"\nlayer fidelity LF = {result['lf']:.4f} +/- {result['lf_error']:.4f}   (built in: {built_lf})"
     )
     print(
-        f"EPLG              = {result['eplg']:.4f} +/- {result['eplg_error']:.4f}   (built in: {built_eplg})"
+        f"EPLG              = {result['eplg']:.4f} +/- {result['eplg_error']:.4f}   (built in: {built_eplg}), per Clifford"
     )
 
 

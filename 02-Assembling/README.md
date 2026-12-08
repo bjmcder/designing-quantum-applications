@@ -4,7 +4,7 @@ By the end of this unit you will be able to take a hidden bitstring, a marked it
 
 ## Before you start
 
-The notebooks assume the Unit 1 notebooks listed in the table below, plus eigenvalues and eigenvectors from linear algebra. Every notebook also assumes that you read bitstrings with qubit 0 on the right, as in [Unit 1, Notebook 00](../01-Building-Blocks/notebooks/00_Bits_and_Basis_States.ipynb).
+The notebooks assume the Unit 1 notebooks listed in the table below, plus eigenvalues and eigenvectors from linear algebra. Every notebook also assumes that you read bitstrings with qubit 0 on the right, as in [Unit 1, Notebook 00](../01-Building-Blocks/notebooks/00_Bits_and_Basis_States.ipynb). Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#notation).
 
 If any item is rusty, try three quick checks:
 
@@ -23,7 +23,7 @@ The folder lists the notebooks alphabetically. The order below follows the depen
 | 1 | [Phase kickback](notebooks/phase_kickback.ipynb) | predict the measured probability when a controlled gate puts a phase on its control qubit | Unit 1: 02, 04, 06 |
 | 2 | [Deutsch-Jozsa](notebooks/deutsch_jozsa.ipynb) | decide whether a hidden function is constant or balanced with one oracle call | 1, Unit 1: 02 |
 | 3 | [Bernstein-Vazirani](notebooks/bernstein_vazirani.ipynb) | recover a hidden bitstring with one oracle call | 2 |
-| 4 | [Simon](notebooks/simon.ipynb) | find a hidden XOR mask from random measured strings | Unit 1: 02, 06 |
+| 4 | [Simon](notebooks/simon.ipynb) | find a hidden XOR mask from random measured strings | 2, 3, Unit 1: 02, 06 |
 | 5 | [Grover](notebooks/grover.ipynb) | choose the number of search iterations and predict the success probability | 1, Unit 1: 02, 04 |
 | 6 | [Phase estimation](notebooks/phase_estimation.ipynb) | read an eigenvalue phase as a binary fraction from counting qubits | 1, Unit 1: 04, 07 |
 | 7 | [VQE](notebooks/vqa.ipynb) | minimize an energy over circuit angles and compare two ansatzes | Unit 1: 07 to 10 |
@@ -35,9 +35,9 @@ Notebooks 1 to 6 read counts from the Sampler. Notebooks 7 and 8 use the Estimat
 
 ## What the notebooks contain
 
-Each notebook states the problem, explains the method, and builds the circuit in numbered steps. Each ends with a run cell that compares the counts with theory. None has a Before-you-start section, graded exercises, or worked solutions.
+Each notebook states the problem, explains the method, and builds the circuit in numbered steps. Each ends with a run cell that compares the counts with theory. Each opens with a one-line list of the Unit 1 notebooks it builds on, and the Hadamard-transform, QFT, Grover-reflection, and Simon partial-measurement derivations sit before the steps that use them. None has graded exercises, and only the Deutsch-Jozsa notebook gives written answers to its questions.
 
-Notebooks 2, 3, 4, 6, 7 and 8 end with suggestions to change a setting and rerun, such as a new hidden string. Notebooks 7 and 8 list five and six. These suggestions have no written answers.
+Notebooks 2, 3, 4, 6, 7 and 8 end with suggestions to change a setting and rerun, such as a new hidden string. Notebooks 7 and 8 list five and six. Only the questions in notebook 2 have written answers.
 
 ## Running the notebooks
 
@@ -57,7 +57,7 @@ uv run python grover.py --help
 
 Like the Unit 1 scripts, the first six scripts run only on Aer by default. Pass `--hardware` to also run on hardware. The two variational scripts, `vqa.py` and `qaoa.py`, run on Aer by default and use hardware only with `--mode job`, `--mode session`, or (for `vqa.py` only) `--mode batch`. They have no `--hardware` flag.
 
-Every script accepts `--shots`, `--backend`, `--name` (saved account name), and `--poll-interval`. The first six also accept `--hardware`. These flags are specific to each script:
+Every script accepts `--shots`, `--backend`, `--name` (saved account name), and `--poll-interval`. The first six also accept `--hardware`. In `vqa.py` and `qaoa.py`, `--shots` only sets the Estimator precision $1/\sqrt{\text{shots}}$ (it is not a shot count), and `--poll-interval` is accepted but not used. These flags are specific to each script:
 
 | Script | Extra flags |
 |---|---|
@@ -77,11 +77,12 @@ Unit 1 terms keep their Unit 1 definitions.
 
 | Term | Notebook |
 |---|---|
-| phase kickback | 1 |
+| phase kickback, controlled-phase gate | 1 |
+| $n$-qubit Hadamard transform, dot product mod 2 | 2 |
 | constant function, balanced function | 2 |
 | 2-to-1 function, collision, Gaussian elimination over GF(2) | 4 |
-| marked item, Grover iteration, diffuser, iteration count | 5 |
-| counting qubit, inverse quantum Fourier transform (QFT) | 6 |
+| marked item, Grover iteration, diffuser, iteration count, reflection | 5 |
+| counting qubit, quantum Fourier transform (QFT) and its inverse, binary fraction | 6 |
 | variational principle, ansatz, Variational Quantum Eigensolver (VQE) | 7 |
 | product ansatz, hardware-efficient ansatz, expressibility | 7 |
 | Heisenberg model, singlet, antiferromagnet | 7 |
