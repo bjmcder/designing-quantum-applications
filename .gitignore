@@ -237,3 +237,10 @@ Qconfig.py
 # Locally saved IBM Quantum job state (per-run scratch, see
 # 04_test_quantum.py / 05_retrieve_job.py)
 .last_job.json
+
+# Results folders that the course scripts write when they run (plots, JSON).
+# They are generated output, so Git does not track them.
+02-Assembling/scripts/vqa_results/
+02-Assembling/scripts/qaoa_results/
+03-Applications/scripts/*/results/
+04-Advanced-Concepts/scripts/*/results/
