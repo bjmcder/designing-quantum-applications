@@ -44,6 +44,15 @@ It falls as the chain grows, so we also quote the error per layered gate,
 the error of an average link. The factor 4/5 = d/(d + 1) turns a process
 error into the error of an average gate, the number a single gate is quoted
 with.
+
+Simplification: per Clifford, not per gate. Each decay rate p is per random
+two-qubit Clifford, and such a Clifford averages 1.5 CX gates. IBM's method
+fits the decay per layered gate. So the PF and EPLG here describe one
+Clifford, and their errors are about 1.5 times too high as per-gate values.
+Example: a CX with 1% depolarizing error has a per-gate process error of
+about 0.0094, while the built-in value here is about 0.0143. The numbers
+compare well across links, but not directly with IBM's published per-gate
+numbers.
 """
 
 import numpy as np
@@ -150,7 +159,9 @@ def eplg(lf: float, n_links: int) -> float:
 
     The geometric mean of the link fidelities is LF^(1 / n_links). One minus
     it is the process error of an average link. Multiplying by d / (d + 1)
-    = 4/5 turns a process error into the error of an average gate.
+    = 4/5 turns a process error into the error of an average gate. The
+    decay rates behind lf are per two-qubit Clifford (about 1.5 CX gates), so
+    the result is per Clifford and not per gate (see the module docstring).
 
     Args:
         lf: Layer fidelity.

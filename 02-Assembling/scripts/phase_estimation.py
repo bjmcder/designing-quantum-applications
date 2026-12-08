@@ -49,7 +49,7 @@ exists), and that cost is the main practical obstacle to QPE.
 
 Run with no arguments for theta = 5/16 and t = 4. Here 2^t * theta = 5, so
 the answer is exact and the outcome is always 0101. Try --theta 0.3 to see the
-inexact case. Pass --skip-hardware to run only the simulator.
+inexact case. Pass --hardware to also run on IBM hardware.
 """
 
 import math
@@ -101,7 +101,9 @@ def build_qpe_circuit(t: int, theta: float) -> QuantumCircuit:
 
 def main() -> int:
     """Estimate theta on Aer, then on hardware."""
-    parser = make_parser("Quantum phase estimation on Aer and on IBM hardware.")
+    parser = make_parser(
+        "Quantum phase estimation on Aer (add --hardware for IBM hardware)."
+    )
     parser.add_argument(
         "-t",
         "--counting",

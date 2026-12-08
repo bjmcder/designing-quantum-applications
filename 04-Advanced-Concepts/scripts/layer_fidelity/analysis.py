@@ -7,7 +7,9 @@ For each link the mean survival probability at each length is fitted with
 using least squares (``scipy.optimize.curve_fit``). The decay rate p gives the
 process fidelity of the link, PF = p + (1 - p) / 16. The layer fidelity is
 the product of the link fidelities, and the error per layered gate follows
-from it (see ops.py).
+from it (see ops.py). These values are per random two-qubit Clifford (about
+1.5 CX gates), not per gate as in IBM's method. See the module docstring of
+ops.py.
 
 Prints a table of the links and the layer, and draws two figures:
 

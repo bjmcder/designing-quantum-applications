@@ -36,7 +36,7 @@ secret 0b110 (s_0 = 0, s_1 = 1, s_2 = 1) is printed as 110. The default is not a
 palindrome, so getting it back exactly confirms the bit ordering.
 
 Run with no arguments to recover the secret 0b110 using 3 qubits. Pass
---skip-hardware to run only the simulator.
+--hardware to also run on IBM hardware.
 """
 
 import sys
@@ -113,7 +113,7 @@ def build_bv_circuit(n: int, secret: int) -> QuantumCircuit:
 
 def main() -> int:
     """Recover a hidden bit string on Aer, then on hardware."""
-    parser = make_parser("Bernstein-Vazirani on Aer and on IBM hardware.")
+    parser = make_parser("Bernstein-Vazirani on Aer (add --hardware for IBM hardware).")
     parser.add_argument(
         "-n",
         "--qubits",

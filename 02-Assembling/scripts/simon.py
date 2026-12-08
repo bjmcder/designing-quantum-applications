@@ -59,8 +59,8 @@ elimination over GF(2): solve y . s = 0 for n - 1 linearly independent y's,
 which costs about O(n^3). That is polynomial, so the quantum speedup is not
 undone. We do not implement it here.
 
-Run with no arguments for n = 3 and s = 0b110. Pass --skip-hardware to run
-only the simulator. This algorithm uses 2n qubits, so keep n small on
+Run with no arguments for n = 3 and s = 0b110. Pass --hardware to also
+run on IBM hardware. This algorithm uses 2n qubits, so keep n small on
 hardware.
 """
 
@@ -174,7 +174,7 @@ def recover_secret(counts: dict, n: int) -> tuple[int, float]:
 
 def main() -> int:
     """Recover the hidden XOR mask on Aer, then on hardware."""
-    parser = make_parser("Simon's algorithm on Aer and on IBM hardware.")
+    parser = make_parser("Simon's algorithm on Aer (add --hardware for IBM hardware).")
     parser.add_argument(
         "-n",
         "--qubits",

@@ -1,0 +1,80 @@
+# Unit 3: Applications
+
+By the end of this unit you will be able to turn a problem about routes, protein chains, a nucleus, or a molecule into bits and Pauli operators. You will run the circuit on a simulator or on `ibm_rensselaer`, and compare the best result with a brute-force or exact answer. Each notebook follows the four-step recipe from [Unit 1](../01-Building-Blocks/README.md): encoding, operator, execution, analysis.
+
+## Before you start
+
+The notebooks assume these Unit 1 notebooks:
+
+- [03 Encodings](../01-Building-Blocks/notebooks/03_Encodings.ipynb): binary, Gray, and one-hot codes, and penalties for invalid bitstrings.
+- [08 Pauli sums](../01-Building-Blocks/notebooks/08_Pauli_Sums.ipynb): writing a cost function of bits as a sum of Pauli strings.
+- [09 Sampler versus Estimator](../01-Building-Blocks/notebooks/09_Sampler_vs_Estimator.ipynb): expectation values and standard error.
+- [11 Fermions](../01-Building-Blocks/notebooks/11_Fermions.ipynb): needed for the hydrogen molecule only.
+
+They also assume the variational loop from Unit 2: [VQE](../02-Assembling/notebooks/vqa.ipynb) for the deuteron and hydrogen notebooks, and [QAOA](../02-Assembling/notebooks/qaoa.ipynb) for the other two. The notebooks restate both methods briefly.
+
+If any item is rusty, try three quick checks:
+
+1. How many qubits store one of 5 choices in binary, and how many in one-hot form?
+2. What is $(1-Z)/2$ on $\lvert 1\rangle$?
+3. For any normalized state $\lvert\psi\rangle$ and Hamiltonian $H$, how does $\langle\psi\vert H\vert\psi\rangle$ compare with the ground-state energy $E_0$?
+
+Answers: 3 qubits in binary and 5 in one-hot form. The value is 1, because $Z\lvert 1\rangle = -\lvert 1\rangle$. The expectation value is never below $E_0$ (the variational principle, defined in the Unit 2 VQE notebook).
+
+## The notebooks
+
+| # | Notebook | After it you can | Builds on |
+|---|---|---|---|
+| 1 | [Traveling salesman](notebooks/traveling-salesman.ipynb) | write a tour as a table of bits, build a penalty Hamiltonian, and rank sampled tours | Unit 1: 03, 08, 09 |
+| 2 | [Protein folding](notebooks/folding.ipynb) | compare unary, binary, and block-unary codes for a lattice fold by qubit count and term weight | 1 |
+| 3 | [Deuteron](notebooks/deuteron.ipynb) | compare qubit mappings and ansatzes by the energy error and circuit cost | Unit 2 VQE, Unit 1: 03, 08 |
+| 4 | [Hydrogen molecule](notebooks/hydrogen-molecule.ipynb) | compare Hamiltonian forms and ansatzes, and scan the bond length | 3, Unit 1: 11 |
+
+Notebook 1 and notebook 2 both restate QAOA in full, so either can come first. Notebook 1 refers forward to notebook 2 as the problem where the encoding choice mattered most. Notebook 4 does not cite notebook 3, but the deuteron Hamiltonian is a plain matrix with no fermion signs, so it is the easier start. Notebook 4 notes that its Operator step comes before its Encoding step, which is the swapped order that Unit 1 describes.
+
+## What the notebooks contain
+
+Each notebook states the problem, then walks through the four steps with the code from its folder in `scripts/`. After each step comes a "Stop and think" passage with numbered observations. These passages state the answers. Each notebook ends with "Reading the results" and "What to try next". The try-next items have no written solutions. Some are open questions, so there is no answer key to check against. The notebooks have no Before-you-start section and no graded exercises.
+
+## Running the notebooks
+
+Open each notebook from `03-Applications/notebooks`. By default every notebook runs on the Aer simulator. The settings cell in these four notebooks has no `skip_hardware` switch. Instead, set `backend_name` to a backend you can access (`None` means Aer). You need a saved IBM token (see `00-Setup-Start-Here`). The deuteron and hydrogen notebooks use exact energies by default. Set `shots` to a number such as 4096 to add sampling noise. Hardware runs there need `shots` above 0 and submit many jobs.
+
+## Running the scripts
+
+Each notebook has a folder in `scripts/` with `main.py` and four modules: `encoding.py`, `ops.py`, `execution.py`, and `analysis.py`. Run `main.py` from the `scripts` folder:
+
+```bash
+cd 03-Applications/scripts
+uv run python traveling-salesman/main.py traveling-salesman/example_cities.json
+uv run python folding/main.py "HPPHHP" --encoding=binary
+uv run python deuteron/main.py --states=8
+uv run python hydrogen-molecule/main.py --distance=0.735
+```
+
+Without `--backend` the circuits run on Aer. Add `--backend=<name>` for hardware. These flags are common to all four: `--reps`, `--starts`, `--shots`, `--maxiter`, and `--seed`. Specific flags:
+
+| Script | Extra flags |
+|---|---|
+| `traveling-salesman/main.py` | `--top` |
+| `folding/main.py` | `--encoding`, `--grid`, `--top` |
+| `deuteron/main.py` | `--states`, `--mappings`, `--ansatzes` |
+| `hydrogen-molecule/main.py` | `--distance`, `--mappings`, `--ansatzes` |
+
+Hardware runs of the deuteron and hydrogen scripts submit every pair in turn. Select a few pairs with `--mappings` and `--ansatzes` first.
+
+## Where each term is defined
+
+| Term | Notebook |
+|---|---|
+| tour, permutation matrix, QUBO, constraint penalty | 1 |
+| Quantum Approximate Optimization Algorithm (QAOA), cost layer, mixer | 1, 2 |
+| HP lattice model, cardinality vector, unary, binary, and block-unary codes | 2 |
+| invalid code, XY mixer, Ising Hamiltonian | 2 |
+| pionless effective field theory, harmonic-oscillator basis, truncation | 3 |
+| qubit mapping, ansatz, modeling error, computational error | 3 |
+| minimal basis, spin orbital, Hartree-Fock, correlation energy | 4 |
+| second quantization, chemical accuracy, Jordan-Wigner, parity, and Bravyi-Kitaev mappings | 4 |
+| unitary coupled cluster (UCCD, UCCSD) | 4 |
+
+More background on the folding encodings is in [`info/lattice-folding-encodings.md`](info/lattice-folding-encodings.md).

@@ -47,7 +47,7 @@ Unit 3, follows the same four steps.
 |---|---|---|
 | Encoding | Which qubit states stand for the objects in the problem, and the circuit that prepares the starting state | `QuantumCircuit` and its gates |
 | Operator | What is applied to that state, and what is measured | gates; from Notebook 08 on, `SparsePauliOp` |
-| Execution | Running the circuit on the simulator or on hardware | transpile, PUB, primitive (`Sampler` or `Estimator`), job |
+| Execution | Running the circuit on the simulator or on hardware | transpile, PUB, primitive (`Sampler` or `Estimator`), job (defined in Notebook 00; `Estimator` in Notebook 09) |
 | Analysis | Turning the raw results into an answer and checking it against theory | counts, expectation values, standard errors |
 
 The Execution and Analysis pieces are introduced in Notebook 00 and reused
@@ -76,8 +76,9 @@ column.
 | 11 | [Fermions](notebooks/11_Fermions.ipynb) | write operators for electrons or nucleons on qubits, with the correct signs | 01, 02, 04, 08 to 10 |
 
 Notebooks 00 to 03 use only ordinary bits: every state is a bitstring, and
-every operator maps bitstrings to bitstrings. Notebook 04 adds the one new
-ingredient that makes the rest of the course possible.
+every operator maps bitstrings to bitstrings. Notebook 04 adds amplitudes and
+phase: a qubit state can hold a complex number for each bitstring, and the
+rest of the course depends on this.
 
 ## How each notebook is organized
 
@@ -114,10 +115,13 @@ and without the explanations. Run it from the `scripts` folder:
 
 ```bash
 cd 01-Building-Blocks/scripts
-python 07_Rotations.py              # Aer simulator only
-python 07_Rotations.py --hardware   # also ibm_rensselaer
-python 07_Rotations.py --help       # shots, precision, backend, account name
+uv run python 07_Rotations.py              # Aer simulator only
+uv run python 07_Rotations.py --hardware   # also ibm_rensselaer
+uv run python 07_Rotations.py --help       # shots, precision, backend, account name
 ```
+
+The `uv run` prefix uses the pinned environment of the project. If you use
+Option C of the root README, write `python` without `uv run`.
 
 As in the notebooks, the simulator is the default and `--hardware` adds the
 campus quantum computer. `--shots` and `--precision` set the same values as
@@ -125,59 +129,63 @@ campus quantum computer. `--shots` and `--precision` set the same values as
 
 ## Notation
 
-| Symbol | Meaning | Defined in |
+| Symbol | Meaning | Defined in notebook |
 |---|---|---|
-| $\lvert 0\rangle$, $\lvert 1\rangle$ | the two basis states of one bit, the column vectors $(1,0)^T$ and $(0,1)^T$ | 00 |
-| $\lvert x_{n-1}\cdots x_1x_0\rangle$ | a bitstring, written with bit 0 on the **right**, the order Qiskit prints | 00 |
-| $a^\dagger$, $a$ | creation (sets a bit from 0 to 1) and annihilation (clears a bit from 1 to 0) | 00 |
-| $A_k$ | the one-bit operator $A$ acting on bit $k$, with the identity on every other bit | 02 |
-| $A_1 \otimes A_0$ | the matrix of a two-bit operator; the left factor acts on bit 1, matching the bit order | 02 |
-| $n = a^\dagger a$, $\bar n = a a^\dagger$ | the projectors onto $\lvert 1\rangle$ and onto $\lvert 0\rangle$ | 01 |
-| $x \oplus y$ | XOR of two bits | 02 |
-| $\alpha$, $\beta$ | the complex amplitudes of $\lvert 0\rangle$ and $\lvert 1\rangle$ in a one-qubit state | 04 |
-| $M^\dagger$ | the conjugate transpose of a matrix $M$; for $a$ it gives $a^\dagger$, which is where the name comes from | 04 |
-| $\langle\phi\vert\psi\rangle$ | the inner product, with the complex conjugate on the left vector | 04 |
-| $R_P(\theta)$ | the rotation $e^{-i\theta P/2}$ about the axis of the Pauli operator $P$ | 07 |
-| `"ZI"` | a Qiskit Pauli label; the **rightmost** letter acts on qubit 0, so `"ZI"` is $Z_1$ | 08 |
-| $H$, $\mathcal H$, $H_{\text{cost}}$ | bare $H$ is always the Hadamard gate; a general Hamiltonian is $\mathcal H$, and a specific one carries a subscript | 04, 08 |
-| $\langle O\rangle$ | the expectation value of the operator $O$ | 09 |
-| $c_p^\dagger$, $c_p$ | fermion creation and annihilation operators for orbital $p$ (Unit 3 writes these as $a_p^\dagger$, $a_p$) | 11 |
-| $x_p$ | the occupation of orbital $p$, 0 or 1, the same as bit $p$ of a bitstring | 11 |
+| $\lvert 0\rangle$, $\lvert 1\rangle$ | the two basis states of one bit, the column vectors $(1,0)^T$ and $(0,1)^T$ | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| $\lvert x_{n-1}\cdots x_1x_0\rangle$ | a bitstring, written with bit 0 on the **right**, the order Qiskit prints | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| $a^\dagger$, $a$ | creation (sets a bit from 0 to 1) and annihilation (clears a bit from 1 to 0) | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| $A_k$ | the one-bit operator $A$ acting on bit $k$, with the identity on every other bit | [02](notebooks/02_Reversible_Logic.ipynb) |
+| $A_1 \otimes A_0$ | the matrix of a two-bit operator; the left factor acts on bit 1, matching the bit order | [02](notebooks/02_Reversible_Logic.ipynb) |
+| $n = a^\dagger a$, $\bar n = a a^\dagger$ | the projectors onto $\lvert 1\rangle$ and onto $\lvert 0\rangle$ | [01](notebooks/01_One_Bit_Operators.ipynb) |
+| $x \oplus y$ | XOR of two bits | [02](notebooks/02_Reversible_Logic.ipynb) |
+| $\alpha$, $\beta$ | the complex amplitudes of $\lvert 0\rangle$ and $\lvert 1\rangle$ in a one-qubit state | [04](notebooks/04_Amplitudes_and_Phase.ipynb) |
+| $M^\dagger$ | the conjugate transpose of a matrix $M$; for $a$ it gives $a^\dagger$, which is where the name comes from | [04](notebooks/04_Amplitudes_and_Phase.ipynb) |
+| $\langle\phi\vert\psi\rangle$ | the inner product, with the complex conjugate on the left vector | [04](notebooks/04_Amplitudes_and_Phase.ipynb) |
+| $R_P(\theta)$ | the rotation $e^{-i\theta P/2}$ about the axis of the Pauli operator $P$ | [07](notebooks/07_Rotations.ipynb) |
+| `"ZI"` | a Qiskit Pauli label; the **rightmost** letter acts on qubit 0, so `"ZI"` is $Z_1$ | [08](notebooks/08_Pauli_Sums.ipynb) |
+| $H$, $\mathcal H$, $H_{\text{cost}}$ | bare $H$ is always the Hadamard gate; a general Hamiltonian is $\mathcal H$, and a specific one carries a subscript | [04](notebooks/04_Amplitudes_and_Phase.ipynb), [08](notebooks/08_Pauli_Sums.ipynb) |
+| $\langle O\rangle$ | the expectation value of the operator $O$ | [09](notebooks/09_Sampler_vs_Estimator.ipynb) |
+| $c_p^\dagger$, $c_p$ | fermion creation and annihilation operators for orbital $p$ (Unit 3 writes these as $a_p^\dagger$, $a_p$) | [11](notebooks/11_Fermions.ipynb) |
+| $x_p$ | the occupation of orbital $p$, 0 or 1, the same as bit $p$ of a bitstring | [11](notebooks/11_Fermions.ipynb) |
 
 ## Where each term is defined
 
-| Term | Notebook |
+Each notebook ends with its own table of term definitions. Use this table to find the notebook that defines a term.
+
+| Term | Notebook that defines it |
 |---|---|
-| bit, bitstring, register, qubit, basis state, ket | 00 |
-| tensor product of states | 00 |
-| creation and annihilation operators | 00 |
-| circuit, gate, measurement, shot, counts | 00 |
-| simulator, backend, transpile, ISA circuit, primitive, Sampler, PUB, job | 00 |
-| target, pass manager, readout error | 00 |
-| scatter of a measured fraction, and the scatter rule for comparing results | 00 |
-| operator, bra, outer product, inner product of real vectors | 01 |
-| number operator, projector, completeness | 01 |
-| Pauli $X$ and $Z$, Z-basis measurement | 01 |
-| tensor product of operators, mixed-product rule, commute, reversible function, permutation matrix | 02 |
-| CX (control, target), SWAP, hopping term, CCX (Toffoli) | 02 |
-| ancilla, oracle $U_f$, uncomputation | 02 |
-| encoding, decoding, binary, Gray, unary (one-hot), neighbor step | 03 |
-| Hamming weight, Hamming distance, valid and invalid bitstrings, penalty | 03 |
-| amplitude, superposition, normalization, Born rule (one qubit and several) | 04 |
-| conjugate transpose, reverse-order rule $(AB)^\dagger = B^\dagger A^\dagger$, complex inner product | 04 |
-| unitary operator, orthogonal states, overlap, angle between two states | 04 |
-| Pauli $Y$, Hadamard $H$, $\lvert\pm\rangle$, $\lvert\pm i\rangle$, phase gate $P(\varphi)$, $S$, $S^\dagger$ | 04 |
-| global phase, relative phase, Bloch sphere, statevector, barrier | 04 |
-| orthogonal state $\lvert s_\perp\rangle$, orthonormal, preparation operator $V_s$, phase choice for $\lvert s_\perp\rangle$ | 05 |
-| interference, $\sqrt{X}$ (SX), measurement basis, change of basis, X basis, Y basis | 06 |
-| matrix exponential, rotation gates $R_x$, $R_y$, $R_z$, $R_{zz}$, parity | 07 |
-| circuit parameter, parameter sweep | 07 |
-| Pauli string, Pauli decomposition, Hermitian operator | 08 |
-| Hamiltonian, ground state, ground-state energy, diagonal Hamiltonian | 08 |
-| observable, expectation value, standard error | 09 |
-| commuting observables, qubit-wise commuting, anticommute, Estimator, precision | 09 |
-| physical qubit, layout, error mitigation, readout-error mitigation | 09 |
-| product state, entangled state, Bell states, correlator | 10 |
-| Bloch vector, classical mixture, entanglement witness | 10 |
-| fermion, orbital, occupation-number state | 11 |
-| anticommutator, anticommutation relations, Jordan-Wigner transformation, Z string, sign rule | 11 |
+| bit, bitstring, register, qubit, basis state, ket | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| tensor product of states | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| creation and annihilation operators | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| circuit, gate, measurement, shot, counts | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| simulator, backend, transpile, ISA circuit, primitive, Sampler, PUB, job | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| target, pass manager, readout error | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| scatter of a measured fraction, and the scatter rule for comparing results | [00](notebooks/00_Bits_and_Basis_States.ipynb) |
+| operator, bra, outer product, inner product of real vectors | [01](notebooks/01_One_Bit_Operators.ipynb) |
+| number operator, projector, completeness | [01](notebooks/01_One_Bit_Operators.ipynb) |
+| Pauli $X$ and $Z$, Z-basis measurement | [01](notebooks/01_One_Bit_Operators.ipynb) |
+| tensor product of operators, mixed-product rule, commute, reversible function, permutation matrix | [02](notebooks/02_Reversible_Logic.ipynb) |
+| CX (control, target), SWAP, hopping term, CCX (Toffoli) | [02](notebooks/02_Reversible_Logic.ipynb) |
+| ancilla, oracle $U_f$, uncomputation | [02](notebooks/02_Reversible_Logic.ipynb) |
+| encoding, decoding, binary, Gray, unary (one-hot), neighbor step | [03](notebooks/03_Encodings.ipynb) |
+| Hamming weight, Hamming distance, valid and invalid bitstrings, penalty | [03](notebooks/03_Encodings.ipynb) |
+| amplitude, superposition, normalization, Born rule (one qubit and several) | [04](notebooks/04_Amplitudes_and_Phase.ipynb) |
+| conjugate transpose, reverse-order rule $(AB)^\dagger = B^\dagger A^\dagger$, complex inner product | [04](notebooks/04_Amplitudes_and_Phase.ipynb) |
+| unitary operator, orthogonal states, overlap, angle between two states | [04](notebooks/04_Amplitudes_and_Phase.ipynb) |
+| Pauli $Y$, Hadamard $H$, $\lvert\pm\rangle$, $\lvert\pm i\rangle$, phase gate $P(\varphi)$, $S$, $S^\dagger$ | [04](notebooks/04_Amplitudes_and_Phase.ipynb) |
+| global phase, relative phase, Bloch sphere, statevector, barrier | [04](notebooks/04_Amplitudes_and_Phase.ipynb) |
+| orthogonal state $\lvert s_\perp\rangle$, orthonormal, preparation operator $V_s$, phase choice for $\lvert s_\perp\rangle$ | [05](notebooks/05_Rotation_From_Outer_Product.ipynb) |
+| interference, $\sqrt{X}$ (SX), measurement basis, change of basis, X basis, Y basis | [06](notebooks/06_Interference_H_vs_SX.ipynb) |
+| matrix exponential, rotation gates $R_x$, $R_y$, $R_z$, $R_{zz}$, parity | [07](notebooks/07_Rotations.ipynb) |
+| circuit parameter, parameter sweep | [07](notebooks/07_Rotations.ipynb) |
+| Pauli string, Pauli decomposition, Hermitian operator | [08](notebooks/08_Pauli_Sums.ipynb) |
+| Hamiltonian, ground state, ground-state energy, diagonal Hamiltonian | [08](notebooks/08_Pauli_Sums.ipynb) |
+| observable, expectation value, standard error | [09](notebooks/09_Sampler_vs_Estimator.ipynb) |
+| commuting observables, qubit-wise commuting, anticommute, Estimator, precision | [09](notebooks/09_Sampler_vs_Estimator.ipynb) |
+| physical qubit, layout, error mitigation, readout-error mitigation | [09](notebooks/09_Sampler_vs_Estimator.ipynb) |
+| product state, entangled state, Bell states, correlator | [10](notebooks/10_Bell_States.ipynb) |
+| Bloch vector, classical mixture, entanglement witness | [10](notebooks/10_Bell_States.ipynb) |
+| fermion, orbital, occupation-number state | [11](notebooks/11_Fermions.ipynb) |
+| anticommutator, anticommutation relations, Jordan-Wigner transformation, Z string, sign rule | [11](notebooks/11_Fermions.ipynb) |
+
+The bar in $\bar z$ (complex conjugate of a number) and the bar in $\bar n$ (the operator $a a^\dagger$) are unrelated. Read the bar with the symbol it sits on.

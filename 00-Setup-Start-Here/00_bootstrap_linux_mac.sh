@@ -3,7 +3,7 @@
 # environment. Safe to re-run any time.
 #
 # Usage (from anywhere):
-#   bash 00-Setup-Start-Here/bootstrap.sh
+#   bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,7 +19,7 @@ if ! command -v uv >/dev/null 2>&1; then
         echo
         echo "uv was installed but isn't on PATH in this shell session."
         echo "Open a new terminal (or re-source your shell profile) and re-run:"
-        echo "  bash 00-Setup-Start-Here/bootstrap.sh"
+        echo "  bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh"
         exit 1
     fi
 else
@@ -39,7 +39,8 @@ cat <<EOF
 
 Next steps:
   1. Save your IBM Quantum API token:
-       uv run 00-Setup-Start-Here/02_save_token.py
+       uv run 00-Setup-Start-Here/02_save_token.py --name default
+     (paste your key at the hidden prompt, or use --from-file apikey.json)
   2. Verify the token and check your instance:
        uv run 00-Setup-Start-Here/03_check_token.py
   3. Run a real circuit:

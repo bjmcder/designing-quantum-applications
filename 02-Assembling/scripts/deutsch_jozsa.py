@@ -50,7 +50,7 @@ but they preview Bernstein-Vazirani (see bernstein_vazirani.py).
 Run with no arguments to test all three oracles with 3 qubits (the default
 balanced mask is 0b011). Qiskit prints bitstrings with qubit 0 on the right,
 so that mask appears as 011. Pass
---skip-hardware to run only the simulator.
+--hardware to also run on IBM hardware.
 """
 
 import sys
@@ -167,7 +167,7 @@ def interpret(counts: dict, n: int) -> str:
 
 def main() -> int:
     """Run Deutsch-Jozsa for the chosen oracle(s) on Aer, then on hardware."""
-    parser = make_parser("Deutsch-Jozsa on Aer and on IBM hardware.")
+    parser = make_parser("Deutsch-Jozsa on Aer (add --hardware for IBM hardware).")
     parser.add_argument(
         "-n",
         "--qubits",

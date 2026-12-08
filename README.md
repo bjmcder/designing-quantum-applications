@@ -6,10 +6,25 @@ Semester: Fall 2026
 
 Instructor: Brian McDermott
 
+## About this course
+
+This course teaches you to design applications for quantum computers, using
+Python and Qiskit. You need Python and basic linear algebra. No physics is
+assumed. The repository has five folders:
+
+| Folder | Content |
+|---|---|
+| [`00-Setup-Start-Here/`](00-Setup-Start-Here/) | Scripts that set up and test your environment |
+| [`01-Building-Blocks/`](01-Building-Blocks/README.md) | Unit 1: bits, operators, and the quantum ingredients, one notebook at a time. Notebook 00 defines the terms that Setup uses, such as shot, backend, PUB, and Sampler. |
+| `02-Assembling/` | Unit 2: quantum algorithms built from the Unit 1 pieces |
+| `03-Applications/` | Unit 3: applications, such as molecules and protein folding |
+| `04-Advanced-Concepts/` | Unit 4: optional notebooks on noise and error mitigation |
+
 ## Getting This Repo (New to Git/GitHub?)
 
-The setup steps below assume you have a local copy of this repo. If you've
-never used Git or GitHub before, here's what that means and how to do it.
+The setup steps below assume you have a local copy of this repo. If you have
+never used Git or GitHub before, this section explains what that means and how
+to do it.
 
 **Option 1: Download a ZIP (simplest, no Git required)**
 
@@ -17,10 +32,11 @@ never used Git or GitHub before, here's what that means and how to do it.
    **Download ZIP**.
 2. Unzip it somewhere on your computer (e.g. your Documents folder).
 3. Open a terminal (macOS/Linux) or PowerShell (Windows) and `cd` into the
-   unzipped folder before continuing to the [Setup](#setup) steps below.
+   unzipped folder. The folder name can differ from `F2026`, for example
+   `F2026-main`. Then continue to the [Setup](#setup) steps below.
 
-**Note:** You won't be able to easily pull updates as this repo changes
-during the semester, you will need to re-download the latest version.
+**Note:** You cannot easily pull updates with this option. When the repo
+changes during the semester, download the latest version again.
 
 **Option 2: Clone with Git (recommended, lets you pull updates)**
 
@@ -30,8 +46,8 @@ during the semester, you will need to re-download the latest version.
      `brew install git`.
    - Linux: `sudo apt install git` (Debian/Ubuntu) or your distro's
      equivalent.
-   - Windows: install [Git for Windows](https://git-scm.com/download/win),
-     which also gives you "Git Bash," a terminal you can use for the rest of
+   - Windows: install [Git for Windows](https://git-scm.com/download/win).
+     It also installs "Git Bash", a terminal that you can use for the rest of
      these instructions.
    - WSL: same as Linux, inside your WSL distro.
 2. **Clone the repo.** Open a terminal, navigate to wherever you want the
@@ -39,11 +55,11 @@ during the semester, you will need to re-download the latest version.
    ```
    git clone <repo-url>
    ```
-   (Use the URL from the green **Code** button on the GitHub page — copy
-   the HTTPS link.) This creates a folder with a full copy of the repo,
+   Use the URL from the green **Code** button on the GitHub page: copy the
+   HTTPS link. This command creates a folder with a full copy of the repo,
    including its history.
-3. **Move into the folder** before continuing to the [Setup](#setup) steps
-   below:
+3. **Move into the folder** before you continue to the [Setup](#setup) steps
+   below. The folder name is the name of the repo:
    ```
    cd F2026
    ```
@@ -53,16 +69,16 @@ during the semester, you will need to re-download the latest version.
    git pull
    ```
 
-You won't be expected to know anything else about Git for this class. However,
-it's an extremely powerful tool for tracking and working with complex projects. If you're
-curious to learn more, GitHub's own
-[Git and GitHub basics guide](https://docs.github.com/en/get-started/quickstart)
-is a good starting point.
+This class does not require any other knowledge of Git. Git is a powerful tool
+for tracking complex projects, though. To learn more, start with GitHub's
+[Git and GitHub basics guide](https://docs.github.com/en/get-started/quickstart).
 
 ## Setup
 
-You need a working Python environment with Qiskit. Pick whichever of the following
-options you feel most comfortable with:
+You need a working Python environment with Qiskit. Choose one of the three
+options below. Whichever option you choose, you also need an IBM Quantum API
+token (an access key that lets your code use IBM's quantum computers). Follow
+steps 4 and 5 of Option A to get and save it.
 
 ### Option A: Local Installation With `uv`
 
@@ -70,17 +86,17 @@ This repo uses [`uv`](https://docs.astral.sh/uv/) to pin an identical set of
 package versions that give a consistent experience on Windows, macOS, Linux,
 and Windows Subsystem for Linux (WSL).
 
-**Shortcut:** steps 1–3 below (install `uv`, sync the environment, verify
-the install) are automated by a bootstrap script. From the repo root:
+**Shortcut:** a bootstrap script does steps 1 to 3 below (install `uv`, sync
+the environment, verify the install). From the repo root, run:
 ```
 # macOS / Linux / WSL
-bash 00-Setup-Start-Here/bootstrap.sh
+bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh
 
 # Windows (PowerShell)
-powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\bootstrap.ps1
+powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\00_bootstrap_windows.ps1
 ```
-It's safe to re-run any time. If you'd rather run each step yourself (or
-want to understand what it's doing), follow steps 1–3 manually below.
+You can run the script again at any time. To run each step yourself, or to
+see what the script does, follow steps 1 to 3 manually.
 
 1. **Install `uv`** (one-time, skip if you already have it):
    - macOS / Linux / WSL:
@@ -93,21 +109,21 @@ want to understand what it's doing), follow steps 1–3 manually below.
      ```
    - Or, if you already have Python: `pip install uv`
 
-2. **Clone this repo and set up the environment**, from the repo root:
+2. **Set up the environment.** From the repo root, run:
    ```
    uv sync
    ```
    This downloads the exact Python version and package versions pinned in
    `pyproject.toml`/`uv.lock` (Qiskit, Qiskit IBM Runtime, Qiskit Aer,
-   JupyterLab, etc.) into a local `.venv/` — no manual `pip install` needed,
-   and nothing installed system-wide.
+   JupyterLab, and others) into a local `.venv/` folder. You do not need a
+   manual `pip install`, and nothing is installed system-wide.
 
 3. **Verify the install:**
    ```
    uv run 00-Setup-Start-Here/01_check_install.py
    ```
-   All checks should print `[OK]`. If something fails, re-run `uv sync` and
-   try again before asking for help.
+   All checks print `[OK]`. If a check fails, run `uv sync` again and repeat
+   the step before you ask for help.
 
 4. **Save your IBM Quantum API token:**
    - Follow the instructions at [RPI Quantum Computing](https://foci.rpi.edu/computing-resources/rpi-quantum-computing) to set up your access to the IBM quantum platform.
@@ -117,14 +133,21 @@ want to understand what it's doing), follow steps 1–3 manually below.
 
    Then save it locally with whichever matches what you did above:
    ```
-   # If you copied the key, paste it when prompted
-   uv run 00-Setup-Start-Here/02_save_token.py
+   # If you copied the key, run this and paste it at the hidden prompt
+   uv run 00-Setup-Start-Here/02_save_token.py --name default
 
    # If you downloaded apikey.json, point the script at it directly
    uv run 00-Setup-Start-Here/02_save_token.py --from-file ~/Downloads/apikey.json
    ```
-   The script saves your credentials to `~/.qiskit/qiskit-ibm.json`.
-   `apikey.json` itself is never copied into this repo, and is git-ignored if you download it here by mistake. Never share your API key with anyone or allow it to be committed to a version control repository (e.g. Git).
+   The script saves your credentials to `~/.qiskit/qiskit-ibm.json`. With no
+   arguments, the script prints its usage and does not save anything. The
+   prompt keeps your key out of your shell history, so do not type it with
+   `--token`.
+   The script never copies `apikey.json` into this repo, and Git ignores the
+   file if you download it here by mistake.
+
+   WARNING: Do not share your API key, and do not commit it to a version
+   control repository such as Git. Anyone with the key can use your account.
 
 5. **Verify the token and check your instance:**
    ```
@@ -133,29 +156,35 @@ want to understand what it's doing), follow steps 1–3 manually below.
    This connects with the credentials you just saved and lists every
    instance you have access to.
 
-   **If you have access to more than one instance** (e.g. a personal
-   instance plus the one dedicated to this class), this list is how you
-   find its name. Note the name of the class instance, then re-run
-   `02_save_token.py` pointing at it so it becomes your default:
+   An *instance* is a named allocation of IBM quantum computer time that your
+   account can use. If you have more than one instance (for example, a
+   personal instance and the instance for this class), this list shows the
+   name of each one. Write down the name of the class instance. Then run
+   `02_save_token.py` again with that name, to make it your default:
    ```
    uv run 00-Setup-Start-Here/02_save_token.py --instance "<class instance name>" --overwrite
    ```
-   (`--instance` accepts either a CRN or a display name — a name is looked
-   up and resolved automatically. This is unrelated to `--set-as-default`,
-   which instead picks a default *account* when you've saved more than one
-   under different `--name`s.)
-   Run `uv run 00-Setup-Start-Here/03_check_token.py` again afterward to
-   confirm it's now marked as the default.
+   The `--instance` option accepts a Cloud Resource Name (CRN, the unique ID
+   of an instance) or a display name. The script looks up a display name and
+   resolves it. The option `--set-as-default` is a different option: it picks
+   a default *account* when you saved more than one account under different
+   `--name` values.
+
+   Then run `uv run 00-Setup-Start-Here/03_check_token.py` again. Make sure
+   that the class instance is now marked as the default.
 
 6. **Run a real circuit:**
    ```
    uv run 00-Setup-Start-Here/04_test_quantum.py
    ```
-   Builds a Bell state and runs it first on a local, noiseless Aer
-   simulator, then on the class's IBM hardware backend, 10,000 shots each.
-   The hardware queue can be long — if the script loses its connection
-   (or you close your laptop) while waiting, the job keeps running on
-   IBM's servers. Fetch the result later instead of resubmitting:
+   The script builds a Bell state (a two-qubit entangled state, defined in
+   Unit 1, Notebook 10). It runs the circuit first on a local, noiseless Aer
+   simulator, then on the IBM hardware backend of the class. Each run uses
+   10,000 shots (repeated runs of the circuit).
+
+   The hardware queue can be long. If the script loses its connection while
+   it waits, or if you close your laptop, the job continues to run on the
+   servers of IBM. Get the result later. Do not submit the job again:
    ```
    uv run 00-Setup-Start-Here/05_retrieve_job.py
    ```
@@ -165,55 +194,64 @@ want to understand what it's doing), follow steps 1–3 manually below.
    uv run jupyter lab
    ```
 
-Any time you see `uv run <script>.py`, it will run the script inside this project's
-pinned environment (you don't need to activate anything manually). If you'd rather
-activate the environment the normal way, `uv sync` also creates a standard `.venv/`
-that you can activate by running `source .venv/bin/activate` in bash (macOS/Linux/WSL)
-or `.venv\Scripts\activate` in Powershell (Windows).
+The command `uv run <script>.py` runs the script inside the pinned environment
+of this project. You do not need to activate anything. To activate the
+environment in the usual way, use the standard `.venv/` folder that `uv sync`
+creates. In bash (macOS/Linux/WSL), run `source .venv/bin/activate`. In
+PowerShell (Windows), run `.venv\Scripts\activate`.
 
-### Option B: Preconfigured Cloud Environment
+### Option B: Preconfigured cloud environment
 
- - If you'd rather not install anything locally, we've set up a preconfigured cloud environment with all the required packages pre-installed. Details on accessing this platform will be provided in class.
+If you prefer not to install anything locally, use the preconfigured cloud
+environment. It has all the required packages installed. The instructor gives
+details on how to access it in class. You still need to save your IBM Quantum
+API token (steps 4 and 5 of Option A).
 
-### Option C: bring your own environment
+### Option C: Bring your own environment
 
-If you already have a Python setup you like (conda, plain `venv`, etc.) and
-would rather not use `uv`, please install from the exported, pinned dependency list
-instead:
+If you already have a Python setup that you like (conda, plain `venv`) and do
+not want to use `uv`, install from the exported list of pinned dependencies:
 ```
 pip install -r requirements.txt
 ```
-`requirements.txt` is generated from the same lockfile as the `uv` path, so
-you'll get the same tested versions. Whatever environment you use, run
-`python 00-Setup-Start-Here/01_check_install.py` (or `python3`, depending
-on your setup) to confirm everything is installed correctly before class.
+`requirements.txt` comes from the same lockfile as the `uv` path, so you get
+the same tested versions. Then run
+`python 00-Setup-Start-Here/01_check_install.py` (or `python3`, depending on
+your setup). Make sure that all checks print `[OK]` before class. Do steps 4
+and 5 of Option A to save your IBM Quantum API token, and replace `uv run` with
+`python` in those commands.
 
 ## Scripts
 
-All in [`00-Setup-Start-Here/`](00-Setup-Start-Here/), meant to be run in order the first time:
+All scripts are in [`00-Setup-Start-Here/`](00-Setup-Start-Here/). Run them in
+order the first time:
 
-- [`bootstrap.sh`](00-Setup-Start-Here/bootstrap.sh) /
-  [`bootstrap.ps1`](00-Setup-Start-Here/bootstrap.ps1) — one-stop setup
-  script for Option A: installs `uv` if it's missing, runs `uv sync`, and
-  runs `01_check_install.py` to confirm everything worked.
-- [`01_check_install.py`](00-Setup-Start-Here/01_check_install.py) —
-  verifies your environment has compatible versions of Qiskit, Qiskit IBM
-  Runtime, and Qiskit Aer, and runs a real test circuit to confirm the
-  simulator works.
-- [`02_save_token.py`](00-Setup-Start-Here/02_save_token.py) — saves your
-  IBM Quantum API token locally so `QiskitRuntimeService()` can find it
+- [`00_bootstrap_linux_mac.sh`](00-Setup-Start-Here/00_bootstrap_linux_mac.sh) /
+  [`00_bootstrap_windows.ps1`](00-Setup-Start-Here/00_bootstrap_windows.ps1):
+  one-step setup for Option A. The script installs `uv` if it is missing, runs
+  `uv sync`, and runs `01_check_install.py` to check the result.
+- [`01_check_install.py`](00-Setup-Start-Here/01_check_install.py): checks
+  that your environment has compatible versions of Qiskit, Qiskit IBM
+  Runtime, and Qiskit Aer. It also runs a test circuit to check the simulator.
+- [`02_save_token.py`](00-Setup-Start-Here/02_save_token.py): saves your IBM
+  Quantum API token locally, so that `QiskitRuntimeService()` can find it
   automatically.
-- [`03_check_token.py`](00-Setup-Start-Here/03_check_token.py) — connects
-  with a saved token to confirm it works, and lists every instance you
-  have access to (and which one is your default).
-- [`04_test_quantum.py`](00-Setup-Start-Here/04_test_quantum.py) — builds
-  a Bell state and runs it on both the Aer simulator and real IBM
-  hardware, showing named registers, named circuits, PUBs, samplers, job
-  submission/retrieval, and post-processing. Saves the job ID locally as
-  soon as it's submitted so a lost connection doesn't lose the job.
-- [`05_retrieve_job.py`](00-Setup-Start-Here/05_retrieve_job.py) — fetches
-  the result of a previously submitted hardware job (by ID, or the most
-  recent one by default) without resubmitting it.
+- [`03_check_token.py`](00-Setup-Start-Here/03_check_token.py): connects with
+  the saved token to check that it works. It lists every instance that you can
+  use, and shows which one is your default.
+- [`04_test_quantum.py`](00-Setup-Start-Here/04_test_quantum.py): builds a Bell
+  state and runs it on the Aer simulator and on real IBM hardware. It shows
+  named registers, named circuits, PUBs (a primitive unified bloc is the unit of
+  work that you send to a Sampler), samplers, job submission and retrieval, and
+  post-processing. It saves the job ID locally as soon as the job is
+  submitted, so a lost connection does not lose the job.
+- [`05_retrieve_job.py`](00-Setup-Start-Here/05_retrieve_job.py): gets the
+  result of a hardware job that you submitted earlier, by job ID or (by
+  default) the most recent job. It does not submit the job again.
+- [`06_test_notebook.ipynb`](00-Setup-Start-Here/06_test_notebook.ipynb): a
+  notebook that checks that Jupyter works in your environment.
+- `_job_state.py`: a helper module that saves job IDs. Scripts 04 and 05 use
+  it. You do not run it.
 
 ## License
 

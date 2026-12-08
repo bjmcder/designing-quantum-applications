@@ -9,8 +9,10 @@ is one qubit. Three codes are provided:
 
     unary   one-hot, c bits            (2-local terms, most qubits)
     binary  base 2, ceil(log2 c) bits  (fewest qubits, highest locality)
-    bu      block-unary binary with block size g, a middle ground
-            (g = 1 is unary)
+    bu      block-unary binary with block size g, a middle ground in qubit
+            count (g = 1 is unary). The paper's g-local terms are NOT
+            reached here: ops.py builds each bead's terms over all of its
+            bits, so the largest term grows with the grid.
 
 Two lattice models supply the cardinality vector and a decoder from bits to
 coordinates. The main example uses the first one:

@@ -9,7 +9,10 @@ The cost is a polynomial in the bits. Let y[i, r] = 1 when bead i takes
 choice r, that is, when it sits on the r-th site of its color. For unary
 codes y is a single bit. For binary and BU-binary codes y is a product of
 bits (or their complements) that equals 1 only when the bead's whole block
-spells the code for r. The cost is a sum of four kinds of term:
+spells the code for r. For BU-binary the code spans all of the bead's blocks,
+zero blocks included, so the largest term grows with the grid and not with
+the block size g. The paper's g-local result needs a different construction
+that is not implemented here. The cost is a sum of four kinds of term:
 
     contacts       -eps * y[i,r] * y[j,q]
                    H beads i and j with j - i odd and at least 3, on
@@ -149,7 +152,8 @@ def indicator(offset: int, r: int, c: int, encoding: str, g: int) -> Poly:
         g: Block size of the "bu" code, ignored otherwise.
 
     Returns:
-        The indicator polynomial.
+        The indicator polynomial. For "bu" it spans all of the bead's bits,
+        zero blocks included.
     """
     code = encode(r, c, encoding, g)
     if encoding == "unary":
@@ -365,7 +369,11 @@ def enumerate_folds(sequence=SEQUENCE, grid=GRID):
 
 
 def auto_grid(n_beads: int) -> tuple[int, int]:
-    """Smallest near-square grid with at least ``n_beads`` sites.
+    """Most nearly square grid with at least ``n_beads`` sites.
+
+    The rule picks the smallest longer side, then the smallest area. A prime
+    chain length therefore gets a grid such as 3x3, never a 1xN line, which
+    could not hold a contact.
 
     Args:
         n_beads: Length of the chain.
@@ -379,4 +387,4 @@ def auto_grid(n_beads: int) -> tuple[int, int]:
         for b in range(a, n_beads + 1)
         if a * b >= n_beads
     ]
-    return min(candidates, key=lambda g: (g[0] * g[1], g[1] - g[0]))
+    return min(candidates, key=lambda g: (g[1], g[0] * g[1]))

@@ -447,7 +447,9 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
 
 def main() -> int:
-    parser = make_parser("Simple VQE: compare two ansatzes on a small spin chain.")
+    parser = make_parser(
+        "Simple VQE: compare two ansatzes on a small spin chain.", hardware_flag=False
+    )
     parser.add_argument(
         "--hamiltonian",
         choices=["ising", "heisenberg"],
@@ -502,8 +504,6 @@ def main() -> int:
     if args.mode == "aer":
         backend = AerSimulator()
     else:
-        if args.skip_hardware:
-            parser.error(f"--mode {args.mode} needs hardware; drop --skip-hardware")
         backend = connect(args.backend, args.name)
         if backend is None:
             return 0

@@ -385,7 +385,9 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
 
 def main() -> int:
-    parser = make_parser("QAOA: Max-Cut on a small graph, comparing p = 1 and p = 2.")
+    parser = make_parser(
+        "QAOA: Max-Cut on a small graph, comparing p = 1 and p = 2.", hardware_flag=False
+    )
     parser.add_argument(
         "--graph",
         choices=list(GRAPHS),
@@ -433,8 +435,6 @@ def main() -> int:
     if args.mode == "aer":
         backend = AerSimulator()
     else:
-        if args.skip_hardware:
-            parser.error(f"--mode {args.mode} needs hardware; drop --skip-hardware")
         backend = connect(args.backend, args.name)
         if backend is None:
             return 0

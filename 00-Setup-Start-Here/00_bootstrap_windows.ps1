@@ -2,7 +2,7 @@
 # environment. Safe to re-run any time.
 #
 # Usage (from anywhere), in PowerShell:
-#   powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\bootstrap.ps1
+#   powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\00_bootstrap_windows.ps1
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -23,7 +23,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
         Write-Host ""
         Write-Host "uv was installed but isn't on PATH in this session."
         Write-Host "Close and reopen PowerShell, then re-run:"
-        Write-Host "  powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\bootstrap.ps1"
+        Write-Host "  powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\00_bootstrap_windows.ps1"
         exit 1
     }
 } else {
@@ -42,7 +42,8 @@ Write-Host "== Bootstrap complete =="
 Write-Host ""
 Write-Host "Next steps:"
 Write-Host "  1. Save your IBM Quantum API token:"
-Write-Host "       uv run 00-Setup-Start-Here/02_save_token.py"
+Write-Host "       uv run 00-Setup-Start-Here/02_save_token.py --name default"
+Write-Host "     (paste your key at the hidden prompt, or use --from-file apikey.json)"
 Write-Host "  2. Verify the token and check your instance:"
 Write-Host "       uv run 00-Setup-Start-Here/03_check_token.py"
 Write-Host "  3. Run a real circuit:"

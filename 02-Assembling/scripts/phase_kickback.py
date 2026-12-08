@@ -56,7 +56,7 @@ the control" is just a relabeling for that gate. The CX-on-|-> case is the
 more convincing demonstration: there the target stays |-> and the control
 flips.
 
-Run with no arguments. Pass --skip-hardware to run only the simulator.
+Run with no arguments. Pass --hardware to also run on IBM hardware.
 """
 
 import math
@@ -126,7 +126,7 @@ def build_cx_on_minus() -> QuantumCircuit:
 
 def main() -> int:
     """Run the kickback cases on Aer, then on hardware."""
-    parser = make_parser("Phase kickback on Aer and on IBM hardware.")
+    parser = make_parser("Phase kickback on Aer (add --hardware for IBM hardware).")
     parser.add_argument(
         "--phases",
         type=float,

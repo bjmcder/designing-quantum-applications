@@ -44,8 +44,8 @@ The
 ideal curve ignores noise, so hardware results show how errors accumulate with
 circuit depth.
 
-Run with no arguments for n = 3 and marked state 0b110. Pass --skip-hardware
-to run only the simulator.
+Run with no arguments for n = 3 and marked state 0b110. Pass --hardware
+to also run on IBM hardware.
 """
 
 import math
@@ -177,7 +177,7 @@ def build_grover_circuit(n: int, marked: list[int], iterations: int) -> QuantumC
 
 def main() -> int:
     """Search for the marked state(s) on Aer, then on hardware."""
-    parser = make_parser("Grover search on Aer and on IBM hardware.")
+    parser = make_parser("Grover search on Aer (add --hardware for IBM hardware).")
     parser.add_argument(
         "-n",
         "--qubits",

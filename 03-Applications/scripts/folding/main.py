@@ -7,8 +7,8 @@ and P (polar) beads. It prints the sampled conformations ranked by energy and
 saves a figure with the best conformation and the energy spectrum.
 
 Without --backend the circuit runs on the Aer simulator. The grid defaults to
-the smallest near-square grid that fits the chain (for example 2x3 for 6
-beads). The number of qubits depends on the encoding, and the script prints
+the most nearly square grid that fits the chain (for example 2x3 for 6
+beads and 3x3 for 7 beads). The number of qubits depends on the encoding, and the script prints
 it before running.
 """
 
