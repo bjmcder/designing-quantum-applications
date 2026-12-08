@@ -208,6 +208,6 @@ Watch for these letters, which change meaning between notebooks:
 | $\sigma_g$, $\sigma_u$ | the bonding and the antibonding orbital of $\mathrm{H_2}$. In Unit 1, $\sigma$ with a subscript is a standard error | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\uparrow$, $\downarrow$ | spin up and spin down | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\lceil y\rceil$ | the ceiling of $y$, the smallest integer that is at least $y$ | n/a | [folding](notebooks/folding.ipynb) |
-| $\lvert\text{doubly excited}\rangle$ | the state $T\lvert\text{HF}\rangle$, with both electrons in $\sigma_u$: the occupation pattern `1010` | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| $\lvert\text{doubly excited}\rangle$ | the state with both electrons in $\sigma_u$: the occupation pattern `1010` | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\lvert\text{HF}\rangle$ | the Hartree-Fock state | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\lvert\text{start}\rangle$ | the state that an ansatz circuit starts from | n/a | [deuteron](notebooks/deuteron.ipynb) |
