@@ -87,7 +87,7 @@ def main():
 
     banner("Operator")
     identity = SparsePauliOp("I" * NUM_BITS)
-    # sum() needs a start value: 0 * identity is the zero operator on three qubits.
+    # Start the sum at 0 * identity, the zero operator on three qubits.
     count = sum((number_op(k) for k in range(NUM_BITS)), 0 * identity)
     weights_part = sum(WEIGHTS[k] * number_op(k) for k in range(NUM_BITS))
     # compose multiplies two operators. The order does not matter here, because

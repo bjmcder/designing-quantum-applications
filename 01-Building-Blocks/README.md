@@ -20,7 +20,7 @@ The notebooks assume:
 - complex numbers: real and imaginary parts, the complex conjugate
   $\bar z$, the modulus $|z|$, Euler's formula
   $e^{i\varphi} = \cos\varphi + i\sin\varphi$, and the triangle inequality
-  $|z + w| \le |z| + |w|$
+  $|z_1 + z_2| \le |z_1| + |z_2|$
 - calculus: the power series of $e^x$, $\cos x$, and $\sin x$ (used once, in
   Notebook 07)
 - Boolean logic: NOT, AND, OR, XOR, and binary numbers
@@ -367,6 +367,6 @@ This table gives the notation that every unit of the course uses. Each later uni
 | $\langle\phi\vert\psi\rangle$ | the inner product, with the complex conjugate on the left vector | 1 | [04](notebooks/04_Amplitudes_and_Phase.ipynb) |
 | $\langle O\rangle$ | the expectation value of the operator $O$, $\langle O\rangle = \sum_o o\,P(o)$ | 1 | [09](notebooks/09_Sampler_vs_Estimator.ipynb) |
 
-Some symbols are read by context. A bar on a number or amplitude ($\bar z$, $\bar\alpha$) is the complex conjugate. A bar on the operator $n$ ($\bar n = a a^\dagger$) is a projector. A bar on a list of data values (the fit in the zero-noise extrapolation notebook) is their mean. These three uses are unrelated, and the star in $T_2^*$ is part of a name, not a conjugate. The letter $P$ is a Pauli string when it has no argument, the phase gate in $P(\varphi)$, and a probability in $P(0)$ or $P(\text{success})$. The letter $S$ is the entanglement witness in Notebook 10 and the $S$ gate everywhere else. The letter $w$ is the Hamming weight in Notebook 03 and the list of option costs in Notebook 08.
+Some symbols are read by context. A bar on a number or amplitude ($\bar z$, $\bar\alpha$) is the complex conjugate. A bar on the operator $n$ ($\bar n = a a^\dagger$) is a projector. A bar on a list of data values (the fit in the zero-noise extrapolation notebook) is their mean. These three uses are unrelated, and the star in $T_2^*$ is part of a name, not a conjugate. The letter $P$ is a Pauli string when it has no argument, the phase gate in $P(\varphi)$, and a probability in $P(0)$ or $P(\text{success})$. The letter $S$ is the entanglement witness in Notebook 10 and the $S$ gate everywhere else. The letter $w$ is the Hamming weight in Notebook 03 and the list of option costs in Notebook 08. In the tensor-product section of Notebook 00, $u$, $v$, and $w$ are any three vectors.
 
 The letters $\theta$, $\gamma$, $\beta$, and $\lambda$ are reused for different quantities in later units, each defined where it is used. The letter $\theta$ is the Grover angle ($\sin\theta=\sqrt{M/N}$) and, in turns rather than radians, the phase estimated by phase estimation. The letters $\gamma$ and $\beta$ are the QAOA angles. The letter $\gamma$ is also a damping probability in the noise-model notebook and the half-width of the Lorentzian curve in the benchmarking notebook. The letter $\lambda$ is the noise factor in the zero-noise extrapolation notebook and the dephasing probability in the noise-model notebook. The letter $M$ is a Pauli sum ($M=\sum_P c_P P$) here and the number of marked items in Grover's algorithm.
