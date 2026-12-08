@@ -84,11 +84,11 @@ Every notebook and every script runs on the Aer simulator by default. Each one h
 
 With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token (see `00-Setup-Start-Here`). These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
 
-Each notebook and each `main.py` also has one constant, `SEED = 1`. Every random choice on the simulator comes from it: the random starting angles, the shot noise, and the random choices of the transpiler. A second run therefore prints the same numbers. The script option `--seed` changes it. The folding and traveling-salesman runs draw everything from one generator. The deuteron and hydrogen runs use one generator for the shot noise, and they start a new generator from `SEED` for the starting angles of each (mapping, ansatz) pair, so that every pair gets the same starting angles. A run on hardware is never reproducible by seed, because the device adds its own noise.
+Each notebook and each `main.py` also has one constant, `SEED = 1`. Every random choice on the simulator comes from it: the random starting angles, the shot noise, and the random choices of the transpiler. A second run therefore prints the same numbers. The script option `--seed` changes it. The folding and traveling-salesman runs draw everything from one generator. The deuteron and hydrogen runs use one generator for the shot noise. For the starting angles of each (mapping, ansatz) pair they start a new generator from `SEED`, so every pair gets the same starting angles. A run on hardware is never reproducible by seed, because the device adds its own noise.
 
 ## Glossary of terms
 
-Each notebook ends with its own table, "Terms introduced in this notebook". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. Terms from Units 1 and 2, such as QAOA, ansatz, hardware-efficient ansatz, variational principle, and the Jordan-Wigner transformation, keep their definitions in the [Unit 1 Glossary of terms](../01-Building-Blocks/README.md#glossary-of-terms) and the [Unit 2 Glossary of terms](../02-Assembling/README.md#glossary-of-terms).
+Each notebook ends with its own table, "Terms introduced in this notebook". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. Terms from Units 1 and 2 keep their definitions in the [Unit 1 Glossary of terms](../01-Building-Blocks/README.md#glossary-of-terms) and the [Unit 2 Glossary of terms](../02-Assembling/README.md#glossary-of-terms). Examples are QAOA, ansatz, hardware-efficient ansatz, variational principle, and the Jordan-Wigner transformation.
 
 | Term | Definition | First use |
 |---|---|---|
@@ -143,7 +143,7 @@ Watch for these letters, which change meaning between notebooks:
 - $c$: a city in the traveling salesman notebook, the number of choices of a bead in the folding notebook, and an amplitude ($c_0$, $c_1$, and so on) in the deuteron notebook. In the hydrogen notebook, $c_p$ is the fermion operator of Unit 1.
 - $N$: the number of beads in the folding notebook and the number of oscillator states in the deuteron notebook. Where $N$ also counts shots, the notebooks write $N_\text{shots}$.
 - $n$: the number of cities in the traveling salesman notebook, the number of qubits in the folding notebook, and the index of an oscillator state $\lvert n\rangle$ in the deuteron notebook.
-- $k$: the index of a QAOA layer in the product formula, the number of qubits that a Pauli term acts on in the folding notebook, the index of a rotation $G_k$ in the deuteron notebook, and the index of a qubit in the hydrogen notebook.
+- $k$: the index of a QAOA layer in the product formula, and the number of qubits that a Pauli term acts on in the folding notebook. In the deuteron notebook it numbers the rotations $G_k$, and in the hydrogen notebook the qubits.
 - $q$, $r$, $T$: their rows below give each meaning and its notebook.
 
 | Symbol | Meaning | Units | First use |
