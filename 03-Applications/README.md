@@ -52,6 +52,8 @@ The notebooks have no graded exercises. More background on the folding encodings
 
 Open each notebook from `03-Applications/notebooks`. By default every notebook runs on the Aer simulator. The `USE_HARDWARE` switch in the Setup cell chooses simulator or hardware, as [Simulator or hardware](#simulator-or-hardware) describes. The deuteron and hydrogen notebooks use exact energies by default. Set `shots` to a number such as 4096 to add sampling noise.
 
+In every notebook and script of this unit, `shots` sets the Estimator precision $1/\sqrt{\text{shots}}$ in the optimizer loop. The precision is the target standard error of each energy ([Unit 1, Notebook 09](../01-Building-Blocks/notebooks/09_Sampler_vs_Estimator.ipynb)). Only the final sampling of the traveling salesman and folding runs uses `shots` as a number of shots.
+
 ## Running the scripts
 
 Each notebook has a folder in `scripts/` with `main.py` and four modules: `encoding.py`, `ops.py`, `execution.py`, and `analysis.py`. Run `main.py` from the `scripts` folder:

@@ -58,8 +58,21 @@ def main() -> int:
         default=3,
         help="Random restarts of the optimizer.",
     )
-    parser.add_argument("--shots", type=int, default=4096)
-    parser.add_argument("--maxiter", type=int, default=150)
+    parser.add_argument(
+        "--shots",
+        type=int,
+        default=4096,
+        help=(
+            "Sets the Estimator precision 1/sqrt(shots) in the optimizer loop, "
+            "and the number of shots of the final Sampler run (default: 4096)."
+        ),
+    )
+    parser.add_argument(
+        "--maxiter",
+        type=int,
+        default=150,
+        help="Largest number of COBYLA evaluations per start (default: 150).",
+    )
     parser.add_argument(
         "--seed",
         type=int,

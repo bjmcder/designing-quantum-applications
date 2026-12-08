@@ -74,9 +74,17 @@ def main() -> int:
         "--shots",
         type=int,
         default=0,
-        help="Shots per energy (default 0: exact on the simulator).",
+        help=(
+            "Sets the Estimator precision 1/sqrt(shots) of each energy. "
+            "0 gives exact energies on the simulator (default: 0)."
+        ),
     )
-    parser.add_argument("--maxiter", type=int, default=500)
+    parser.add_argument(
+        "--maxiter",
+        type=int,
+        default=500,
+        help="Largest number of COBYLA evaluations per start (default: 500).",
+    )
     parser.add_argument(
         "--seed",
         type=int,

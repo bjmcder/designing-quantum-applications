@@ -136,7 +136,7 @@ def run_qaoa(estimator, circuit, hamiltonian, x0, shots: int, maxiter: int):
         circuit: Transpiled QAOA circuit.
         hamiltonian: Cost Hamiltonian on the same qubit layout as ``circuit``.
         x0: Starting angles (beta, gamma) in radians.
-        shots: Shots per energy estimate.
+        shots: Sets the Estimator precision 1/sqrt(shots) of each energy.
         maxiter: Maximum optimizer iterations.
 
     Returns:
@@ -178,7 +178,8 @@ def run(
         backend_name: IBM backend name, or None for the Aer simulator.
         reps: Number of QAOA layers p.
         starts: Random restarts of the optimizer.
-        shots: Shots per energy estimate and for the final sampling.
+        shots: Sets the Estimator precision 1/sqrt(shots) in the loop, and
+            is the number of shots of the final sampling.
         maxiter: Maximum optimizer iterations per restart.
         seed: Seed of the run's generator: the transpiler seed, the
             starting angles, and the seeds of the Aer Estimator and Sampler.

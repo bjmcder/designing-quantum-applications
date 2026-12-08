@@ -254,7 +254,8 @@ def run(
         backend_name: IBM backend name, or None for the Aer simulator.
         reps: Layers of the hardware-efficient ansatzes.
         starts: Random restarts of the optimizer.
-        shots: Shots per energy, 0 for exact energies on the simulator.
+        shots: Sets the Estimator precision 1/sqrt(shots) of each energy,
+            0 for exact energies on the simulator.
         maxiter: Maximum optimizer iterations per restart.
         seed: Seed of the run: the Aer Estimator noise and, for every
             pair, the starting angles.
