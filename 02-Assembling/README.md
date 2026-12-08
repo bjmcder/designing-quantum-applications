@@ -4,7 +4,7 @@ By the end of this unit you will be able to take a hidden bitstring, a marked it
 
 ## Before you start
 
-The notebooks assume the Unit 1 notebooks listed in the table below, plus eigenvalues and eigenvectors from linear algebra. Every notebook also assumes that you read bitstrings with qubit 0 on the right, as in [Unit 1, Notebook 00](../01-Building-Blocks/notebooks/00_Bits_and_Basis_States.ipynb). Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#notation).
+The notebooks assume the Unit 1 notebooks listed in the table below, plus eigenvalues and eigenvectors from linear algebra. Every notebook also assumes that you read bitstrings with qubit 0 on the right, as in [Unit 1, Notebook 00](../01-Building-Blocks/notebooks/00_Bits_and_Basis_States.ipynb). Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#glossary-of-symbols).
 
 If any item is rusty, try three quick checks:
 

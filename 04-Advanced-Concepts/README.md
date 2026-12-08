@@ -4,7 +4,7 @@ By the end of this unit you will be able to measure how long a qubit keeps its s
 
 ## Before you start
 
-The notebooks assume Unit 1 (in particular the Estimator, expectation values, and Pauli operators) and Python with NumPy. Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#notation). The `nuclei` notebook also assumes the `deuteron` and `hydrogen-molecule` notebooks in `03-Applications/notebooks`. Each notebook starts with a *Prerequisites* line that links to the earlier notebooks it builds on. The notebooks fit curves with SciPy and explain each fit where it appears.
+The notebooks assume Unit 1 (in particular the Estimator, expectation values, and Pauli operators) and Python with NumPy. Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#glossary-of-symbols). The `nuclei` notebook also assumes the `deuteron` and `hydrogen-molecule` notebooks in `03-Applications/notebooks`. Each notebook starts with a *Prerequisites* line that links to the earlier notebooks it builds on. The notebooks fit curves with SciPy and explain each fit where it appears.
 
 Three quick checks:
 

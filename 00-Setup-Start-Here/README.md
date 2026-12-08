@@ -46,7 +46,7 @@ A *seed* is a number that fixes the random choices of the simulator. With the sa
 
 ## Glossary of terms
 
-Quantum and Qiskit terms that this folder uses, such as shot, counts, PUB, Sampler, and Bell state, are defined in the [Unit 1 glossary](../01-Building-Blocks/README.md#where-each-term-is-defined).
+Quantum and Qiskit terms that this folder uses, such as shot, counts, PUB, Sampler, and Bell state, are defined in the [Unit 1 glossary](../01-Building-Blocks/README.md#glossary-of-terms).
 
 | Term | Definition | First use |
 |---|---|---|
@@ -75,4 +75,4 @@ Quantum and Qiskit terms that this folder uses, such as shot, counts, PUB, Sampl
 
 ## Glossary of symbols
 
-This folder introduces no mathematical symbols, and the ket notation in `06_test_notebook.ipynb`, such as |00⟩, is defined in the [Unit 1 notation table](../01-Building-Blocks/README.md#notation).
+This folder introduces no mathematical symbols, and the ket notation in `06_test_notebook.ipynb`, such as |00⟩, is defined in the [Unit 1 glossary of symbols](../01-Building-Blocks/README.md#glossary-of-symbols).

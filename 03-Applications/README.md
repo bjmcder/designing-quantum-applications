@@ -13,7 +13,7 @@ The notebooks assume these Unit 1 notebooks:
 
 They also assume the variational loop from Unit 2: [VQE](../02-Assembling/notebooks/vqa.ipynb) for the deuteron and hydrogen notebooks, and [QAOA](../02-Assembling/notebooks/qaoa.ipynb) for the other two. Each notebook recaps its method in a few lines and links back to the Unit 2 notebook.
 
-Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#notation): $\mathcal H$ is a Hamiltonian, $c_p$ is a fermion operator, and bitstrings put qubit 0 on the right. The folding and traveling-salesman notebooks list some bitstrings with qubit 0 first and say so where they do.
+Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#glossary-of-symbols): $\mathcal H$ is a Hamiltonian, $c_p$ is a fermion operator, and bitstrings put qubit 0 on the right. The folding and traveling-salesman notebooks list some bitstrings with qubit 0 first and say so where they do.
 
 If any item is rusty, try three quick checks:
 

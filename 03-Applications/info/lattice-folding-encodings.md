@@ -27,7 +27,7 @@ qubits or rules out bitstrings.
 
 <a id="symbol-conventions"></a>
 The course notation is the table in the
-[Unit 1 README](../../01-Building-Blocks/README.md#notation). These notes keep
+[Unit 1 README](../../01-Building-Blocks/README.md#glossary-of-symbols). These notes keep
 the symbols of the paper where they differ from it (for example, $N$ is the number
 of beads here, and $q_k$ names a qubit), so some symbols have two meanings.
 Read each one with its subscript and its context. The clashes are:
