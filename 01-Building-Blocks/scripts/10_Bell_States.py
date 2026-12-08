@@ -153,6 +153,7 @@ def main():
             isa_observables = [obs.apply_layout(isa.layout) for obs in observables]
             estimator_pubs.append((isa, isa_observables))
         print(f"{target.label}: {len(estimator_pubs)} Estimator PUBs in one job")
+        # wait() returns None if a hardware job failed or you stopped waiting.
         estimator_results[target.label] = target.wait(
             target.estimator.run(estimator_pubs, precision=args.precision)
         )

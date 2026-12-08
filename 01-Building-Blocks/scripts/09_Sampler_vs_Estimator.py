@@ -119,6 +119,7 @@ def main():
             (isa_state, observable.apply_layout(isa_state.layout), THETA_VALUES),
             (isa_plus_plus, penalty.apply_layout(isa_plus_plus.layout)),
         ]
+        # wait() returns None if a hardware job failed or you stopped waiting.
         estimator_results[target.label] = target.wait(
             target.estimator.run(estimator_pubs, precision=args.precision)
         )

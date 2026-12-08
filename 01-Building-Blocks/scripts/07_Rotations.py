@@ -75,7 +75,7 @@ def main():
         )
         pubs = [(pass_manager.run(c), THETA_VALUES) for c in circuits.values()]
         job = target.sampler.run(pubs, shots=args.shots)
-        # None if a hardware job failed or you stopped waiting.
+        # wait() returns None if a hardware job failed or you stopped waiting.
         results[target.label] = target.wait(job)
         print(f"{target.label}: ran {len(pubs)} PUBs of {len(THETA_VALUES)} angles")
 

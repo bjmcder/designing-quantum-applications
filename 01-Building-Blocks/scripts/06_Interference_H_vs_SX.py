@@ -107,7 +107,7 @@ def main():
             print(f"  {name:12s} {dict(isa.count_ops())}")
         pubs = [(isa,) for isa in isa_circuits.values()]
         job = target.sampler.run(pubs, shots=args.shots)
-        # None if a hardware job failed or you stopped waiting.
+        # wait() returns None if a hardware job failed or you stopped waiting.
         results[target.label] = target.wait(job)
 
     banner("Analysis")
