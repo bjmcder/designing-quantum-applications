@@ -93,7 +93,7 @@ def build_qpe_circuit(t: int, theta: float) -> QuantumCircuit:
         circuit.cp(2 * math.pi * theta * 2**k, counting[k], target[0])
     circuit.barrier()
 
-    # Step 3: inverse QFT. It is one high-level gate here; the transpiler
+    # Step 3: inverse QFT. It is one high-level gate here. The transpiler
     # breaks it into basic gates (H, controlled-phase, SWAP) when it runs.
     circuit.append(QFTGate(t).inverse(), counting)
 

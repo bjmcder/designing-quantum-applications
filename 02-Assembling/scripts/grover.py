@@ -227,7 +227,7 @@ def main() -> int:
         theta = math.asin(math.sqrt(len(marked) / 2**n))
         ideal = math.sin((2 * k + 1) * theta) ** 2
         print(
-            f"[{prefix}] {name:<5} P(marked) = {p:.3f} (ideal {ideal:.3f}; "
+            f"[{prefix}] {name:<5} P(marked) = {p:.3f} (ideal {ideal:.3f}, "
             f"random guess {len(marked) / 2**n:.3f})"
         )
         top = sorted(counts.items(), key=lambda kv: -kv[1])[:4]

@@ -22,7 +22,7 @@ How it works
 2. The oracle writes f(x) into n output qubits.
 3. Measuring the outputs would pick some value f(x0), leaving the inputs in
    the superposition of the pair {x0, x0 XOR s}. (We never actually measure
-   the outputs; the result is the same.)
+   the outputs. The result is the same.)
 4. Hadamards on the inputs, then measure them. Interference leaves only
    strings y with y . s = 0 (mod 2), each equally likely.
 
@@ -42,7 +42,7 @@ The oracle used here
 Copy x into the output register (n CX gates). Then, if bit j of x is 1,
 where j is the lowest 1 bit of s, XOR s into the output. This makes
 f(x) = f(x XOR s), and f is 2-to-1. (The CX from x_j onto output j repeats the
-copy and cancels it, so output bit j is always 0; the transpiler removes the
+copy and cancels it, so output bit j is always 0. The transpiler removes the
 pair.)
 
 Finding s from noisy data
@@ -186,7 +186,7 @@ def main() -> int:
         "--qubits",
         type=int,
         default=3,
-        help="Bits in the input register (default: 3; the circuit uses 2n qubits).",
+        help="Bits in the input register (default: 3). The circuit uses 2n qubits.",
     )
     parser.add_argument(
         "--secret",

@@ -3,12 +3,12 @@
 
 The problem
 -----------
-Given a Hamiltonian Ham (a Hermitian matrix, written as a sum of Pauli strings;
-the notebooks write it as script H, here it is Ham to keep it apart from the
-Hadamard gate H),
-find its lowest eigenvalue E_0, the "ground-state energy". Solving this system
-exactly with exact diagonalization costs memory that grows as 4^n (a dense 2^n x 2^n matrix), which is
-hopeless for large systems. The Variational Quantum Eigensolver (VQE) instead
+Given a Hamiltonian Ham (a Hermitian matrix, written as a sum of Pauli
+strings), find its lowest eigenvalue E_0, the "ground-state energy". The
+notebooks write the Hamiltonian as script H. Here it is Ham, to keep it apart
+from the Hadamard gate H. Solving this system exactly with exact
+diagonalization costs memory that grows as 4^n (a dense 2^n x 2^n matrix),
+which is hopeless for large systems. The Variational Quantum Eigensolver (VQE) instead
 lets a quantum computer do the part that is hard classically and a classical
 optimizer do the rest.
 
@@ -70,8 +70,8 @@ How those jobs are grouped decides how long you wait in the queue:
   nothing. Use it for independent work, such as screening many random
   starting points or scanning the energy landscape.
 
-Rule of thumb: dependent jobs (an optimizer loop) -> session; independent
-jobs -> batch; a single one-off job -> neither.
+Rule of thumb: dependent jobs (an optimizer loop) go in a session.
+Independent jobs go in a batch. A single one-off job needs neither.
 
 Run with no arguments for the Aer simulator. Add --hardware to run on IBM
 hardware instead (default backend ibm_rensselaer), and --mode job, session, or
@@ -363,7 +363,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     runs = [json.loads(f.read_text()) for f in sorted(outdir.glob("vqa_*.json"))]
     if not runs:
-        print(f"No vqa_*.json files in {outdir}; run the script first.")
+        print(f"No vqa_*.json files in {outdir}. Run the script first.")
         return 1
 
     hamiltonians = sorted({r["hamiltonian"] for r in runs})
@@ -560,7 +560,7 @@ def main() -> int:
                 )
                 print(
                     f"{args.starts} independent jobs in "
-                    f"{time.perf_counter() - t0:.1f} s; energies "
+                    f"{time.perf_counter() - t0:.1f} s, energies "
                     f"{np.round(energies, 3).tolist()}"
                 )
                 print(f"best start {energies.min():+.4f} (E_0 {target:+.4f})")
@@ -575,7 +575,7 @@ def main() -> int:
                 estimator, isa_ansatz, isa_hamiltonian, x0, args.shots, args.maxiter
             )
             print(
-                f"{len(out['history'])} jobs in {out['seconds']:.1f} s; "
+                f"{len(out['history'])} jobs in {out['seconds']:.1f} s, "
                 + convergence_summary(out["history"], target)
             )
             records[name] = {

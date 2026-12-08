@@ -24,7 +24,7 @@ How it works
 3. Hadamards again make the amplitudes interfere. The amplitude of |00...0>
    is the average of (-1)^f(x) over all x. That average is +1 or -1 if f is
    constant, and exactly 0 if f is balanced.
-4. Measure the inputs. All zeros means constant; anything else means balanced.
+4. Measure the inputs. All zeros means constant. Anything else means balanced.
 
 Circuit (n input qubits, 1 ancilla):
 

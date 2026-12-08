@@ -108,7 +108,7 @@ def build_bv_circuit(n: int, secret: int) -> QuantumCircuit:
     )
     circuit.barrier()
 
-    # Steps 3-4: Hadamards turn the phase pattern into |s>; measure it.
+    # Steps 3-4: Hadamards turn the phase pattern into |s>. Measure it.
     circuit.h(inputs)
     circuit.measure(inputs, bits)
     return circuit

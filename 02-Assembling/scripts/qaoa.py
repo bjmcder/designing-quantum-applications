@@ -338,7 +338,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     runs = [json.loads(f.read_text()) for f in sorted(outdir.glob("qaoa_*.json"))]
     if not runs:
-        print(f"No qaoa_*.json files in {outdir}; run the script first.")
+        print(f"No qaoa_*.json files in {outdir}. Run the script first.")
         return 1
 
     fig, axes = plt.subplots(
@@ -412,7 +412,7 @@ def main() -> int:
         "--graph",
         choices=list(GRAPHS),
         default="ring",
-        help="ring: every edge can be cut (default); house: one edge must stay uncut.",
+        help="ring: every edge can be cut (default). house: one edge must stay uncut.",
     )
     parser.add_argument(
         "--mode",
@@ -485,7 +485,7 @@ def main() -> int:
                 args.starts,
             )
             print(
-                f"best start: {len(out['history'])} jobs in {out['seconds']:.1f} s; "
+                f"best start: {len(out['history'])} jobs in {out['seconds']:.1f} s, "
                 + convergence_summary(out["history"], max_cut)
             )
 
