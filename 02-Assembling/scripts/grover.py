@@ -15,7 +15,7 @@ Start in an equal superposition of all N items (Hadamards). Then repeat a
 two-step "Grover iteration":
 
 1. Oracle: flip the sign (phase) of each marked state. The probabilities
-   don't change yet, but the marked states now point the opposite way from
+   do not change yet, but the marked states now point the opposite way from
    the rest.
 2. Diffuser: reflect every amplitude about the average amplitude. Because
    the marked states are below average after step 1, this boosts them.
@@ -190,14 +190,14 @@ def main() -> int:
         "--qubits",
         type=int,
         default=3,
-        help="Number of qubits; the search space has 2^n items (default: 3).",
+        help="Number of qubits. The search space has 2^n items (default: 3).",
     )
     parser.add_argument(
         "--marked",
         type=lambda s: int(s, 0),
         nargs="+",
         default=[0b110],
-        help="Marked item(s), e.g. 0b110 (default: 0b110).",
+        help="Marked item(s), for example 0b110 (default: 0b110).",
     )
     parser.add_argument(
         "--iterations",

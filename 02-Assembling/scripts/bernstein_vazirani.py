@@ -131,7 +131,7 @@ def main() -> int:
         "--secret",
         type=lambda s: int(s, 0),
         default=DEFAULT_SECRET,
-        help="Hidden string, e.g. 0b101 (default: 0b110).",
+        help="Hidden string, for example 0b101 (default: 0b110).",
     )
     args = parser.parse_args()
     rng = np.random.default_rng(args.seed)

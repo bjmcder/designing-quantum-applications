@@ -192,7 +192,7 @@ def main() -> int:
         type=lambda s: int(s, 0),
         default=None,
         help="Balanced oracle: nonzero bitmask choosing which input bits are "
-        "in the parity, e.g. 0b101 (default: 0b011).",
+        "in the parity, for example 0b101 (default: 0b011).",
     )
     parser.add_argument(
         "--flip",

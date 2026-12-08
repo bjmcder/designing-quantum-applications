@@ -47,7 +47,7 @@ pair.)
 
 Finding s from noisy data
 -------------------------
-Hardware noise produces some y values that don't satisfy y . s = 0. Instead
+Hardware noise produces some y values that do not satisfy y . s = 0. Instead
 of solving the equations exactly, we try every nonzero candidate s and score
 it by the fraction of shots with y . s = 0. The true s scores about 1.0 and
 wrong candidates score about 0.5, so the best score wins even with noise.
@@ -192,7 +192,7 @@ def main() -> int:
         "--secret",
         type=lambda s: int(s, 0),
         default=DEFAULT_SECRET,
-        help="Hidden nonzero string, e.g. 0b110 (default: 0b110).",
+        help="Hidden nonzero string, for example 0b110 (default: 0b110).",
     )
     args = parser.parse_args()
     rng = np.random.default_rng(args.seed)

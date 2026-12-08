@@ -297,7 +297,7 @@ def convergence_summary(history: list[float], max_cut: int) -> str:
     return f"best <H_C> = {min(history):+.4f} (exact E_0 = {-max_cut:+.4f})"
 
 
-# Colour = number of layers p (colour-blind-safe pair).
+# Color = number of layers p (colorblind-safe pair).
 REPS_COLOR = {1: "#0072B2", 2: "#D55E00"}
 
 
@@ -431,7 +431,7 @@ def main() -> int:
     parser.add_argument(
         "--plot",
         action="store_true",
-        help="Don't run anything; plot all saved results in --outdir and exit.",
+        help="Run nothing. Plot all saved results in --outdir and exit.",
     )
     parser.add_argument(
         "--show", action="store_true", help="Also open the plot window."

@@ -324,7 +324,7 @@ def convergence_summary(history: list[float], target: float, tol: float = 0.05) 
 MODES = ["job", "session", "batch"]
 # A run label is "aer" for a simulator run, or the mode of a hardware run.
 RUN_LABELS = ["aer", *MODES]
-# Colour = ansatz (colour-blind-safe pair); line style = execution mode.
+# Color = ansatz (colorblind-safe pair). Line style = execution mode.
 ANSATZ_COLOR = {"product": "#0072B2", "entangled": "#D55E00"}
 MODE_STYLE = {"aer": "-", "job": ":", "session": "--", "batch": "-."}
 
@@ -478,7 +478,7 @@ def main() -> int:
         "--hamiltonian",
         choices=["ising", "heisenberg"],
         default="heisenberg",
-        help="ising: product ground state; heisenberg: entangled (default).",
+        help="ising has a product ground state. heisenberg (default) has an entangled one.",
     )
     parser.add_argument("--qubits", type=int, default=2, help="Chain length.")
     parser.add_argument(
@@ -504,7 +504,7 @@ def main() -> int:
     parser.add_argument(
         "--plot",
         action="store_true",
-        help="Don't run anything; plot all saved results in --outdir and exit.",
+        help="Run nothing. Plot all saved results in --outdir and exit.",
     )
     parser.add_argument(
         "--show", action="store_true", help="Also open the plot window."
