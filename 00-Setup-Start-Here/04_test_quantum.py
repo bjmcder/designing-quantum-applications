@@ -23,6 +23,7 @@ import logging
 import sys
 import time
 
+import numpy as np
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer.primitives import SamplerV2 as AerSampler
@@ -43,6 +44,7 @@ logging.basicConfig(
 # Suppress harmless Qiskit warnings about instance discovery
 logging.getLogger("qiskit_runtime_service").setLevel(logging.ERROR)
 
+SEED = 1  # default seed of the one random generator (see --seed)
 DEFAULT_SHOTS = 10000
 DEFAULT_BACKEND = "ibm_rensselaer"
 PREFERRED_INSTANCE = "MANE-4960-dedicated"
@@ -77,7 +79,9 @@ def build_bell_circuit() -> QuantumCircuit:
     return circuit
 
 
-def run_on_aer(circuit: QuantumCircuit, shots: int) -> dict:
+def run_on_aer(
+    circuit: QuantumCircuit, shots: int, rng: np.random.Generator
+) -> dict:
     """Run a quantum circuit on the Aer simulator.
 
     Parameters
@@ -86,6 +90,9 @@ def run_on_aer(circuit: QuantumCircuit, shots: int) -> dict:
         The quantum circuit to simulate.
     shots : int
         Number of shots (repetitions) for sampling.
+    rng : numpy.random.Generator
+        The random generator of the run. It gives the seed of the sampler,
+        so the same seed gives the same counts.
 
     Returns
     -------
@@ -106,7 +113,7 @@ def run_on_aer(circuit: QuantumCircuit, shots: int) -> dict:
     # Step 5: create the sampler. qiskit_aer.primitives.SamplerV2 samples
     # locally against an ideal, noiseless simulator by default -- no real
     # hardware noise, so counts should split ~50/50 between "00" and "11".
-    sampler = AerSampler()
+    sampler = AerSampler(seed=int(rng.integers(2**31 - 1)))
 
     # Step 6: submit the job, then retrieve its result.
     job = sampler.run([pub], shots=shots)
@@ -131,6 +138,7 @@ def run_on_hardware(
     shots: int,
     backend_name: str,
     account_name: str,
+    rng: np.random.Generator,
     preferred_instance: str = PREFERRED_INSTANCE,
     poll_interval: int = DEFAULT_POLL_INTERVAL,
 ) -> dict | None:
@@ -149,6 +157,10 @@ def run_on_hardware(
         Name of the IBM backend (e.g., "ibm_rensselaer").
     account_name : str
         Name of the saved IBM Quantum account.
+    rng : numpy.random.Generator
+        The random generator of the run. It gives the seed of the transpiler.
+        A hardware run is never reproducible by seed, because the device
+        noise changes from run to run.
     preferred_instance : str, optional
         Instance name to warn about if not active (default: PREFERRED_INSTANCE).
     poll_interval : int, optional
@@ -208,7 +220,9 @@ def run_on_hardware(
     # no connectivity restrictions.
     transpile_start = time.perf_counter()
     pass_manager = generate_preset_pass_manager(
-        backend=backend, optimization_level=1
+        backend=backend,
+        optimization_level=1,
+        seed_transpiler=int(rng.integers(2**31 - 1)),
     )
     isa_circuit = pass_manager.run(circuit)
     transpile_time = time.perf_counter() - transpile_start
@@ -283,6 +297,12 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Shots per run (default: {DEFAULT_SHOTS}).",
     )
     parser.add_argument(
+        "--seed",
+        type=int,
+        default=SEED,
+        help=f"Seed of the random generator (default: {SEED}).",
+    )
+    parser.add_argument(
         "--hardware",
         action="store_true",
         help="Also run on IBM hardware (default: Aer simulator only).",
@@ -328,6 +348,7 @@ def main() -> int:
             "Add --hardware to use the device."
         )
     backend_name = args.backend or DEFAULT_BACKEND
+    rng = np.random.default_rng(args.seed)
     overall_start = time.perf_counter()
 
     circuit_start = time.perf_counter()
@@ -337,7 +358,7 @@ def main() -> int:
     print("Circuit:")
     print(circuit.draw(output="text"))
 
-    aer_counts = run_on_aer(circuit, args.shots)
+    aer_counts = run_on_aer(circuit, args.shots, rng)
 
     hardware_counts = None
     if args.hardware:
@@ -346,6 +367,7 @@ def main() -> int:
             args.shots,
             backend_name,
             args.name,
+            rng,
             poll_interval=args.poll_interval,
         )
 
