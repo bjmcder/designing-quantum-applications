@@ -18,9 +18,9 @@ IBM Quantum (step 4 of Option A). The README of
 [`00-Setup-Start-Here/`](00-Setup-Start-Here/README.md#glossary-of-terms) has
 a Glossary of terms for the setup words, such as terminal and environment.
 
-The *repository* (repo for short) of this course is a folder of files whose
-history Git, a tool that tracks changes to files, records. The repository has
-five folders. Each folder has a README with a glossary of the terms and
+The *repository* (repo for short) of this course is the folder of all its
+files. Git, a tool that tracks changes to files, records the history of the
+repository. The repository has five folders. Each folder has a README with a glossary of the terms and
 symbols that its unit defines:
 
 | Folder | Content | Glossaries |
@@ -42,10 +42,11 @@ to do it.
 1. On the GitHub page for this repo, click the green **Code** button, then
    **Download ZIP**.
 2. Unzip it somewhere on your computer (for example, your Documents folder).
-3. Open a terminal (macOS/Linux) or PowerShell (Windows) and `cd` into the
-   unzipped folder. A *terminal* is a window where you type commands and read
-   their text output. On Windows, this course uses PowerShell as the terminal.
-   Then continue to the [Setup](#setup) steps below.
+3. Open a terminal (macOS/Linux) or PowerShell (Windows). A *terminal* is a
+   window where you type commands and read their text output. On Windows,
+   this course uses PowerShell as the terminal. Type `cd` and the path of the
+   unzipped folder. The command `cd` moves the terminal into a folder. Then
+   continue to the [Setup](#setup) steps below.
 
    The folder name can differ from `F2026`, the name of this repo, for example
    `F2026-main`.
@@ -59,13 +60,13 @@ changes during the semester, download the latest version again.
    - macOS: install [Xcode Command Line Tools](https://developer.apple.com/xcode/resources/)
      (`xcode-select --install`) or install via [Homebrew](https://brew.sh/):
      `brew install git`.
-   - Linux: `sudo apt install git` (Debian/Ubuntu) or your distro's
-     equivalent.
+   - Linux: `sudo apt install git` (Debian/Ubuntu) or the equivalent
+     command of your Linux distribution.
    - Windows: install [Git for Windows](https://git-scm.com/download/win).
-     It also installs "Git Bash", a terminal that you can use for the rest of
-     these instructions.
-   - Windows Subsystem for Linux (WSL): same as Linux, inside your WSL
-     distro.
+     It also installs Git Bash, another terminal. This course uses PowerShell
+     on Windows.
+   - Windows Subsystem for Linux (WSL): same as Linux, inside the Linux
+     distribution of your WSL.
 2. **Clone the repo.** Open a terminal, navigate to wherever you want the
    folder to live (for example, `cd ~/Documents`), then run:
    ```
@@ -79,8 +80,8 @@ changes during the semester, download the latest version again.
    ```
    cd F2026
    ```
-4. **Pulling updates later:** if changes are pushed to the repo during the
-   semester, get them by running this from inside the folder:
+4. **Pulling updates later:** if changes are added to the repo on GitHub
+   during the semester, get them by running this from inside the folder:
    ```
    git pull
    ```
@@ -103,9 +104,10 @@ Option A to get and save it.
 
 ### Option A: Local Installation With `uv`
 
-This repo uses [`uv`](https://docs.astral.sh/uv/) to pin an identical set of
-package versions that give a consistent experience on Windows, macOS, Linux,
-and WSL.
+This repo uses [`uv`](https://docs.astral.sh/uv/) to *pin* the package
+versions: to fix the exact version of each package, so that every computer
+installs the same set. This gives a consistent experience on Windows, macOS,
+Linux, and WSL.
 
 **Shortcut:** a bootstrap script does steps 1 to 3 below (install `uv`, sync
 the environment, verify the install). From the *repo root*, the folder that
@@ -117,10 +119,8 @@ bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh
 # Windows (PowerShell)
 powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\00_bootstrap_windows.ps1
 ```
-Check that you are in the repo root: the folder holds `README.md` and
-`pyproject.toml`. On Windows, the option `-ExecutionPolicy ByPass`
-lets PowerShell run this one script, because Windows does not run script files
-by default. You can run the script again at any time. To run each step
+On Windows, the option `-ExecutionPolicy ByPass` lets PowerShell run this one
+script, because Windows does not run script files by default. You can run the script again at any time. To run each step
 yourself, or to see what the script does, follow steps 1 to 3 manually.
 
 1. **Install `uv`** (one-time, skip if you already have it):
@@ -150,13 +150,13 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
    ```
    uv run 00-Setup-Start-Here/01_check_install.py
    ```
-   All checks print `[OK]`. If a check fails, run `uv sync` again and repeat
+   Each check prints a line that starts with `[OK`. If a check fails, run `uv sync` again and repeat
    the step before you ask for help.
 
 4. **Save your IBM Quantum API token:**
    - Follow the instructions at [RPI Quantum Computing](https://foci.rpi.edu/computing-resources/rpi-quantum-computing) to set up your access to the IBM quantum platform. This gives you an IBM Quantum account. Do this before the next item.
    - Log in to your IBM Quantum dashboard and create an API key ([instructions here](https://quantum.cloud.ibm.com/docs/en/guides/save-credentials)).
-   - Either **copy** the key, or use the dashboard's **Download** option, which
+   - Either copy the key, or use the dashboard's **Download** option, which
      saves a credentials file named `apikey.json`.
 
    Then save it locally with whichever matches what you did above:
@@ -170,8 +170,8 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
    ```
    The script saves your credentials to `~/.qiskit/qiskit-ibm.json`. With no
    token option, the script asks for the key at a hidden prompt. The prompt
-   keeps your key out of your shell history, so do not type it with
-   `--token`.
+   keeps your key out of your *shell history*, the list of your earlier
+   commands that the terminal saves. Do not type the key with `--token`.
    The script never copies `apikey.json` into this repo, and Git ignores the
    file if you download it here by mistake.
 
@@ -189,9 +189,10 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
    account can use. If you have more than one instance (for example, a
    personal instance and the instance for this class), this list shows the
    name of each one. The class instance is `MANE-4960-dedicated`, and the text
-   `<-- default for this account` marks your default instance. Then run
-   `02_save_token.py` again with the name of the class instance, to make it
-   your default. The option `--overwrite` replaces the account that you saved
+   `<-- default for this account` marks your default instance. If
+   `MANE-4960-dedicated` already has this marker, go to step 6. If it does
+   not have the marker, run `02_save_token.py` again with the name of the
+   class instance, to make it your default. The option `--overwrite` replaces the account that you saved
    in step 4. The script asks for your key again. If you downloaded
    `apikey.json`, add `--from-file ~/Downloads/apikey.json`:
    ```
@@ -203,15 +204,17 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
    a default saved account when you saved more than one account under
    different `--name` values.
 
-   Then run `uv run 00-Setup-Start-Here/03_check_token.py` again. Make sure
-   that the class instance is now marked as the default.
+   After this second save, run `uv run 00-Setup-Start-Here/03_check_token.py`
+   one more time. Make sure that the class instance is now marked as the
+   default.
 
 6. **Run a test circuit, first on the simulator and then on hardware:**
    ```
    uv run 00-Setup-Start-Here/04_test_quantum.py
    ```
    The script builds a Bell state (a two-qubit entangled state, defined in
-   Unit 1, Notebook 10) and runs it on a local, noiseless Aer simulator. A
+   Unit 1, Notebook 10) and runs it on a local, noiseless Aer simulator.
+   Noiseless means that the simulator makes no errors. A
    *simulator* is a program that computes, on an ordinary computer, the
    results that a quantum computer would give. This check needs no token and
    finishes in a few seconds. Each run uses 10,000 shots (repeated runs of
@@ -220,8 +223,7 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
 
    The script prints the counts: the number of shots that gave each outcome.
    On the simulator, about half of the shots give `00` and the other half give
-   `11`, for example `{'00': 5133, '11': 4867}`. Noiseless means that the
-   simulator makes no errors. On hardware, the device makes small random
+   `11`, for example `{'00': 5133, '11': 4867}`. On hardware, the device makes small random
    errors, so a small fraction of the shots also give `01` or `10`.
 
    Then run the same circuit on the IBM hardware backend of the class. A
@@ -233,12 +235,6 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
    ```
    The script runs the circuit on Aer again, then on the hardware.
 
-   Every script and notebook in this course that runs circuits works the same
-   way. Each one
-   runs on the Aer simulator unless you select hardware with its one switch:
-   the option `--hardware` for a script, or the hardware setting at the top of
-   a notebook.
-
    The script sends the circuit as a *job*: one submission of circuits to a
    backend, in one request, with a job ID that identifies it. The
    job then waits in the *queue*, the waiting list of jobs for one quantum
@@ -248,6 +244,13 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
    ```
    uv run 00-Setup-Start-Here/05_retrieve_job.py
    ```
+
+   Every script and notebook in this course that runs circuits works the same
+   way. A *notebook* is a file of text and code cells that Jupyter opens in
+   your web browser. A *cell* is one block of text or code in a notebook.
+   Each script or notebook runs on the Aer simulator unless you select
+   hardware with its one switch: the option `--hardware` for a script, or the
+   hardware setting at the top of a notebook.
 
 7. **Run notebooks:**
    ```
@@ -289,7 +292,7 @@ pip install -r requirements.txt
 `requirements.txt` comes from the same lockfile as the `uv` path, so you get
 the same tested versions. Then run
 `python 00-Setup-Start-Here/01_check_install.py` (or `python3`, depending on
-your setup). Make sure that all checks print `[OK]` before class. Then do
+your setup). Make sure that each check line starts with `[OK` before class. Then do
 steps 4 to 7 of Option A, and replace `uv run` with `python` in the commands
 of steps 4 to 6. For example, step 6 becomes
 `python 00-Setup-Start-Here/04_test_quantum.py`. In step 7, run
@@ -318,8 +321,9 @@ order the first time:
   same circuit on real IBM hardware. It shows named registers, named
   circuits, PUBs (a PUB, or primitive unified bloc, is the unit of work that
   you send to a Sampler), samplers, job submission and retrieval, and
-  post-processing. Unit 1 defines these words. On hardware, it saves the job ID locally as soon as the
-  job is submitted, so a lost connection does not lose the job.
+  post-processing. Unit 1 defines these words. On hardware, it saves the job
+  ID locally as soon as the job is submitted, so a lost connection does not
+  lose the job.
 - [`05_retrieve_job.py`](00-Setup-Start-Here/05_retrieve_job.py): gets the
   result of a hardware job that you submitted earlier, by job ID or (by
   default) the most recent job. It does not submit the job again.
