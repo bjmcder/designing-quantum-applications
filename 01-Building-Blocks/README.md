@@ -100,16 +100,8 @@ rest of the course depends on this.
 
 Open each notebook from its own folder (`01-Building-Blocks/notebooks`); this
 is the default in Jupyter and VS Code. The helper file
-`scripts/_runtime.py` decides where circuits run.
-
-By default every notebook runs only on the noiseless Aer simulator, so it
-finishes in seconds. To also run on the campus quantum computer, set
-`skip_hardware=False` in the `SETTINGS` cell near the top. You need a saved
-IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue; the job
-ID is saved as soon as a job is submitted, so you can stop waiting and
-retrieve the result later with `00-Setup-Start-Here/05_retrieve_job.py`.
-[Use a retrieved result in a notebook](../00-Setup-Start-Here/README.md#use-a-retrieved-result-in-a-notebook)
-explains how to show that result in the notebook.
+`scripts/_runtime.py` decides where circuits run, as
+[Simulator or hardware](#simulator-or-hardware) describes.
 
 ## Running the scripts
 
@@ -128,10 +120,27 @@ uv run python 07_Rotations.py --help       # shots, precision, backend, account 
 The `uv run` prefix uses the pinned environment of the project. If you use
 Option C of the root README, write `python` without `uv run`.
 
-As in the notebooks, the simulator is the default and `--hardware` adds the
-campus quantum computer. `00-Setup-Start-Here/04_test_quantum.py` follows the
-same rule. `--shots` and `--precision` set the same values as
+`--shots` and `--precision` set the same values as
 `shots` and `precision` in a notebook's `SETTINGS` cell.
+
+## Simulator or hardware
+
+Every notebook and every script runs only on the noiseless Aer simulator by
+default, so it finishes in seconds. Each one has exactly one switch that also
+runs it on the campus quantum computer `ibm_rensselaer`:
+
+- Notebook: set `use_hardware=True` in the `SETTINGS` cell near the top. The
+  default is `use_hardware=False`.
+- Script: add `--hardware`. `--backend NAME` chooses the device and has an
+  effect only together with `--hardware`. Without `--hardware`, the script
+  prints one line that says it ignores `--backend`, and runs on the simulator.
+
+`00-Setup-Start-Here/04_test_quantum.py` follows the same rule. You need a
+saved IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue; the job
+ID is saved as soon as a job is submitted, so you can stop waiting and
+retrieve the result later with `00-Setup-Start-Here/05_retrieve_job.py`.
+[Use a retrieved result in a notebook](../00-Setup-Start-Here/README.md#use-a-retrieved-result-in-a-notebook)
+explains how to show that result in the notebook.
 
 ## Notation
 

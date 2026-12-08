@@ -3,8 +3,8 @@
 This file is not a lesson. It only answers one question: "where do I run?"
 Each notebook or script asks for a list of *targets* (the Aer simulator, plus
 IBM hardware if you ask for it) and then runs the same steps against each
-one. A notebook asks with `skip_hardware=False` in its SETTINGS cell; a
-script asks with the --hardware option.
+one. A notebook asks with `use_hardware=True` in its SETTINGS cell; a
+script asks with the --hardware option. Both are off by default.
 
 Everything that teaches a Qiskit concept stays in the notebooks and scripts
 themselves so you can see it: the Encoding, Operator, Execution and Analysis
@@ -41,6 +41,9 @@ DEFAULT_SHOTS = 4096
 DEFAULT_PRECISION = 0.02
 DEFAULT_BACKEND = "ibm_rensselaer"
 PREFERRED_INSTANCE = "MANE-4960-dedicated"
+IGNORED_BACKEND_MESSAGE = (
+    "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."
+)
 
 
 @dataclass
@@ -121,6 +124,24 @@ class Target:
             return None
 
 
+class _ScriptParser(argparse.ArgumentParser):
+    """An ArgumentParser that settles --backend after parsing.
+
+    --backend only names the device. Without --hardware it has no effect, and
+    the parser says so in one line. With --hardware and no --backend, the
+    device is DEFAULT_BACKEND.
+    """
+
+    def parse_args(self, args=None, namespace=None):
+        parsed = super().parse_args(args, namespace)
+        if not parsed.use_hardware:
+            if parsed.backend is not None:
+                print(IGNORED_BACKEND_MESSAGE)
+        elif parsed.backend is None:
+            parsed.backend = DEFAULT_BACKEND
+        return parsed
+
+
 def make_parser(description: str) -> argparse.ArgumentParser:
     """Create the command-line options every script shares.
 
@@ -135,7 +156,7 @@ def make_parser(description: str) -> argparse.ArgumentParser:
         A parser with --shots, --precision, --backend, --name,
         --hardware and --poll-interval.
     """
-    parser = argparse.ArgumentParser(
+    parser = _ScriptParser(
         description=description, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
@@ -157,18 +178,21 @@ def make_parser(description: str) -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--backend",
-        default=DEFAULT_BACKEND,
-        help=f"IBM backend to run on (default: {DEFAULT_BACKEND}).",
+        default=None,
+        help=(
+            f"IBM backend to use with --hardware (default: {DEFAULT_BACKEND}). "
+            "Without --hardware this option is ignored."
+        ),
     )
     parser.add_argument(
         "--name", default="default", help="Saved account name (default: 'default')."
     )
     # The simulator is the default, as in the notebooks' SETTINGS cell, so a
-    # script finishes in seconds. --hardware sets skip_hardware to False.
+    # script finishes in seconds. --hardware sets use_hardware to True.
     parser.add_argument(
         "--hardware",
-        dest="skip_hardware",
-        action="store_false",
+        dest="use_hardware",
+        action="store_true",
         help="Also run on IBM hardware (default: only the Aer simulator).",
     )
     parser.add_argument(
@@ -217,7 +241,7 @@ def get_targets(args) -> list[Target]:
     Parameters
     ----------
     args : object
-        Any object with the attributes ``skip_hardware``, ``backend``, ``name``
+        Any object with the attributes ``use_hardware``, ``backend``, ``name``
         and ``poll_interval``: the parsed arguments of a script (built with
         ``make_parser``) or the ``SETTINGS`` namespace of a notebook.
 
@@ -238,7 +262,7 @@ def get_targets(args) -> list[Target]:
             estimator=AerEstimator(),
         )
     ]
-    if args.skip_hardware:
+    if not args.use_hardware:
         return targets
 
     connection = _connect(args.backend, args.name)
