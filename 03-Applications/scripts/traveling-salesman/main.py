@@ -1,13 +1,15 @@
 """Entry point for the traveling salesman example.
 
-    python traveling-salesman/main.py cities.json --backend=ibm_xxx
+    python traveling-salesman/main.py cities.json --hardware
 
 The input is a JSON file with city names and a table of travel costs (see
 example_cities.json). The script runs QAOA to find a cheap tour that visits
 every city once and returns to the first city. It prints the sampled tours
 ranked by cost and saves a figure with the best tour and the tour spectrum.
 
-Without --backend the circuit runs on the Aer simulator. A problem with n
+Without --hardware the circuit runs on the Aer simulator. With --hardware it
+runs on the IBM device named by --backend (default ibm_rensselaer), with the
+default saved IBM account. A problem with n
 cities needs (n - 1)^2 qubits, so the simulator handles up to 5 cities.
 """
 
@@ -22,6 +24,10 @@ from execution import run
 from ops import load_problem
 
 RESULTS = Path(__file__).parent / "results"
+HARDWARE_BACKEND = "ibm_rensselaer"
+IGNORE_BACKEND = (
+    "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
+)
 MAX_SIM_QUBITS = 22
 
 
@@ -36,7 +42,13 @@ def main() -> int:
         "cities", type=Path, help="JSON file with 'cities' and 'costs'."
     )
     parser.add_argument(
-        "--backend", help="IBM backend name (default: Aer simulator)."
+        "--hardware",
+        action="store_true",
+        help="Run on IBM hardware instead of the Aer simulator.",
+    )
+    parser.add_argument(
+        "--backend",
+        help=f"IBM device for --hardware (default: {HARDWARE_BACKEND}).",
     )
     parser.add_argument("--reps", type=int, default=2, help="QAOA layers.")
     parser.add_argument(
@@ -51,6 +63,10 @@ def main() -> int:
     parser.add_argument("--top", type=int, default=10, help="Tours to list.")
     args = parser.parse_args()
 
+    if args.backend is not None and not args.hardware:
+        print(IGNORE_BACKEND)
+    backend_name = (args.backend or HARDWARE_BACKEND) if args.hardware else None
+
     try:
         names, dist = load_problem(args.cities)
     except (OSError, KeyError, ValueError) as exc:
@@ -58,16 +74,16 @@ def main() -> int:
 
     qubits = n_qubits(len(names))
     print(f"{len(names)} cities ({', '.join(names)}) need {qubits} qubits")
-    if args.backend is None and qubits > MAX_SIM_QUBITS:
+    if backend_name is None and qubits > MAX_SIM_QUBITS:
         parser.error(
             f"{qubits} qubits is too many for the simulator; "
-            "use fewer cities or --backend"
+            "use fewer cities or --hardware"
         )
 
     data = run(
         names,
         dist,
-        args.backend,
+        backend_name,
         args.reps,
         args.starts,
         args.shots,

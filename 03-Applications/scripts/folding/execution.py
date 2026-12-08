@@ -10,8 +10,9 @@ Because the landscape has many local minima, the loop is restarted from a
 few random points. The best angles found are then used to sample the circuit,
 and the counts go to analysis.py.
 
-Called from main.py. With no backend name it runs on the Aer simulator;
-with one it runs on IBM hardware inside a single Session.
+Called from main.py. With no backend name it runs on the Aer simulator.
+With one it runs on IBM hardware inside a single Session, with the default
+saved IBM account.
 """
 
 import time
@@ -39,6 +40,7 @@ def get_primitives(backend_name: str | None):
     if backend_name is None:
         return AerSimulator(), AerEstimator(), AerSampler(), None
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import (
         EstimatorV2,
         QiskitRuntimeService,

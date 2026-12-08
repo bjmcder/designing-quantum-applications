@@ -40,7 +40,7 @@ Each notebook states the problem, then walks through the four steps with the cod
 
 ## Running the notebooks
 
-Open each notebook from `03-Applications/notebooks`. By default every notebook runs on the Aer simulator. The settings cell in these four notebooks has no `skip_hardware` switch. Instead, set `backend_name` to a backend you can access (`None` means Aer). You need a saved IBM token (see `00-Setup-Start-Here`). The deuteron and hydrogen notebooks use exact energies by default. Set `shots` to a number such as 4096 to add sampling noise. Hardware runs there need `shots` above 0 and submit many jobs.
+Open each notebook from `03-Applications/notebooks`. By default every notebook runs on the Aer simulator. The `USE_HARDWARE` switch in the Setup cell chooses simulator or hardware, as [Simulator or hardware](#simulator-or-hardware) describes. The deuteron and hydrogen notebooks use exact energies by default. Set `shots` to a number such as 4096 to add sampling noise.
 
 ## Running the scripts
 
@@ -54,7 +54,7 @@ uv run python deuteron/main.py --states=8
 uv run python hydrogen-molecule/main.py --distance=0.735
 ```
 
-Without `--backend` the circuits run on Aer. Add `--backend=<name>` for hardware. These flags are common to all four: `--reps`, `--starts`, `--shots`, `--maxiter`, and `--seed`. Specific flags:
+The circuits run on Aer unless you add `--hardware`. These flags are common to all four: `--hardware`, `--backend`, `--reps`, `--starts`, `--shots`, `--maxiter`, and `--seed`. Specific flags:
 
 | Script | Extra flags |
 |---|---|
@@ -64,6 +64,17 @@ Without `--backend` the circuits run on Aer. Add `--backend=<name>` for hardware
 | `hydrogen-molecule/main.py` | `--distance`, `--mappings`, `--ansatzes` |
 
 Hardware runs of the deuteron and hydrogen scripts submit every pair in turn. Select a few pairs with `--mappings` and `--ansatzes` first.
+
+## Simulator or hardware
+
+Every notebook and every script runs on the Aer simulator by default. Each one has exactly one switch for a run on the campus quantum computer `ibm_rensselaer`:
+
+- Notebook: set `USE_HARDWARE = True` in the Setup cell. The default is `USE_HARDWARE = False`. `HARDWARE_BACKEND` names the device.
+- Script: add `--hardware`. The option `--backend NAME` chooses the device and has an effect only together with `--hardware`. Without `--hardware`, the script prints one line that says it ignores `--backend`, and runs on the simulator.
+
+With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token (see `00-Setup-Start-Here`). These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
+
+A run on hardware is never reproducible by seed, because the device adds its own noise.
 
 ## Where each term is defined
 

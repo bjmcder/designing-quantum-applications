@@ -12,8 +12,8 @@ same random numbers, so the differences in the results come from the pair, not
 from luck.
 
 Called from main.py. With no backend name it runs on the Aer simulator, where
-the energy is exact unless ``shots`` is set; with a backend name it runs on
-IBM hardware inside a single Session.
+the energy is exact unless ``shots`` is set. With a backend name it runs on
+IBM hardware inside a single Session, with the default saved IBM account.
 """
 
 import time
@@ -39,6 +39,7 @@ def get_primitives(backend_name: str | None):
     if backend_name is None:
         return AerSimulator(), AerEstimator(), None
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import EstimatorV2, QiskitRuntimeService, Session
 
     backend = QiskitRuntimeService().backend(backend_name)

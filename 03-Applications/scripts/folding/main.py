@@ -1,15 +1,17 @@
 """Entry point for the lattice protein folding example.
 
-    python folding/main.py "HPPHHP" --encoding=binary --backend=ibm_xxx
+    python folding/main.py "HPPHHP" --encoding=binary --hardware
 
 Runs QAOA on the HP lattice model for the given sequence of H (hydrophobic)
 and P (polar) beads. It prints the sampled conformations ranked by energy and
 saves a figure with the best conformation and the energy spectrum.
 
-Without --backend the circuit runs on the Aer simulator. The grid defaults to
-the most nearly square grid that fits the chain (for example 2x3 for 6
-beads and 3x3 for 7 beads). The number of qubits depends on the encoding, and the script prints
-it before running.
+Without --hardware the circuit runs on the Aer simulator. With --hardware it
+runs on the IBM device named by --backend (default ibm_rensselaer), with the
+default saved IBM account. The grid defaults to the most nearly square grid
+that fits the chain (for example 2x3 for 6 beads and 3x3 for 7 beads). The
+number of qubits depends on the encoding, and the script prints it before
+running.
 """
 
 import argparse
@@ -23,6 +25,10 @@ from execution import run
 from ops import auto_grid
 
 RESULTS = Path(__file__).parent / "results"
+HARDWARE_BACKEND = "ibm_rensselaer"
+IGNORE_BACKEND = (
+    "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
+)
 MAX_SIM_QUBITS = 22
 
 
@@ -51,7 +57,13 @@ def main() -> int:
     )
     parser.add_argument("--encoding", choices=ENCODINGS, default="binary")
     parser.add_argument(
-        "--backend", help="IBM backend name (default: Aer simulator)."
+        "--hardware",
+        action="store_true",
+        help="Run on IBM hardware instead of the Aer simulator.",
+    )
+    parser.add_argument(
+        "--backend",
+        help=f"IBM device for --hardware (default: {HARDWARE_BACKEND}).",
     )
     parser.add_argument(
         "--grid",
@@ -73,6 +85,10 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    if args.backend is not None and not args.hardware:
+        print(IGNORE_BACKEND)
+    backend_name = (args.backend or HARDWARE_BACKEND) if args.hardware else None
+
     sequence = args.sequence.upper()
     if len(sequence) < 4 or set(sequence) - {"H", "P"}:
         parser.error("sequence must be at least 4 beads, using only H and P")
@@ -87,17 +103,17 @@ def main() -> int:
         f"{sequence}: {len(sequence)} beads on a {grid[0]}x{grid[1]} grid, "
         f"{args.encoding} encoding needs {qubits} qubits"
     )
-    if args.backend is None and qubits > MAX_SIM_QUBITS:
+    if backend_name is None and qubits > MAX_SIM_QUBITS:
         parser.error(
             f"{qubits} qubits is too many for the simulator; use a denser "
-            "encoding, a smaller grid, or --backend"
+            "encoding, a smaller grid, or --hardware"
         )
 
     data = run(
         sequence,
         grid,
         args.encoding,
-        args.backend,
+        backend_name,
         args.reps,
         args.starts,
         args.shots,
