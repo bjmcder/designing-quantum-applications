@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Retrieve results for a previously submitted IBM Quantum job.
 
-Use this if 04_test_quantum.py lost its connection while it waited in the
+Use this if 04_test_quantum.py --hardware lost its connection while it waited in the
 hardware queue. The job keeps running on the IBM servers, whether or not
 anything is connected to watch it, and this script can fetch it again by its
 job ID.
@@ -71,7 +71,8 @@ def build_parser() -> argparse.ArgumentParser:
         "job_id",
         nargs="?",
         help="Job ID to retrieve. If omitted, uses the most recently "
-        "submitted job from 04_test_quantum.py.",
+        "submitted hardware job (saved by 04_test_quantum.py --hardware or "
+        "by a hardware run in a later unit).",
     )
     parser.add_argument(
         "--name",
@@ -107,7 +108,8 @@ def main() -> int:
         if last_job is None:
             parser.error(
                 "no job ID given, and no locally saved job was found. "
-                "Run 04_test_quantum.py first, or pass a job ID directly."
+                "Run uv run 00-Setup-Start-Here/04_test_quantum.py --hardware "
+                "first, or pass a job ID directly."
             )
         job_id = last_job["job_id"]
         account_name = account_name or last_job.get("account_name")
@@ -137,7 +139,7 @@ def main() -> int:
         result = wait_for_job(job, backend, poll_interval=args.poll_interval)
     except (KeyboardInterrupt, Exception) as exc:
         if isinstance(exc, KeyboardInterrupt):
-            cause = "Cancelled."
+            cause = "Canceled."
         else:
             cause = f"Lost connection: {exc}"
         print(

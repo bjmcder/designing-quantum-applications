@@ -56,7 +56,7 @@ def main() -> int:
     saved = QiskitRuntimeService.saved_accounts(name=args.name)
     if not saved:
         print(f"No saved account named '{args.name}' was found.")
-        print("Run 02_save_token.py first.")
+        print("Run uv run 00-Setup-Start-Here/02_save_token.py first.")
         return 1
 
     default_instance = saved[args.name].get("instance")
@@ -69,7 +69,7 @@ def main() -> int:
         print(f"Connection failed: {exc}")
         print(
             "Your saved token may be invalid or expired. Get a new one and "
-            "re-run 02_save_token.py."
+            "run uv run 00-Setup-Start-Here/02_save_token.py again."
         )
         return 1
 

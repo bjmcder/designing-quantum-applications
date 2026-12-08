@@ -105,7 +105,7 @@ def run_on_aer(
     )
     start_time = time.perf_counter()
 
-    # Step 4: a PUB (Primitive Unified Bloc) is what you hand to a sampler.
+    # Step 4: a PUB (primitive unified bloc) is what you hand to a sampler.
     # A PUB is a tuple of (circuit, [parameter values], [shots]). Here it
     # holds only the circuit, because the Bell circuit has no parameters.
     pub = (circuit,)
@@ -117,7 +117,9 @@ def run_on_aer(
 
     # Step 6: submit the job, then retrieve its result.
     job = sampler.run([pub], shots=shots)
-    print(f"Submitted job {job.job_id()}")
+    # The Aer job ID is random, so it is not printed: two runs with the same
+    # seed then print the same text.
+    print("Submitted the job to the Aer simulator.")
     result = job.result()
 
     # Step 7: post-process. pub_result.data.<classical register name> is a
@@ -184,10 +186,12 @@ def run_on_hardware(
     except Exception as exc:  # noqa: BLE001 - report connection failure
         print(f"Could not reach backend '{backend_name}': {exc}")
         print(
-            "Check that 02_save_token.py has been run, and run "
-            "03_check_token.py to see which instances (and backends) you "
-            "actually have access to. If the class backend has a different "
-            "name, pass it with: --hardware --backend <name>"
+            "Check that you saved a token with "
+            "uv run 00-Setup-Start-Here/02_save_token.py. Then run "
+            "uv run 00-Setup-Start-Here/03_check_token.py to see which "
+            "instances (and backends) you have access to. If the class "
+            "backend has a different name, pass it with: "
+            "--hardware --backend <name>"
         )
         return None
 
@@ -210,7 +214,7 @@ def run_on_hardware(
             "To switch instances:\n"
             "  1. Run: uv run 00-Setup-Start-Here/02_save_token.py "
             f"--instance \"{preferred_instance}\" --overwrite\n"
-            "  2. Re-run this script"
+            "  2. Run this script again with --hardware"
         )
 
     # Extra step, only needed for real hardware: convert to an ISA
@@ -250,7 +254,7 @@ def run_on_hardware(
         result = wait_for_job(job, backend, poll_interval=poll_interval)
     except (KeyboardInterrupt, Exception) as exc:
         if isinstance(exc, KeyboardInterrupt):
-            cause = "Cancelled."
+            cause = "Canceled."
         else:
             cause = f"Lost connection: {exc}"
         print(
@@ -345,10 +349,8 @@ def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
     if args.backend is not None and not args.hardware:
-        print(
-            "Ignoring --backend: running on the Aer simulator. "
-            "Add --hardware to use the device."
-        )
+        msg = "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
+        print(msg)
     backend_name = args.backend or DEFAULT_BACKEND
     rng = np.random.default_rng(args.seed)
     overall_start = time.perf_counter()

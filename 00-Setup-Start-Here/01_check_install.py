@@ -3,7 +3,7 @@
 
 Checks Python version, Qiskit (with visualization extras), Qiskit IBM
 Runtime, Qiskit Aer, and the upstream numerical dependencies Qiskit relies
-on. Run with no arguments; pass -v/--verbose for extra detail.
+on. Run with no arguments. Pass -v or --verbose for extra detail.
 """
 
 from __future__ import annotations

@@ -1,8 +1,9 @@
 """Shared helpers for saving and loading the last submitted hardware job.
 
 This file is not a numbered teaching script. Scripts 04_test_quantum.py and
-05_retrieve_job.py use it, so both agree on where the job state is saved and
-how a PUB result is turned into counts.
+05_retrieve_job.py, notebook 06_test_notebook.ipynb, and the hardware helpers
+of Units 1 and 2 use it, so all of them agree on where the job state is saved
+and how a PUB result is turned into counts.
 """
 
 import json
@@ -70,7 +71,7 @@ def extract_counts(pub_result) -> tuple[str, dict]:
     Parameters
     ----------
     pub_result
-        A Qiskit PUB (Primitive Unified Bloc) result object.
+        A Qiskit PUB (primitive unified bloc) result object.
 
     Returns
     -------

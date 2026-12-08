@@ -2,8 +2,9 @@
 """Save an IBM Quantum API token to local Qiskit Runtime credentials.
 
 Run with no token option to type the token at a hidden prompt. Run with
---help to see usage and examples. After saving, run 03_check_token.py to
-confirm the token works and see which instance is selected.
+--help to see usage and examples. After saving, run
+uv run 00-Setup-Start-Here/03_check_token.py to confirm the token works and
+see which instance is selected.
 """
 
 import argparse
@@ -217,22 +218,24 @@ def build_parser() -> argparse.ArgumentParser:
             "Examples:\n"
             "  uv run 00-Setup-Start-Here/02_save_token.py\n"
             "      (prompts for your token interactively)\n\n"
-            "  uv run 00-Setup-Start-Here/02_save_token.py --token YOUR_API_KEY\n\n"
+            "  uv run 00-Setup-Start-Here/02_save_token.py --name default\n"
+            "      (also prompts for your token, and saves it as 'default')\n\n"
             "  uv run 00-Setup-Start-Here/02_save_token.py "
             "--from-file ~/Downloads/apikey.json\n\n"
-            "  uv run 00-Setup-Start-Here/02_save_token.py --token YOUR_API_KEY "
+            "  uv run 00-Setup-Start-Here/02_save_token.py "
             "--instance CRN_OR_INSTANCE_NAME --name my-instance\n\n"
             "Get an API key from https://quantum.cloud.ibm.com/\n"
-            "After saving, run 03_check_token.py to verify it and see "
-            "which instance is selected."
+            "After saving, run uv run 00-Setup-Start-Here/03_check_token.py "
+            "to verify it and see which instance is selected."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     token_source = parser.add_mutually_exclusive_group()
     token_source.add_argument(
         "--token",
-        help="IBM Quantum API token. If omitted (and --from-file is not "
-        "used), you will be prompted (input is hidden).",
+        help="IBM Quantum API token. Not recommended: the key stays in your "
+        "shell history. If omitted (and --from-file is not used), you will "
+        "be prompted (input is hidden).",
     )
     token_source.add_argument(
         "--from-file",
@@ -311,8 +314,8 @@ def main() -> int:
     )
     print(f"Account saved as '{args.name}'.")
     print(
-        f"Run 03_check_token.py --name {args.name} to verify it and see "
-        "which instance is selected."
+        "Run uv run 00-Setup-Start-Here/03_check_token.py "
+        f"--name {args.name} to verify it and see which instance is selected."
     )
 
     return 0
