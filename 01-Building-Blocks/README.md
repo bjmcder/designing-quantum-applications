@@ -108,6 +108,8 @@ finishes in seconds. To also run on the campus quantum computer, set
 IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue; the job
 ID is saved as soon as a job is submitted, so you can stop waiting and
 retrieve the result later with `00-Setup-Start-Here/05_retrieve_job.py`.
+[Use a retrieved result in a notebook](../00-Setup-Start-Here/README.md#use-a-retrieved-result-in-a-notebook)
+explains how to show that result in the notebook.
 
 ## Running the scripts
 
@@ -127,8 +129,8 @@ The `uv run` prefix uses the pinned environment of the project. If you use
 Option C of the root README, write `python` without `uv run`.
 
 As in the notebooks, the simulator is the default and `--hardware` adds the
-campus quantum computer. This differs from `00-Setup-Start-Here/04_test_quantum.py`,
-which uses hardware by default and has `--skip-hardware` to turn it off. `--shots` and `--precision` set the same values as
+campus quantum computer. `00-Setup-Start-Here/04_test_quantum.py` follows the
+same rule. `--shots` and `--precision` set the same values as
 `shots` and `precision` in a notebook's `SETTINGS` cell.
 
 ## Notation

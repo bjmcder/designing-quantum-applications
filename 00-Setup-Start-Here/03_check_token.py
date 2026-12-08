@@ -3,7 +3,7 @@
 
 Run this after 02_save_token.py to confirm the saved token actually
 works, and to see every instance you have access to (useful when you have
-more than one, e.g. a personal instance plus one dedicated to a class).
+more than one, for example a personal instance plus one dedicated to a class).
 """
 
 import argparse
@@ -56,7 +56,7 @@ def main() -> int:
     saved = QiskitRuntimeService.saved_accounts(name=args.name)
     if not saved:
         print(f"No saved account named '{args.name}' was found.")
-        print("Run 02_save_token.py first.")
+        print("Run uv run 00-Setup-Start-Here/02_save_token.py first.")
         return 1
 
     default_instance = saved[args.name].get("instance")
@@ -69,7 +69,7 @@ def main() -> int:
         print(f"Connection failed: {exc}")
         print(
             "Your saved token may be invalid or expired. Get a new one and "
-            "re-run 02_save_token.py."
+            "run uv run 00-Setup-Start-Here/02_save_token.py again."
         )
         return 1
 
@@ -88,8 +88,9 @@ def main() -> int:
         print(
             "\nNo default instance is set for this account, so IBM picks "
             "one automatically when you submit a job. To set one explicitly "
-            "(e.g. the instance dedicated to this class), run:\n"
-            f"  uv run 02_save_token.py --name {args.name} --instance "
+            "(for example, the instance dedicated to this class), run:\n"
+            f"  uv run 00-Setup-Start-Here/02_save_token.py --name {args.name} "
+            "--instance "
             '"<name from the list above>" --overwrite'
         )
 

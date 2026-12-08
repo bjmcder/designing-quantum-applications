@@ -1,8 +1,9 @@
-"""Shared helpers for saving/loading the last submitted hardware job.
+"""Shared helpers for saving and loading the last submitted hardware job.
 
-Not a numbered teaching script -- used by 04_test_quantum.py and
-05_retrieve_job.py so both agree on where job state lives and how a PUB
-result gets turned into counts.
+This file is not a numbered teaching script. Scripts 04_test_quantum.py and
+05_retrieve_job.py, notebook 06_test_notebook.ipynb, and the hardware helpers
+of Units 1 and 2 use it, so all of them agree on where the job state is saved
+and how a PUB result is turned into counts.
 """
 
 import json
@@ -70,7 +71,7 @@ def extract_counts(pub_result) -> tuple[str, dict]:
     Parameters
     ----------
     pub_result
-        A Qiskit PUB (Primitive Unified Bloc) result object.
+        A Qiskit PUB (primitive unified bloc) result object.
 
     Returns
     -------
@@ -82,12 +83,66 @@ def extract_counts(pub_result) -> tuple[str, dict]:
     return register_name, bit_array.get_counts()
 
 
+def print_pub_results(result, names=None) -> None:
+    """Print every PUB result of a job, one block per PUB.
+
+    A job can carry many PUBs (one per circuit). For each PUB this prints
+    its index, the circuit name when it is known, and each data field:
+    counts for a Sampler result (one dictionary per classical register),
+    or the array of values for an Estimator result (``evs``, ``stds``).
+
+    Parameters
+    ----------
+    result
+        The result of a finished job (one entry per PUB, in submission order).
+    names : list of str or None, optional
+        Circuit name for each PUB, in the same order. Use None when the
+        names are not known.
+
+    Returns
+    -------
+    None
+    """
+    print(f"The job has {len(result)} PUB result(s).")
+    for index, pub_result in enumerate(result):
+        name = None
+        if names is not None and index < len(names):
+            name = names[index]
+        header = f"PUB {index}" + (f" ({name})" if name else "")
+        print(header + ":")
+        for field, value in pub_result.data.items():
+            if hasattr(value, "get_counts"):
+                print(f"  counts ({field}): {value.get_counts()}")
+            else:
+                print(f"  {field}: {value}")
+
+
+def job_has_ended(job) -> bool:
+    """Return True if the job is in a final state (done, failed, or canceled).
+
+    Parameters
+    ----------
+    job
+        A submitted Qiskit Runtime job object.
+
+    Returns
+    -------
+    bool
+        True if the job has ended. False if it is still queued or running,
+        or if its status cannot be read (for example, the connection is lost).
+    """
+    try:
+        return bool(job.in_final_state())
+    except Exception:  # noqa: BLE001 - no status means: assume still running
+        return False
+
+
 def wait_for_job(job, backend=None, poll_interval: int = DEFAULT_POLL_INTERVAL):
     """Poll a job until it reaches a final state, printing status updates.
 
-    IBM's Runtime API doesn't expose this job's exact position in queue
-    (older API feature that's gone now) -- the closest available signal is
-    how many jobs are pending on the backend overall, which is printed here.
+    The IBM Runtime API does not give the position of this job in the queue
+    (an older version of the API did). The closest available signal is the
+    number of jobs that wait on the backend in total, which is printed here.
     Propagates KeyboardInterrupt or connection failures so the caller can
     implement recovery instructions with the job ID.
 
@@ -125,7 +180,7 @@ def wait_for_job(job, backend=None, poll_interval: int = DEFAULT_POLL_INTERVAL):
 
         if pending is not None:
             print(
-                f"  status: {status} -- {pending} job(s) pending on "
+                f"  status: {status}, {pending} job(s) pending on "
                 f"{backend.name}"
             )
         elif status != last_status:

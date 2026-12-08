@@ -3,7 +3,7 @@
 
 Checks Python version, Qiskit (with visualization extras), Qiskit IBM
 Runtime, Qiskit Aer, and the upstream numerical dependencies Qiskit relies
-on. Run with no arguments; pass -v/--verbose for extra detail.
+on. Run with no arguments. Pass -v or --verbose for extra detail.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def parse_version(version: str) -> tuple:
     Parameters
     ----------
     version : str
-        Version string (e.g., "1.2.3" or "2.0.0rc1").
+        Version string (for example, "1.2.3" or "2.0.0rc1").
 
     Returns
     -------
@@ -170,7 +170,7 @@ def check_aer(verbose: bool) -> tuple[bool, str]:
         return False, "qiskit-aer is not installed"
     try:
 
-        # A small inline program that import Aer and runs a test circuit
+        # A small inline program that imports Aer and runs a test circuit
         from qiskit import QuantumCircuit, transpile
         from qiskit_aer import AerSimulator
 
@@ -257,13 +257,13 @@ def main() -> int:
     if failures:
         print(f"{len(failures)} check(s) failed.")
         print(
-            "If you're using uv (the recommended setup): re-run `uv sync` "
+            "If you are using uv (the recommended setup): re-run `uv sync` "
             "from the repo root, then try this script again."
         )
         qiskit_ver = MIN_VERSIONS["qiskit"]
         runtime_ver = MIN_VERSIONS["qiskit-ibm-runtime"]
         print(
-            "If you installed with plain pip/conda instead: try:\n"
+            "If you installed with plain pip/conda instead, try:\n"
             f'  pip install -U "qiskit[visualization]>={qiskit_ver}" '
             f'"qiskit-ibm-runtime>={runtime_ver}" qiskit-aer'
         )

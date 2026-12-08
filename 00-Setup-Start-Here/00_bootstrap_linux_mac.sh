@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# One-stop setup: installs uv (if needed) and syncs this repo's Python
-# environment. Safe to re-run any time.
+# One-stop setup: installs uv (if needed) and syncs the Python
+# environment of this repo. Safe to re-run any time.
 #
-# Usage (from anywhere):
+# Usage (from the repo root):
 #   bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh
 set -euo pipefail
 
@@ -17,7 +17,7 @@ if ! command -v uv >/dev/null 2>&1; then
     export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
     if ! command -v uv >/dev/null 2>&1; then
         echo
-        echo "uv was installed but isn't on PATH in this shell session."
+        echo "uv was installed but is not on PATH in this shell session."
         echo "Open a new terminal (or re-source your shell profile) and re-run:"
         echo "  bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh"
         exit 1
@@ -43,8 +43,10 @@ Next steps:
      (paste your key at the hidden prompt, or use --from-file apikey.json)
   2. Verify the token and check your instance:
        uv run 00-Setup-Start-Here/03_check_token.py
-  3. Run a real circuit:
+  3. Run a test circuit on the Aer simulator:
        uv run 00-Setup-Start-Here/04_test_quantum.py
+  4. Run the same circuit on IBM hardware:
+       uv run 00-Setup-Start-Here/04_test_quantum.py --hardware
 
 See README.md for full details.
 EOF

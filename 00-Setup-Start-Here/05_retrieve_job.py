@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Retrieve results for a previously submitted IBM Quantum job.
 
-Use this if 04_test_quantum.py lost its connection while waiting in the
-hardware queue -- the job keeps running on IBM's servers regardless of
-whether anything is connected to watch it, and can be fetched again here
-using its job ID.
+Use this if 04_test_quantum.py --hardware lost its connection while it waited in the
+hardware queue. The job keeps running on the IBM servers, whether or not
+anything is connected to watch it, and this script can fetch it again by its
+job ID.
 
 With no arguments, retrieves the most recently submitted job (saved
-locally by 04_test_quantum.py). Pass a job ID directly to retrieve any
-other job you have access to.
+locally by 04_test_quantum.py, by 06_test_notebook.ipynb, or by a hardware
+run in Unit 1 or 2). Pass a
+job ID directly to retrieve any other job you have access to.
+
+The script prints every PUB result of the job, in submission order: counts
+for a Sampler job, and expectation values with standard errors for an
+Estimator job.
 """
 
 import argparse
@@ -18,10 +23,37 @@ from qiskit_ibm_runtime import QiskitRuntimeService
 
 from _job_state import (
     DEFAULT_POLL_INTERVAL,
-    extract_counts,
+    job_has_ended,
     load_last_job,
+    print_pub_results,
     wait_for_job,
 )
+
+
+def circuit_names(job) -> list | None:
+    """Return the name of the circuit in each PUB of a job, if available.
+
+    Parameters
+    ----------
+    job
+        A Qiskit Runtime job.
+
+    Returns
+    -------
+    list or None
+        One name (or None) per PUB, in submission order. None if the job
+        inputs cannot be read.
+    """
+    try:
+        pubs = job.inputs["pubs"]
+    except Exception:  # noqa: BLE001 - names are optional
+        return None
+    names = []
+    for pub in pubs:
+        circuit = pub[0] if isinstance(pub, (list, tuple)) else pub
+        name = getattr(circuit, "name", None)
+        names.append(name if isinstance(name, str) else None)
+    return names
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -41,7 +73,8 @@ def build_parser() -> argparse.ArgumentParser:
         "job_id",
         nargs="?",
         help="Job ID to retrieve. If omitted, uses the most recently "
-        "submitted job from 04_test_quantum.py.",
+        "submitted hardware job (saved by 04_test_quantum.py --hardware or "
+        "by a hardware run in Unit 1 or 2).",
     )
     parser.add_argument(
         "--name",
@@ -77,7 +110,8 @@ def main() -> int:
         if last_job is None:
             parser.error(
                 "no job ID given, and no locally saved job was found. "
-                "Run 04_test_quantum.py first, or pass a job ID directly."
+                "Run uv run 00-Setup-Start-Here/04_test_quantum.py --hardware "
+                "first, or pass a job ID directly."
             )
         job_id = last_job["job_id"]
         account_name = account_name or last_job.get("account_name")
@@ -106,21 +140,27 @@ def main() -> int:
     try:
         result = wait_for_job(job, backend, poll_interval=args.poll_interval)
     except (KeyboardInterrupt, Exception) as exc:
+        if not isinstance(exc, KeyboardInterrupt) and job_has_ended(job):
+            # job.result() raises for a failed or canceled job. That job is
+            # not running, so retrieving it again gives the same error.
+            print(
+                f"\nJob {job_id} ended with status {job.status()} and gave "
+                f"no result: {exc}"
+            )
+            return 1
         if isinstance(exc, KeyboardInterrupt):
-            cause = "Cancelled."
+            cause = "Canceled."
         else:
             cause = f"Lost connection: {exc}"
         print(
-            f"\n{cause} The job is still running on IBM's servers -- it "
-            "doesn't need this script to stay connected. Try again "
-            f"later with:\n  uv run 05_retrieve_job.py {job_id}"
+            f"\n{cause} The job is still running on the IBM servers. It "
+            "does not need this script to stay connected. Try again "
+            "later. From the repo root, run:\n"
+            f"  uv run 00-Setup-Start-Here/05_retrieve_job.py {job_id}"
         )
         return 1
 
-    pub_result = result[0]
-    register_name, counts = extract_counts(pub_result)
-
-    print(f"Counts ({register_name}): {counts}")
+    print_pub_results(result, circuit_names(job))
     return 0
 
 
