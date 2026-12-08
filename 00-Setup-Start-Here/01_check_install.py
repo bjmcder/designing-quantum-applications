@@ -41,7 +41,7 @@ def parse_version(version: str) -> tuple:
     Parameters
     ----------
     version : str
-        Version string (e.g., "1.2.3" or "2.0.0rc1").
+        Version string (for example, "1.2.3" or "2.0.0rc1").
 
     Returns
     -------
@@ -257,7 +257,7 @@ def main() -> int:
     if failures:
         print(f"{len(failures)} check(s) failed.")
         print(
-            "If you're using uv (the recommended setup): re-run `uv sync` "
+            "If you are using uv (the recommended setup): re-run `uv sync` "
             "from the repo root, then try this script again."
         )
         qiskit_ver = MIN_VERSIONS["qiskit"]

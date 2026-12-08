@@ -37,7 +37,7 @@ to do it.
 
 1. On the GitHub page for this repo, click the green **Code** button, then
    **Download ZIP**.
-2. Unzip it somewhere on your computer (e.g. your Documents folder).
+2. Unzip it somewhere on your computer (for example, your Documents folder).
 3. Open a terminal (macOS/Linux) or PowerShell (Windows) and `cd` into the
    unzipped folder. A *terminal* is a window where you type commands and read
    their text output. PowerShell is the terminal of Windows. The folder name can differ from `F2026`, for example
@@ -48,7 +48,7 @@ changes during the semester, download the latest version again.
 
 **Option 2: Clone with Git (recommended, lets you pull updates)**
 
-1. **Install Git**, if you don't already have it:
+1. **Install Git**, if you do not already have it:
    - macOS: install [Xcode Command Line Tools](https://developer.apple.com/xcode/resources/)
      (`xcode-select --install`) or install via [Homebrew](https://brew.sh/):
      `brew install git`.
@@ -59,7 +59,7 @@ changes during the semester, download the latest version again.
      these instructions.
    - WSL: same as Linux, inside your WSL distro.
 2. **Clone the repo.** Open a terminal, navigate to wherever you want the
-   folder to live (e.g. `cd ~/Documents`), then run:
+   folder to live (for example, `cd ~/Documents`), then run:
    ```
    git clone <repo-url>
    ```
@@ -180,8 +180,8 @@ see what the script does, follow steps 1 to 3 manually.
    The `--instance` option accepts a Cloud Resource Name (CRN, the unique ID
    of an instance) or a display name. The script looks up a display name and
    resolves it. The option `--set-as-default` is a different option: it picks
-   a default *account* when you saved more than one account under different
-   `--name` values.
+   a default saved account when you saved more than one account under
+   different `--name` values.
 
    Then run `uv run 00-Setup-Start-Here/03_check_token.py` again. Make sure
    that the class instance is now marked as the default.

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Save an IBM Quantum API token to local Qiskit Runtime credentials.
 
-Run with no arguments to see usage and examples. After saving, run
-03_check_token.py to confirm the token works and see which instance
-is selected.
+Run with no token option to type the token at a hidden prompt. Run with
+--help to see usage and examples. After saving, run 03_check_token.py to
+confirm the token works and see which instance is selected.
 """
 
 import argparse
@@ -25,7 +25,7 @@ logging.getLogger("qiskit_runtime_service").setLevel(logging.ERROR)
 DEFAULT_CHANNEL = "ibm_quantum_platform"
 
 # Keys IBM Cloud has used for the API key string in a downloaded credentials
-# JSON file (e.g. apikey.json), checked in order.
+# JSON file (for example, apikey.json), checked in order.
 TOKEN_KEYS_IN_FILE = ["apikey", "api_key", "token", "key"]
 
 
@@ -35,7 +35,7 @@ def load_token_from_file(path: str) -> str:
     Parameters
     ----------
     path : str
-        Path to the credentials JSON file (e.g., apikey.json).
+        Path to the credentials JSON file (for example, apikey.json).
 
     Returns
     -------
@@ -61,7 +61,7 @@ def load_token_from_file(path: str) -> str:
             return value
 
     sys.exit(
-        f"error: couldn't find an API key in {file_path} "
+        f"error: could not find an API key in {file_path} "
         f"(looked for keys: {', '.join(TOKEN_KEYS_IN_FILE)})"
     )
 
@@ -74,7 +74,7 @@ def list_available_instances(token: str, channel: str) -> list[dict]:
     token : str
         The IBM Quantum API token.
     channel : str
-        The account channel (e.g., "ibm_quantum_platform" or "ibm_cloud").
+        The account channel (for example, "ibm_quantum_platform" or "ibm_cloud").
 
     Returns
     -------
@@ -85,7 +85,7 @@ def list_available_instances(token: str, channel: str) -> list[dict]:
     Raises
     ------
     SystemExit
-        If the instances can't be listed with the given token.
+        If the instances cannot be listed with the given token.
     """
     try:
         probe = QiskitRuntimeService(
@@ -93,15 +93,16 @@ def list_available_instances(token: str, channel: str) -> list[dict]:
         )
         return probe.instances()
     except Exception as exc:  # noqa: BLE001 - report connection failure
-        sys.exit(f"error: couldn't verify instances with token: {exc}")
+        sys.exit(f"error: could not verify instances with token: {exc}")
 
 
 def resolve_instance_crn(token: str, channel: str, instance: str) -> str:
     """Resolve an instance name to its CRN.
 
-    QiskitRuntimeService.save_account()'s docstring says "instance accepts
-    either a CRN or a display name, but the service only ever validates a
-    *CRN* against your accessible instances when it's next instantiated."
+    The docstring of QiskitRuntimeService.save_account() says that
+    `instance` accepts either a CRN or a display name. The service checks
+    only a CRN against your accessible instances, the next time it is
+    created.
 
     This means that a name saved as-is silently fails to take effect (or later
     raises a confusing "account does not have access" error). Resolve names
@@ -112,7 +113,7 @@ def resolve_instance_crn(token: str, channel: str, instance: str) -> str:
     token : str
         The IBM Quantum API token.
     channel : str
-        The account channel (e.g., "ibm_quantum_platform" or "ibm_cloud").
+        The account channel (for example, "ibm_quantum_platform" or "ibm_cloud").
     instance : str
         The instance identifier: a CRN (starting with "crn:") or a name.
 
@@ -145,7 +146,7 @@ def resolve_instance_crn(token: str, channel: str, instance: str) -> str:
     if match.get("plan") != "on-prem":
         print(
             f"warning: instance '{instance}' has plan '{match.get('plan')}', "
-            "not 'on-prem' -- this course uses an on-prem instance."
+            "not 'on-prem'. This course uses an on-prem instance."
         )
     print(f"Resolved instance name '{instance}' to CRN: {match['crn']}")
     return match["crn"]
@@ -154,7 +155,7 @@ def resolve_instance_crn(token: str, channel: str, instance: str) -> str:
 def auto_select_onprem_instance(token: str, channel: str) -> str | None:
     """Automatically pick the on-prem instance for this course.
 
-    Called when the user doesn't pass --instance. Without an instance set,
+    Called when the user does not pass --instance. Without an instance set,
     IBM prioritizes free/trial plans over the on-prem instance dedicated to
     this course, so look it up to avoid landing on the wrong one.
 
@@ -163,7 +164,7 @@ def auto_select_onprem_instance(token: str, channel: str) -> str | None:
     token : str
         The IBM Quantum API token.
     channel : str
-        The account channel (e.g., "ibm_quantum_platform" or
+        The account channel (for example, "ibm_quantum_platform" or
         "ibm_cloud").
 
     Returns
@@ -178,8 +179,8 @@ def auto_select_onprem_instance(token: str, channel: str) -> str | None:
 
     if not onprem:
         print(
-            "warning: no on-prem instance is accessible with this token; "
-            "leaving no default instance set. Once you know its name, set "
+            "warning: no on-prem instance is accessible with this token. "
+            "No default instance was set. Once you know its name, set "
             "one explicitly with --instance."
         )
         return None
@@ -187,7 +188,7 @@ def auto_select_onprem_instance(token: str, channel: str) -> str | None:
     if len(onprem) > 1:
         names = ", ".join(inst.get("name") for inst in onprem)
         print(
-            f"warning: multiple on-prem instances are accessible ({names}); "
+            f"warning: multiple on-prem instances are accessible ({names}). "
             "No default instance was set. Use --instance to pick one."
         )
         return None
@@ -237,7 +238,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--from-file",
         metavar="PATH",
         help="Path to a credentials JSON file downloaded from the IBM "
-        "Quantum/Cloud dashboard (e.g. apikey.json) to read the token from.",
+        "Quantum/Cloud dashboard (for example, apikey.json) to read the token from.",
     )
     parser.add_argument(
         "--channel",
@@ -267,8 +268,8 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="If you have multiple named accounts (--name), make this one "
         "the default used by QiskitRuntimeService() when no name is given. "
-        "Has nothing to do with which instance is used -- see --instance "
-        "for that.",
+        "It has nothing to do with which instance is used. For that, see "
+        "--instance.",
     )
     return parser
 

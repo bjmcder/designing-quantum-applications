@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Retrieve results for a previously submitted IBM Quantum job.
 
-Use this if 04_test_quantum.py lost its connection while waiting in the
-hardware queue -- the job keeps running on IBM's servers regardless of
-whether anything is connected to watch it, and can be fetched again here
-using its job ID.
+Use this if 04_test_quantum.py lost its connection while it waited in the
+hardware queue. The job keeps running on the IBM servers, whether or not
+anything is connected to watch it, and this script can fetch it again by its
+job ID.
 
 With no arguments, retrieves the most recently submitted job (saved
 locally by 04_test_quantum.py or by a hardware run in a later unit). Pass a
@@ -141,8 +141,8 @@ def main() -> int:
         else:
             cause = f"Lost connection: {exc}"
         print(
-            f"\n{cause} The job is still running on IBM's servers -- it "
-            "doesn't need this script to stay connected. Try again "
+            f"\n{cause} The job is still running on the IBM servers. It "
+            "does not need this script to stay connected. Try again "
             "later. From the repo root, run:\n"
             f"  uv run 00-Setup-Start-Here/05_retrieve_job.py {job_id}"
         )

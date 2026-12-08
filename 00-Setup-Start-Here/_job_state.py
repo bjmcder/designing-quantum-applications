@@ -1,8 +1,8 @@
-"""Shared helpers for saving/loading the last submitted hardware job.
+"""Shared helpers for saving and loading the last submitted hardware job.
 
-Not a numbered teaching script -- used by 04_test_quantum.py and
-05_retrieve_job.py so both agree on where job state lives and how a PUB
-result gets turned into counts.
+This file is not a numbered teaching script. Scripts 04_test_quantum.py and
+05_retrieve_job.py use it, so both agree on where the job state is saved and
+how a PUB result is turned into counts.
 """
 
 import json
@@ -119,9 +119,9 @@ def print_pub_results(result, names=None) -> None:
 def wait_for_job(job, backend=None, poll_interval: int = DEFAULT_POLL_INTERVAL):
     """Poll a job until it reaches a final state, printing status updates.
 
-    IBM's Runtime API doesn't expose this job's exact position in queue
-    (older API feature that's gone now) -- the closest available signal is
-    how many jobs are pending on the backend overall, which is printed here.
+    The IBM Runtime API does not give the position of this job in the queue
+    (an older version of the API did). The closest available signal is the
+    number of jobs that wait on the backend in total, which is printed here.
     Propagates KeyboardInterrupt or connection failures so the caller can
     implement recovery instructions with the job ID.
 
@@ -159,7 +159,7 @@ def wait_for_job(job, backend=None, poll_interval: int = DEFAULT_POLL_INTERVAL):
 
         if pending is not None:
             print(
-                f"  status: {status} -- {pending} job(s) pending on "
+                f"  status: {status}, {pending} job(s) pending on "
                 f"{backend.name}"
             )
         elif status != last_status:

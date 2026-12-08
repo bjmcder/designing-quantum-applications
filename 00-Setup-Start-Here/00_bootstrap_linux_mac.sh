@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# One-stop setup: installs uv (if needed) and syncs this repo's Python
-# environment. Safe to re-run any time.
+# One-stop setup: installs uv (if needed) and syncs the Python
+# environment of this repo. Safe to re-run any time.
 #
 # Usage (from anywhere):
 #   bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh
@@ -17,7 +17,7 @@ if ! command -v uv >/dev/null 2>&1; then
     export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
     if ! command -v uv >/dev/null 2>&1; then
         echo
-        echo "uv was installed but isn't on PATH in this shell session."
+        echo "uv was installed but is not on PATH in this shell session."
         echo "Open a new terminal (or re-source your shell profile) and re-run:"
         echo "  bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh"
         exit 1

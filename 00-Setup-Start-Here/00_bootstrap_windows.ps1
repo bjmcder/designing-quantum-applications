@@ -1,5 +1,5 @@
-# One-stop setup: installs uv (if needed) and syncs this repo's Python
-# environment. Safe to re-run any time.
+# One-stop setup: installs uv (if needed) and syncs the Python
+# environment of this repo. Safe to re-run any time.
 #
 # Usage (from anywhere), in PowerShell:
 #   powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\00_bootstrap_windows.ps1
@@ -21,7 +21,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 
     if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
         Write-Host ""
-        Write-Host "uv was installed but isn't on PATH in this session."
+        Write-Host "uv was installed but is not on PATH in this session."
         Write-Host "Close and reopen PowerShell, then re-run:"
         Write-Host "  powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\00_bootstrap_windows.ps1"
         exit 1

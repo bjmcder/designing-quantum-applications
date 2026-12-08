@@ -106,12 +106,12 @@ def run_on_aer(
     start_time = time.perf_counter()
 
     # Step 4: a PUB (Primitive Unified Bloc) is what you hand to a sampler.
-    # A PUB is a tuple of (circuit, [parameter values], [shots]) -- here
-    # just the circuit, since the Bell circuit has no parameters.
+    # A PUB is a tuple of (circuit, [parameter values], [shots]). Here it
+    # holds only the circuit, because the Bell circuit has no parameters.
     pub = (circuit,)
 
     # Step 5: create the sampler. qiskit_aer.primitives.SamplerV2 samples
-    # locally against an ideal, noiseless simulator by default -- no real
+    # locally against an ideal, noiseless simulator by default. It has no
     # hardware noise, so counts should split ~50/50 between "00" and "11".
     sampler = AerSampler(seed=int(rng.integers(2**31 - 1)))
 
@@ -154,7 +154,7 @@ def run_on_hardware(
     shots : int
         Number of shots (repetitions) for sampling.
     backend_name : str
-        Name of the IBM backend (e.g., "ibm_rensselaer").
+        Name of the IBM backend (for example, "ibm_rensselaer").
     account_name : str
         Name of the saved IBM Quantum account.
     rng : numpy.random.Generator
@@ -193,7 +193,7 @@ def run_on_hardware(
 
     print(f"Connected to {backend.name} ({backend.num_qubits} qubits)")
 
-    # Warn (don't block) if not on the preferred priority-queue instance.
+    # Warn (do not block) if not on the preferred priority-queue instance.
     # Using a different instance just means longer wait times.
     # active_account()["instance"] is a CRN, not a friendly name, so look up
     # the matching name from the account's list of available instances.
@@ -204,7 +204,7 @@ def run_on_hardware(
     )
     if active_instance != preferred_instance:
         print(
-            f"** Note **  You're using instance '{active_instance}', not the "
+            f"** Note **  You are using instance '{active_instance}', not the "
             f"preferred instance '{preferred_instance}'. Your job may "
             "wait longer in the queue than necessary.\n"
             "To switch instances:\n"
@@ -340,7 +340,7 @@ def main() -> int:
     Returns
     -------
     int
-        Exit code: always 0 (failures are reported but don't block completion).
+        Exit code: always 0 (failures are reported but do not block completion).
     """
     parser = build_parser()
     args = parser.parse_args()
