@@ -12,7 +12,8 @@ connection (or you close your laptop) while waiting, the job keeps running
 on IBM's servers regardless; fetch its result later with
 05_retrieve_job.py instead of resubmitting.
 
-Run with no arguments. Pass --skip-hardware to run only the simulator step.
+Run with no arguments. Unlike the scripts in Units 1 and 2, this script runs on
+hardware by default. Pass --skip-hardware to run only the simulator step.
 """
 
 import argparse
@@ -193,9 +194,9 @@ def run_on_hardware(
             f"preferred instance '{preferred_instance}'. Your job may "
             "wait longer in the queue than necessary.\n"
             "To switch instances:\n"
-            "  1. Run: uv run 02_save_token.py\n"
-            f"  2. When prompted, select '{preferred_instance}'\n"
-            "  3. Re-run this script"
+            "  1. Run: uv run 00-Setup-Start-Here/02_save_token.py "
+            f"--instance \"{preferred_instance}\" --overwrite\n"
+            "  2. Re-run this script"
         )
 
     # Extra step, only needed for real hardware: convert to an ISA

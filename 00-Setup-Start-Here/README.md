@@ -12,6 +12,6 @@ This folder holds the scripts that prepare and test your computer for the course
 
 The helper file `_job_state.py` stores job IDs for scripts 04 and 05. You do not run it.
 
-Run each Python script from the repo root, for example `uv run 00-Setup-Start-Here/01_check_install.py`. Script 02 prints its usage and saves nothing when you give it no arguments. To save a token, run `uv run 00-Setup-Start-Here/02_save_token.py --name default` and paste your key at the hidden prompt, or use `--from-file`.
+Run each Python script from the repo root, for example `uv run 00-Setup-Start-Here/01_check_install.py`. To save a token, run `uv run 00-Setup-Start-Here/02_save_token.py --name default` and paste your key at the hidden prompt, or use `--from-file`.
 
 If a hardware job waits in the queue for a long time, stop the script and use script 05 later. The job keeps running on the IBM servers.

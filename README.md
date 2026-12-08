@@ -140,8 +140,8 @@ see what the script does, follow steps 1 to 3 manually.
    uv run 00-Setup-Start-Here/02_save_token.py --from-file ~/Downloads/apikey.json
    ```
    The script saves your credentials to `~/.qiskit/qiskit-ibm.json`. With no
-   arguments, the script prints its usage and does not save anything. The
-   prompt keeps your key out of your shell history, so do not type it with
+   token option, the script asks for the key at a hidden prompt. The prompt
+   keeps your key out of your shell history, so do not type it with
    `--token`.
    The script never copies `apikey.json` into this repo, and Git ignores the
    file if you download it here by mistake.

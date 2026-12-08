@@ -282,10 +282,6 @@ def main() -> int:
     """
     parser = build_parser()
 
-    if len(sys.argv) == 1:
-        parser.print_help()
-        return 0
-
     args = parser.parse_args()
 
     if args.from_file:
