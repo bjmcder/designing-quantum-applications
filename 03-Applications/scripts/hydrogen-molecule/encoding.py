@@ -68,7 +68,7 @@ def build_ansatz(name: str, mapping: str, reps: int = 2) -> QuantumCircuit:
         ValueError: If the ansatz is unknown.
     """
     if name not in ANSATZES:
-        raise ValueError(f"unknown ansatz {name!r}; choose from {ANSATZES}")
+        raise ValueError(f"unknown ansatz {name!r}. Choose from {ANSATZES}")
     n = n_qubits(mapping)
     if name == "hf":
         return hf_state(mapping)

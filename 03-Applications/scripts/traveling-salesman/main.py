@@ -82,8 +82,8 @@ def main() -> int:
     print(f"{len(names)} cities ({', '.join(names)}) need {qubits} qubits")
     if backend_name is None and qubits > MAX_SIM_QUBITS:
         parser.error(
-            f"{qubits} qubits is too many for the simulator; "
-            "use fewer cities or --hardware"
+            f"{qubits} qubits is too many for the simulator. "
+            "Use fewer cities or --hardware"
         )
 
     data = run(

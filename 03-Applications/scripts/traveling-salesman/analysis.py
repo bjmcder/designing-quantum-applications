@@ -13,7 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files, and notebooks switch back to inline
 import matplotlib.pyplot as plt
 import numpy as np
 from encoding import bits_from_key, decode_tour, tour_length

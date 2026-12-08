@@ -80,7 +80,7 @@ def encode(r: int, c: int, encoding: str, g: int = 3) -> str:
     if encoding == "binary":
         return format(r, f"0{n}b")
     # BU: the options are split into blocks of g. Block r // g (counted
-    # from the right) holds the value (r % g) + 1; every other block is 0.
+    # from the right) holds the value (r % g) + 1. Every other block is 0.
     w = ceil(log2(g + 1))
     blocks = ["0" * w] * ceil(c / g)
     blocks[-1 - r // g] = format(r % g + 1, f"0{w}b")

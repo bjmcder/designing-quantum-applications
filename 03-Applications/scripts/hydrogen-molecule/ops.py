@@ -294,7 +294,7 @@ def encode(occupation, mapping: str) -> list[int]:
             size = (k + 1) & -(k + 1)
             out.append(sum(n[k + 1 - size : k + 1]) % 2)
         return out
-    raise ValueError(f"unknown mapping {mapping!r}; choose from {MAPPINGS}")
+    raise ValueError(f"unknown mapping {mapping!r}. Choose from {MAPPINGS}")
 
 
 def _index(bits) -> int:

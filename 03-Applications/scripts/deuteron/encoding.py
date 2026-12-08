@@ -72,7 +72,7 @@ def build_ansatz(
         ValueError: If the ansatz is unknown.
     """
     if name not in ANSATZES:
-        raise ValueError(f"unknown ansatz {name!r}; choose from {ANSATZES}")
+        raise ValueError(f"unknown ansatz {name!r}. Choose from {ANSATZES}")
     n = n_qubits(n_states, mapping)
     if name == "ref":
         return ref_state(n_states, mapping)

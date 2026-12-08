@@ -14,7 +14,7 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files, and notebooks switch back to inline
 import matplotlib.pyplot as plt
 from encoding import bits_from_key, decode_coordinate
 from ops import enumerate_folds, fold_energy, is_valid_fold

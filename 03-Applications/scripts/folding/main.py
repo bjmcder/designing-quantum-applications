@@ -115,7 +115,7 @@ def main() -> int:
     )
     if backend_name is None and qubits > MAX_SIM_QUBITS:
         parser.error(
-            f"{qubits} qubits is too many for the simulator; use a denser "
+            f"{qubits} qubits is too many for the simulator. Use a denser "
             "encoding, a smaller grid, or --hardware"
         )
 

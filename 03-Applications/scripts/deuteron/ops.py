@@ -109,7 +109,7 @@ def n_qubits(n_states: int, mapping: str) -> int:
         return n_states
     if mapping in ("binary", "gray"):
         return int(np.log2(n_states))
-    raise ValueError(f"unknown mapping {mapping!r}; choose from {MAPPINGS}")
+    raise ValueError(f"unknown mapping {mapping!r}. Choose from {MAPPINGS}")
 
 
 def encode(n: int, mapping: str) -> int:
@@ -136,7 +136,7 @@ def encode(n: int, mapping: str) -> int:
         return n ^ (n >> 1)
     if mapping == "unary":
         return 1 << n
-    raise ValueError(f"unknown mapping {mapping!r}; choose from {MAPPINGS}")
+    raise ValueError(f"unknown mapping {mapping!r}. Choose from {MAPPINGS}")
 
 
 def _site(letters: dict[int, str], width: int) -> SparsePauliOp:

@@ -161,8 +161,8 @@ def optimize(
         backend: Backend to transpile the circuits for.
         reps: Layers of the hardware-efficient ansatzes.
         starts: Random restarts of the optimizer.
-        shots: Shots per energy. 0 gives exact energies on the simulator;
-            otherwise ``precision = 1 / sqrt(shots)`` is the target
+        shots: Shots per energy. 0 gives exact energies on the simulator.
+            Otherwise ``precision = 1 / sqrt(shots)`` is the target
             standard error of a +-1 observable. Aer adds noise of exactly
             that size to every energy. The true shot noise of <H> depends on
             the Pauli coefficients. For H2 they are below 1 Ha, so it is
