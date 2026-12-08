@@ -43,6 +43,7 @@ qubit 0 = 1.
 
 import argparse
 import logging
+import os
 import sys
 import time
 from collections.abc import Callable
@@ -89,6 +90,19 @@ ALSO_HARDWARE_HELP = "Also run on IBM hardware (default: only the Aer simulator)
 def child_seed(rng: np.random.Generator) -> int:
     """Draw one seed for one simulator call from the run's generator ``rng``."""
     return int(rng.integers(2**31 - 1))
+
+
+def display_path(path) -> str:
+    """Return ``path`` relative to the current folder, or in full if that fails.
+
+    On Windows, ``os.path.relpath`` raises ValueError when ``path`` is on a
+    different drive from the current folder. The file is already saved then,
+    so the full path is printed instead of a traceback.
+    """
+    try:
+        return os.path.relpath(path)
+    except ValueError:
+        return str(Path(path).resolve())
 
 
 class SeededSampler(AerSampler):

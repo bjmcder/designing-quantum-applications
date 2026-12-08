@@ -30,8 +30,9 @@ How it works
 2. Measure: write Ham = sum_P c_P P with Pauli strings P. The quantum
    computer estimates each <P> from repeated shots (the Estimator
    primitive does this), and we combine them as E(theta) = sum_P c_P <P>.
-3. Optimize: a classical optimizer (COBYLA, SPSA, gradient descent, ...)
-   proposes new angles theta to lower E(theta).
+3. Optimize: a classical optimizer (here COBYLA, Constrained Optimization BY
+   Linear Approximations, which needs only energy values) proposes new
+   angles theta to lower E(theta).
 4. Repeat steps 2-3 until the energy stops improving.
 
 Loop (quantum on the left, classical on the right):
@@ -56,9 +57,9 @@ Execution modes on IBM hardware
 Every energy evaluation is a small Runtime job, and a VQE run needs dozens.
 How those jobs are grouped decides how long you wait in the queue:
 
-- job mode (no context): each evaluation is queued on its own. After every
-  optimizer step the next job goes to the back of the queue, so a loop of
-  50 steps can wait 50 times. Simple, but the slowest option for VQE.
+- job mode (no session or batch): each evaluation is queued on its own.
+  After every optimizer step the next job goes to the back of the queue, so a
+  loop of 50 steps can wait 50 times. Simple, but the slowest option for VQE.
 - session: reserves the backend for you for the duration of the loop. Jobs
   inside it start one after another with no new queue wait, and the next one
   can depend on the last result. This is the right fit for an iterative
@@ -78,13 +79,12 @@ batch to choose how the hardware jobs are grouped (default: session).
 """
 
 import json
-import os
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
-from _common import SeededEstimator, connect, make_parser
+from _common import SeededEstimator, connect, display_path, make_parser
 from qiskit import QuantumCircuit
 from qiskit.circuit import ParameterVector
 from qiskit.quantum_info import SparsePauliOp
@@ -344,7 +344,7 @@ def save_results(outdir: Path, args, target: float, records: dict) -> Path:
         "ansatzes": records,
     }
     path.write_text(json.dumps(payload, indent=2))
-    print(f"Saved {os.path.relpath(path)}")
+    print(f"Saved {display_path(path)}")
     return path
 
 
@@ -454,7 +454,7 @@ def plot_results(outdir: Path, show: bool = False) -> int:
 
     out = outdir / "vqa_comparison.png"
     fig.savefig(out, dpi=150)
-    print(f"Saved {os.path.relpath(out)}")
+    print(f"Saved {display_path(out)}")
     if show:
         plt.show()
     return 0
