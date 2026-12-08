@@ -58,7 +58,7 @@ In every notebook and script of this unit, `shots` sets the Estimator precision 
 
 ## Running the scripts
 
-Each notebook has a folder in `scripts/` with `main.py` and four modules: `encoding.py`, `ops.py`, `execution.py`, and `analysis.py`. Run `main.py` from the `scripts` folder:
+Each notebook has a folder in `scripts/` with `main.py` and four modules: `encoding.py`, `ops.py`, `execution.py`, and `analysis.py`. Start in the repository root, the folder that holds `03-Applications`, and run `main.py` from the `scripts` folder:
 
 ```bash
 cd 03-Applications/scripts
@@ -68,14 +68,28 @@ uv run python deuteron/main.py --states=8
 uv run python hydrogen-molecule/main.py --distance=0.735
 ```
 
-The circuits run on Aer unless you add `--hardware`. These flags are common to all four: `--hardware`, `--backend`, `--reps`, `--starts`, `--shots`, `--maxiter`, and `--seed`. Specific flags:
+The `uv run` prefix runs the script in the pinned environment of the project, as [Option A of the root README](../README.md#option-a-local-installation-with-uv) explains. If you use [Option C of the root README](../README.md#option-c-bring-your-own-environment), your own Python setup, write `python` without `uv run`. The notebooks write the commands in that short form.
+
+The circuits run on Aer unless you add `--hardware`. These flags are common to all four scripts, and `--help` prints them with their defaults:
+
+| Flag | Meaning |
+|---|---|
+| `--hardware` | run on the IBM device instead of the Aer simulator |
+| `--backend NAME` | the device for `--hardware` |
+| `--reps` | the number of layers of the ansatz: QAOA layers, or layers of the hardware-efficient ansatzes |
+| `--starts` | the number of random starting points of the optimizer |
+| `--shots` | the Estimator precision $1/\sqrt{\text{shots}}$ in the optimizer loop, and the number of shots of the final sampling (traveling salesman and folding) |
+| `--maxiter` | the largest number of COBYLA evaluations for each starting point |
+| `--seed` | the seed of every random choice on the simulator |
+
+Specific flags:
 
 | Script | Extra flags |
 |---|---|
-| `traveling-salesman/main.py` | `--top` |
-| `folding/main.py` | `--encoding`, `--grid`, `--top` |
-| `deuteron/main.py` | `--states`, `--mappings`, `--ansatzes` |
-| `hydrogen-molecule/main.py` | `--distance`, `--mappings`, `--ansatzes` |
+| `traveling-salesman/main.py` | `--top` (how many tours to list) |
+| `folding/main.py` | `--encoding` (`unary`, `binary`, or `bu`), `--grid` (the grid size), `--top` (how many folds to list) |
+| `deuteron/main.py` | `--states` (the number of oscillator states $N$), `--mappings`, `--ansatzes` (the pairs to run) |
+| `hydrogen-molecule/main.py` | `--distance` (the bond length in Å), `--mappings`, `--ansatzes` (the pairs to run) |
 
 Hardware runs of the deuteron and hydrogen scripts submit every pair in turn. Select a few pairs with `--mappings` and `--ansatzes` first.
 
@@ -86,9 +100,11 @@ Every notebook and every script runs on the Aer simulator by default. Each one h
 - Notebook: set `USE_HARDWARE = True` in the Setup cell. The default is `USE_HARDWARE = False`. `HARDWARE_BACKEND` names the device.
 - Script: add `--hardware`. The option `--backend NAME` chooses the device and has an effect only together with `--hardware`. Without `--hardware`, the script prints one line that says it ignores `--backend`, and runs on the simulator.
 
-With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token (see `00-Setup-Start-Here`). These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
+With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token. The script `02_save_token.py` in [`00-Setup-Start-Here`](../00-Setup-Start-Here/README.md) saves it. These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
 
-Each notebook and each `main.py` also has one constant, `SEED = 1`. Every random choice on the simulator comes from it: the random starting angles, the shot noise, and the random choices of the transpiler. A second run therefore prints the same numbers. The script option `--seed` changes it. The folding and traveling-salesman runs draw everything from one generator. The deuteron and hydrogen runs use one generator for the shot noise. For the starting angles of each (mapping, ansatz) pair they start a new generator from `SEED`, so every pair gets the same starting angles. A run on hardware is never reproducible by seed, because the device adds its own noise.
+Each notebook and each `main.py` also has one constant, `SEED = 1`. With the same seed, a second run on the simulator prints the same numbers. The script option `--seed` changes the seed. A run on hardware is never reproducible by seed, because the device adds its own noise.
+
+The seed fixes every random choice on the simulator: the random starting angles, the shot noise, and the choices that the transpiler makes when it rewrites a circuit for the backend. The folding and traveling-salesman runs draw everything from one generator. The deuteron and hydrogen runs use one generator for the shot noise. For the starting angles of each (mapping, ansatz) pair they start a new generator from `SEED`, so every pair gets the same starting angles. The basis scan of the deuteron notebook and the bond-length scan of the hydrogen notebook also start a new generator from `SEED`.
 
 ## Glossary of terms
 
@@ -141,14 +157,14 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 
 ## Glossary of symbols
 
-This table lists the symbols that this unit adds to the [Unit 1 Glossary of symbols](../01-Building-Blocks/README.md#glossary-of-symbols) and the [Unit 2 Glossary of symbols](../02-Assembling/README.md#glossary-of-symbols). Symbols that keep their meaning from those tables, such as $c_p$ (a fermion operator) and $E_0$ (the ground-state energy), are not repeated. Energies are in MeV in the deuteron notebook and in hartree (Ha) in the hydrogen notebook. In the traveling salesman and folding notebooks, energies are pure numbers. The rows are in the order Latin letters, Greek letters, and then operators and brackets. A Units entry of 1 means a pure number with no units, and n/a means an operator, a state, a set, or a label, which has no units.
+This table lists the symbols that this unit adds to the [Unit 1 Glossary of symbols](../01-Building-Blocks/README.md#glossary-of-symbols) and the [Unit 2 Glossary of symbols](../02-Assembling/README.md#glossary-of-symbols). Symbols that keep their meaning from those tables, such as $c_p$ (a fermion operator) and $E_0$ (the ground-state energy), are not repeated. Energies are in MeV in the deuteron notebook and in hartree (Ha) in the hydrogen notebook. In the traveling salesman and folding notebooks, energies are pure numbers. The rows are in the order Latin letters, Greek letters, and then operators and brackets. A Units entry of 1 means a pure number with no units, and n/a means an operator, a state, a set, or a label. An operator gets n/a even when its matrix entries are energies.
 
 Watch for these letters, which change meaning between notebooks:
 
-- $c$: a city in the traveling salesman notebook, the number of choices of a bead in the folding notebook, and an amplitude ($c_0$, $c_1$, and so on) in the deuteron notebook. In the hydrogen notebook, $c_p$ is the fermion operator of Unit 1.
+- $c$: a city in the traveling salesman notebook, the number of choices of a bead in the folding notebook, and an amplitude ($c_0$, $c_1$, and so on) in the deuteron notebook. In the hydrogen notebook, $c_p$ is the fermion operator of Unit 1. In the shot-noise formula of the deuteron and hydrogen notebooks, $c_P$ is the coefficient of the Pauli string $P$.
 - $N$: the number of beads in the folding notebook and the number of oscillator states in the deuteron notebook. Where $N$ also counts shots, the notebooks write $N_\text{shots}$.
 - $n$: the number of cities in the traveling salesman notebook, the number of qubits in the folding notebook, and the index of an oscillator state $\lvert n\rangle$ in the deuteron notebook.
-- $k$: the index of a QAOA layer in the product formula, and the number of qubits that a Pauli term acts on in the folding notebook. In the deuteron notebook it numbers the rotations $G_k$, and in the hydrogen notebook the qubits.
+- $k$: the index of a QAOA layer in the product formula, and the weight of a Pauli term (the number of qubits that it acts on) in the traveling salesman and folding notebooks. In the deuteron notebook it numbers the rotations $G_k$, and in the hydrogen notebook the qubits and the spin orbitals.
 - $q$, $r$, $T$: their rows below give each meaning and its notebook.
 
 | Symbol | Meaning | Units | First use |
@@ -157,19 +173,21 @@ Watch for these letters, which change meaning between notebooks:
 | $c$ (traveling salesman) | a city, numbered from 0 to $n-1$. City 0 is the fixed start, so the bits use $c=1,\ldots,n-1$ | n/a | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $c$, $c_i$ (folding) | the number of choices of a bead, and of bead $i$, the entries of the cardinality vector $(c_1,\ldots,c_N)$ | 1 | [folding](notebooks/folding.ipynb) |
 | $c_n$ (deuteron) | the amplitude of the oscillator state $\lvert n\rangle$, as in $c_0=\cos\theta_0$ (Unit 1 writes $c_x$ for the amplitude of $\lvert x\rangle$) | 1 | [deuteron](notebooks/deuteron.ipynb) |
+| $c_P$ (deuteron, hydrogen) | the coefficient of the Pauli string $P$ in $\mathcal H$, in the shot-noise formula | MeV (deuteron), Ha (hydrogen) | [deuteron](notebooks/deuteron.ipynb) |
 | $d(a,b)$, $\max d$ | the cost of travel from city $a$ to city $b$, and the largest such cost | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $E(x)$ (traveling salesman) | the cost of the bitstring $x$ in QUBO form, $x^TQx$ plus a constant | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $g$ (folding) | the group size of the block-unary code, $g=3$. In Unit 1, $g$ is a Gray code | 1 | [folding](notebooks/folding.ipynb) |
-| $G_k$, $G$ | the generator of a rotation $e^{\theta G}$: in the deuteron notebook the real antisymmetric matrix $G_k$ that moves amplitude between $\lvert k\rangle$ and $\lvert k+1\rangle$, and in the hydrogen notebook $G=T-T^\dagger$ | n/a | [deuteron](notebooks/deuteron.ipynb), [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| $G_k$, $G$ | the matrix $G$ in the rotation $e^{\theta G}$: in the deuteron notebook the real antisymmetric matrix $G_k$ that moves amplitude between $\lvert k\rangle$ and $\lvert k+1\rangle$, and in the hydrogen notebook $G=T-T^\dagger$ | n/a | [deuteron](notebooks/deuteron.ipynb), [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $h_{pq}$ | the one-electron integrals of $\mathrm{H_2}$: the kinetic energy and the attraction to the nuclei, for an electron that moves from orbital $q$ to orbital $p$ | Ha | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\hbar\omega$ | the spacing of the energy levels of the harmonic oscillator, 7 MeV | MeV | [deuteron](notebooks/deuteron.ipynb) |
-| $H_C$ (traveling salesman, folding) | the cost Hamiltonian: the Ising form of the tour cost or of the fold energy, with the penalty terms. Unit 2 uses $H_C$ for the Max-Cut cost | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
+| $H_C$ (traveling salesman, folding) | the cost Hamiltonian: the Ising form of the tour cost or of the fold energy, with the penalty terms. Unit 2 uses $H_C$ for the Max-Cut cost | n/a | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $H_M$ | the QAOA mixer $\sum_i X_i$. With the unary code, the folding notebook uses the XY mixer instead | n/a | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $i$, $j$ (folding) | the positions of two beads along the chain | 1 | [folding](notebooks/folding.ipynb) |
 | $\lvert n\rangle$, $n$ (deuteron) | the oscillator state number $n$, with $n=0,1,\ldots,N-1$ in a basis of $N$ states | n/a | [deuteron](notebooks/deuteron.ipynb) |
 | $n$ (traveling salesman) | the number of cities | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $N$ (deuteron) | the number of oscillator states kept, a power of two | 1 | [deuteron](notebooks/deuteron.ipynb) |
 | $N$ (folding) | the number of beads | 1 | [folding](notebooks/folding.ipynb) |
+| $N_\text{shots}$ (deuteron, hydrogen) | the number of shots for each Pauli term, in the shot-noise formula | 1 | [deuteron](notebooks/deuteron.ipynb) |
 | $p$, $q$, $r$, $s$ (hydrogen) | the indices of the four spin orbitals, from 0 to 3. In QAOA, $p$ is the number of layers, as in Unit 2 | 1 | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $(pq\vert rs)$ | the two-electron integrals of $\mathrm{H_2}$, the repulsion between two electrons | Ha | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $q$ (deuteron) | the number of qubits of a register, which has $2^q$ basis states | 1 | [deuteron](notebooks/deuteron.ipynb) |
@@ -177,17 +195,19 @@ Watch for these letters, which change meaning between notebooks:
 | $Q$ | the matrix of a QUBO cost $x^TQx$ | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $R$ | the distance between the two protons of $\mathrm{H_2}$, the bond length | Å | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $t$ (traveling salesman) | a step of the tour, from 0 to $n-1$. Step 0 holds city 0, so the bits use $t=1,\ldots,n-1$ | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
-| $T$ (deuteron) | the kinetic energy operator | MeV | [deuteron](notebooks/deuteron.ipynb) |
+| $T$ (deuteron) | the kinetic energy operator, whose matrix entries are in MeV | n/a | [deuteron](notebooks/deuteron.ipynb) |
 | $T$ (hydrogen) | the double excitation operator, which moves both electrons from $\sigma_g$ to $\sigma_u$ | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $V$, $V_0$ | the contact potential of the deuteron, which acts on $\lvert 0\rangle$ only, and its strength $V_0 = 5.687$ MeV | MeV | [deuteron](notebooks/deuteron.ipynb) |
 | $x_{c,t}$ | the bit that is 1 if city $c$ is visited at step $t$ | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
+| $x_k$ (hydrogen) | the occupation of spin orbital $k$, 0 or 1 | 1 | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $y_{i,r}$ | 1 when bead $i$ takes choice $r$, else 0. In unary it is one bit, and in binary and BU it is a product of bits | 1 | [folding](notebooks/folding.ipynb) |
 | $\beta$, $\gamma$, $\boldsymbol\beta$, $\boldsymbol\gamma$ | the mixer angle and the cost angle of one QAOA layer, as in Unit 2, and the lists of these angles over all $p$ layers | rad | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $\varepsilon$ | the energy of one contact between two H beads, the unit of fold energy ($\varepsilon=1$) | 1 | [folding](notebooks/folding.ipynb) |
-| $\lambda$ (traveling salesman, folding) | the penalty weight, as in Unit 1: $\lambda = 2\max d$ on the scaled costs (so $\lambda=2$) in the traveling salesman notebook, and $\lambda = 3$ (`LAM` in `scripts/folding/ops.py`) in the folding notebook | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb), [folding](notebooks/folding.ipynb) |
 | $\theta$, $\theta_k$, $\boldsymbol\theta$ | an angle of an ansatz, the angle of the rotation $e^{\theta_k G_k}$, and the list of all angles of an ansatz | rad | [deuteron](notebooks/deuteron.ipynb) |
+| $\lambda$ (traveling salesman, folding) | the penalty weight, as in Unit 1: $\lambda = 2\max d$ on the scaled costs (so $\lambda=2$) in the traveling salesman notebook, and $\lambda = 3$ (`LAM` in `scripts/folding/ops.py`) in the folding notebook | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb), [folding](notebooks/folding.ipynb) |
 | $\sigma_g$, $\sigma_u$ | the bonding and the antibonding orbital of $\mathrm{H_2}$. In Unit 1, $\sigma$ with a subscript is a standard error | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\uparrow$, $\downarrow$ | spin up and spin down | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\lceil y\rceil$ | the ceiling of $y$, the smallest integer that is at least $y$ | n/a | [folding](notebooks/folding.ipynb) |
+| $\lvert\text{doubly excited}\rangle$ | the state $T\lvert\text{HF}\rangle$, with both electrons in $\sigma_u$: the occupation pattern `1010` | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\lvert\text{HF}\rangle$ | the Hartree-Fock state | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\lvert\text{start}\rangle$ | the state that an ansatz circuit starts from | n/a | [deuteron](notebooks/deuteron.ipynb) |
