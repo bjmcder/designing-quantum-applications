@@ -187,7 +187,7 @@ def run_on_hardware(
             "Check that 02_save_token.py has been run, and run "
             "03_check_token.py to see which instances (and backends) you "
             "actually have access to. If the class backend has a different "
-            f"name, pass it with: --backend <name>"
+            "name, pass it with: --hardware --backend <name>"
         )
         return None
 
@@ -240,8 +240,9 @@ def run_on_hardware(
     save_last_job(job.job_id(), backend.name, account_name)
     print(f"Submitted job {job.job_id()} on {backend.name}.")
     print(
-        "If this script is interrupted, retrieve the result later with:\n"
-        "  uv run 05_retrieve_job.py"
+        "If this script is interrupted, run this from the repo root to "
+        "retrieve the result later:\n"
+        "  uv run 00-Setup-Start-Here/05_retrieve_job.py"
     )
     print(f"Waiting for job results (checking every {poll_interval}s)...")
 
@@ -253,15 +254,16 @@ def run_on_hardware(
         else:
             cause = f"Lost connection: {exc}"
         print(
-            f"\n{cause} The job (id: {job.job_id()}) is still running on IBM's "
-            "servers -- it doesn't need this script to stay connected.\n"
-            "To pick it back up:\n"
-            "  1. Reconnect (if needed), then open a terminal here.\n"
+            f"\n{cause} The job (id: {job.job_id()}) is still running on the "
+            "IBM servers. It does not need this script to stay connected.\n"
+            "To get the result:\n"
+            "  1. Reconnect (if needed), then open a terminal in the repo root.\n"
             "  2. Run:\n"
-            "       uv run 05_retrieve_job.py\n"
-            f"     (or:  uv run 05_retrieve_job.py {job.job_id()})\n"
-            "  3. It will reconnect, show the job's status, and wait "
-            "for it to finish if needed."
+            "       uv run 00-Setup-Start-Here/05_retrieve_job.py\n"
+            "     (or:  uv run 00-Setup-Start-Here/05_retrieve_job.py "
+            f"{job.job_id()})\n"
+            "  3. The script reconnects, shows the job status, and waits "
+            "for the job to finish if needed."
         )
         return None
 

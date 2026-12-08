@@ -15,3 +15,13 @@ The helper file `_job_state.py` stores job IDs for scripts 04 and 05. You do not
 Run each Python script from the repo root, for example `uv run 00-Setup-Start-Here/01_check_install.py`. To save a token, run `uv run 00-Setup-Start-Here/02_save_token.py --name default` and paste your key at the hidden prompt, or use `--from-file`.
 
 If a hardware job waits in the queue for a long time, stop the script and use script 05 later. The job keeps running on the IBM servers.
+
+To use a retrieved result in a notebook, do not run the notebook on hardware again, because that submits a new job. Script 05 prints the result of every PUB in the job, in the order of submission. For a Unit 1 notebook, run every cell up to the end of the Execution section with the default simulator setting. Then add a new cell at the end of the Execution section, with the job ID that the notebook printed when it submitted the job (the most recent ID is also saved in `00-Setup-Start-Here/.last_job.json`):
+
+```python
+from qiskit_ibm_runtime import QiskitRuntimeService
+
+results[SETTINGS.backend] = QiskitRuntimeService(name=SETTINGS.name).job("<job ID>").result()
+```
+
+Notebooks 09 and 10 submit a Sampler job and an Estimator job. In those notebooks, write `sampler_results` or `estimator_results` in place of `results`, to match the job. Run the new cell, then run the cells of the Analysis section. They now show the hardware result after the simulator result.

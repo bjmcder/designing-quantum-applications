@@ -93,8 +93,8 @@ class Target:
 
         # Save the ID *before* waiting: the queue can be long and the job
         # keeps running on IBM's servers even if this script disconnects.
-        # (05_retrieve_job.py only knows how to print Sampler counts, so use
-        # the IBM Quantum dashboard to look at an Estimator job.)
+        # (05_retrieve_job.py prints every PUB result: Sampler counts or
+        # Estimator values.)
         save_last_job(job.job_id(), self.backend.name, self.account_name)
         print(f"  submitted job {job.job_id()} on {self.label}; waiting...")
         try:

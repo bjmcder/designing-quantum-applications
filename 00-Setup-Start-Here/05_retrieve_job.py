@@ -7,8 +7,12 @@ whether anything is connected to watch it, and can be fetched again here
 using its job ID.
 
 With no arguments, retrieves the most recently submitted job (saved
-locally by 04_test_quantum.py). Pass a job ID directly to retrieve any
-other job you have access to.
+locally by 04_test_quantum.py or by a hardware run in a later unit). Pass a
+job ID directly to retrieve any other job you have access to.
+
+The script prints every PUB result of the job, in submission order: counts
+for a Sampler job, and expectation values with standard errors for an
+Estimator job.
 """
 
 import argparse
@@ -18,10 +22,36 @@ from qiskit_ibm_runtime import QiskitRuntimeService
 
 from _job_state import (
     DEFAULT_POLL_INTERVAL,
-    extract_counts,
     load_last_job,
+    print_pub_results,
     wait_for_job,
 )
+
+
+def circuit_names(job) -> list | None:
+    """Return the name of the circuit in each PUB of a job, if available.
+
+    Parameters
+    ----------
+    job
+        A Qiskit Runtime job.
+
+    Returns
+    -------
+    list or None
+        One name (or None) per PUB, in submission order. None if the job
+        inputs cannot be read.
+    """
+    try:
+        pubs = job.inputs["pubs"]
+    except Exception:  # noqa: BLE001 - names are optional
+        return None
+    names = []
+    for pub in pubs:
+        circuit = pub[0] if isinstance(pub, (list, tuple)) else pub
+        name = getattr(circuit, "name", None)
+        names.append(name if isinstance(name, str) else None)
+    return names
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -113,14 +143,12 @@ def main() -> int:
         print(
             f"\n{cause} The job is still running on IBM's servers -- it "
             "doesn't need this script to stay connected. Try again "
-            f"later with:\n  uv run 05_retrieve_job.py {job_id}"
+            "later. From the repo root, run:\n"
+            f"  uv run 00-Setup-Start-Here/05_retrieve_job.py {job_id}"
         )
         return 1
 
-    pub_result = result[0]
-    register_name, counts = extract_counts(pub_result)
-
-    print(f"Counts ({register_name}): {counts}")
+    print_pub_results(result, circuit_names(job))
     return 0
 
 

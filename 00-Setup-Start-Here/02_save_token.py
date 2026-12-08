@@ -214,11 +214,12 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         epilog=(
             "Examples:\n"
-            "  uv run 02_save_token.py\n"
+            "  uv run 00-Setup-Start-Here/02_save_token.py\n"
             "      (prompts for your token interactively)\n\n"
-            "  uv run 02_save_token.py --token YOUR_API_KEY\n\n"
-            "  uv run 02_save_token.py --from-file ~/Downloads/apikey.json\n\n"
-            "  uv run 02_save_token.py --token YOUR_API_KEY "
+            "  uv run 00-Setup-Start-Here/02_save_token.py --token YOUR_API_KEY\n\n"
+            "  uv run 00-Setup-Start-Here/02_save_token.py "
+            "--from-file ~/Downloads/apikey.json\n\n"
+            "  uv run 00-Setup-Start-Here/02_save_token.py --token YOUR_API_KEY "
             "--instance CRN_OR_INSTANCE_NAME --name my-instance\n\n"
             "Get an API key from https://quantum.cloud.ibm.com/\n"
             "After saving, run 03_check_token.py to verify it and see "

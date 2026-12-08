@@ -89,7 +89,8 @@ def main() -> int:
             "\nNo default instance is set for this account, so IBM picks "
             "one automatically when you submit a job. To set one explicitly "
             "(e.g. the instance dedicated to this class), run:\n"
-            f"  uv run 02_save_token.py --name {args.name} --instance "
+            f"  uv run 00-Setup-Start-Here/02_save_token.py --name {args.name} "
+            "--instance "
             '"<name from the list above>" --overwrite'
         )
 

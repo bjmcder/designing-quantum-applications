@@ -82,6 +82,40 @@ def extract_counts(pub_result) -> tuple[str, dict]:
     return register_name, bit_array.get_counts()
 
 
+def print_pub_results(result, names=None) -> None:
+    """Print every PUB result of a job, one block per PUB.
+
+    A job can carry many PUBs (one per circuit). For each PUB this prints
+    its index, the circuit name when it is known, and each data field:
+    counts for a Sampler result (one dictionary per classical register),
+    or the array of values for an Estimator result (``evs``, ``stds``).
+
+    Parameters
+    ----------
+    result
+        The result of a finished job (one entry per PUB, in submission order).
+    names : list of str or None, optional
+        Circuit name for each PUB, in the same order. Use None when the
+        names are not known.
+
+    Returns
+    -------
+    None
+    """
+    print(f"The job has {len(result)} PUB result(s).")
+    for index, pub_result in enumerate(result):
+        name = None
+        if names is not None and index < len(names):
+            name = names[index]
+        header = f"PUB {index}" + (f" ({name})" if name else "")
+        print(header + ":")
+        for field, value in pub_result.data.items():
+            if hasattr(value, "get_counts"):
+                print(f"  counts ({field}): {value.get_counts()}")
+            else:
+                print(f"  {field}: {value}")
+
+
 def wait_for_job(job, backend=None, poll_interval: int = DEFAULT_POLL_INTERVAL):
     """Poll a job until it reaches a final state, printing status updates.
 
