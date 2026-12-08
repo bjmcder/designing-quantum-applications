@@ -148,7 +148,7 @@ def optimal_iterations(n: int, num_marked: int) -> int:
     return max(0, round(math.pi / (4 * theta) - 0.5))
 
 
-def build_grover_circuit(n: int, marked: list[int], iterations: int) -> QuantumCircuit:
+def build_grover_circuit(n: int, marked: list[int], num_iterations: int) -> QuantumCircuit:
     """Build the full Grover circuit.
 
     Parameters
@@ -157,7 +157,7 @@ def build_grover_circuit(n: int, marked: list[int], iterations: int) -> QuantumC
         Number of qubits.
     marked : list[int]
         The marked items, as integers.
-    iterations : int
+    num_iterations : int
         How many (oracle, diffuser) pairs to apply.
 
     Returns
@@ -167,10 +167,10 @@ def build_grover_circuit(n: int, marked: list[int], iterations: int) -> QuantumC
     """
     qubits = QuantumRegister(n, name="q")
     bits = ClassicalRegister(n, name="meas")
-    circuit = QuantumCircuit(qubits, bits, name=f"grover_k={iterations}")
+    circuit = QuantumCircuit(qubits, bits, name=f"grover_k={num_iterations}")
     circuit.h(qubits)  # equal superposition of all items
     oracle, diffuser = build_oracle(n, marked), build_diffuser(n)
-    for _ in range(iterations):
+    for _ in range(num_iterations):
         circuit.barrier()
         circuit.compose(oracle, inplace=True)
         circuit.compose(diffuser, inplace=True)

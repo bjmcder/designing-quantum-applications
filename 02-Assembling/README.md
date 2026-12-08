@@ -91,19 +91,19 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | 2-to-1 function | a function for which exactly two inputs give each output that occurs. Here the two inputs differ by the hidden string $s$ | [simon](notebooks/simon.ipynb) |
 | ansatz | a parameterized circuit $U(\boldsymbol\theta)$ that prepares the trial states of a variational algorithm | [vqa](notebooks/vqa.ipynb) |
 | antiferromagnet | a chain whose neighbors lower their energy by disagreeing | [vqa](notebooks/vqa.ipynb) |
-| approximation ratio | the average cut of the samples divided by the max cut. Random guessing scores 0.5 on the ring | [qaoa](notebooks/qaoa.ipynb) |
+| approximation ratio | the average cut size of the sampled bitstrings divided by the max cut of the graph | [qaoa](notebooks/qaoa.ipynb) |
 | balanced function | a function $f$ that returns 0 for exactly half of its inputs and 1 for the other half | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | barren plateau | a region of the energy landscape where the energy barely changes when the angles change, so the optimizer has no direction to follow | [vqa](notebooks/vqa.ipynb) |
 | batch | a set of jobs that are all known in advance and that the service schedules together | [vqa](notebooks/vqa.ipynb) |
 | binary fraction | a number written with bits after the binary point: $0.b_1b_2\cdots b_t=\sum_i b_i2^{-i}$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
-| COBYLA | a gradient-free optimizer in SciPy that needs only energy values, which suits noisy energies | [vqa](notebooks/vqa.ipynb) |
+| COBYLA | Constrained Optimization BY Linear Approximations: an optimizer in SciPy that needs only energy values, not their slopes, which suits noisy energies | [vqa](notebooks/vqa.ipynb) |
 | collision | two different inputs with the same output | [simon](notebooks/simon.ipynb) |
 | constant function | a function $f$ whose value $f(x)$ is the same for every input $x$ | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | controlled-phase gate | CP($\varphi$), `circuit.cp(phi, control, target)`: multiplies $\lvert 11\rangle$ by $e^{i\varphi}$ and leaves the other three basis states unchanged | [phase_kickback](notebooks/phase_kickback.ipynb) |
 | cost Hamiltonian | the diagonal Hamiltonian $H_C$ whose energy for each bitstring is minus its cut size | [qaoa](notebooks/qaoa.ipynb) |
 | cost layer | the gate $e^{-i\gamma H_C}$, one $R_{zz}(\gamma)$ per edge, which gives each bitstring a phase proportional to its energy | [qaoa](notebooks/qaoa.ipynb) |
 | counting qubit | one of the $t$ qubits of phase estimation that start in $\lvert +\rangle$, control $U^{2^k}$, and end holding a binary digit of $\theta$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
-| cut | an edge whose two nodes are in different groups | [qaoa](notebooks/qaoa.ipynb) |
+| cut | (verb) an edge is cut when its two nodes are in different groups. (noun) a split of the nodes of a graph into two groups, whose size is the number of edges that it cuts | [qaoa](notebooks/qaoa.ipynb) |
 | diffuser | the second step of a Grover iteration: $H^{\otimes n}$, a sign flip of $\lvert 0\cdots0\rangle$, $H^{\otimes n}$. It reflects each amplitude about the mean amplitude, up to a global sign | [grover](notebooks/grover.ipynb) |
 | dot product mod 2 | $x\cdot y=\sum_i x_iy_i \bmod 2$: the parity of the number of positions where $x$ and $y$ both have a 1 | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | edge | one line of a graph, joining two nodes | [qaoa](notebooks/qaoa.ipynb) |
@@ -113,29 +113,32 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | ferromagnet | a chain whose neighbors lower their energy by agreeing | [vqa](notebooks/vqa.ipynb) |
 | frustration | the property of a graph that no coloring cuts every edge, as in a triangle | [qaoa](notebooks/qaoa.ipynb) |
 | Gaussian elimination over GF(2) | ordinary elimination of a system of linear equations, done with the arithmetic of GF(2), so subtracting one equation from another is XOR-ing them | [simon](notebooks/simon.ipynb) |
-| GF(2) | the number system with only the values 0 and 1, where addition is XOR and multiplication is AND | [simon](notebooks/simon.ipynb) |
+| GF(2) | the Galois field of two elements: the number system with only the values 0 and 1, where addition is XOR and multiplication is AND | [simon](notebooks/simon.ipynb) |
 | graph | a set of points (nodes) joined by lines (edges) | [qaoa](notebooks/qaoa.ipynb) |
 | Grover iteration | one oracle call (flip the sign of each marked state) followed by one diffuser | [grover](notebooks/grover.ipynb) |
-| hardware-efficient ansatz | an ansatz built only from gates that hardware runs natively, on neighboring qubits: rotation layers separated by CX ladders | [vqa](notebooks/vqa.ipynb) |
+| hardware-efficient ansatz | an ansatz of $R_y$ and $R_z$ rotation layers separated by ladders of CX gates between neighboring qubits | [vqa](notebooks/vqa.ipynb) |
 | Heisenberg model | a chain of spins with the pair energy $X_iX_{i+1}+Y_iY_{i+1}+Z_iZ_{i+1}$ between neighbors | [vqa](notebooks/vqa.ipynb) |
 | inverse QFT | the conjugate transpose $\mathrm{QFT}^\dagger$ of the QFT. It turns the phase pattern $2^{-t/2}\sum_y e^{2\pi i\,jy/2^t}\lvert y\rangle$ back into $\lvert j\rangle$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
+| Ising chain | the chain of spins with the energy $-\sum_i X_iX_{i+1}-0.5\sum_i X_i$. Its ground state is a product state | [vqa](notebooks/vqa.ipynb) |
 | iteration count | the number $k$ of Grover iterations in the circuit | [grover](notebooks/grover.ipynb) |
-| job mode | each job is queued on its own | [vqa](notebooks/vqa.ipynb) |
+| job mode | the execution mode in which each job is queued on its own | [vqa](notebooks/vqa.ipynb) |
 | marked item | an item that the oracle recognizes. The search looks for one of the $M$ marked items among $N$ | [grover](notebooks/grover.ipynb) |
+| max cut | the largest size of a cut of a graph, the answer to Max-Cut | [qaoa](notebooks/qaoa.ipynb) |
 | Max-Cut | the problem of splitting the nodes of a graph into two groups so that as many edges as possible are cut | [qaoa](notebooks/qaoa.ipynb) |
 | mixer layer | the gate $e^{-i\beta \sum_i X_i}$, one $R_x(2\beta)$ per qubit, which moves amplitude between bitstrings | [qaoa](notebooks/qaoa.ipynb) |
-| node | one point of a graph, which is one qubit here | [qaoa](notebooks/qaoa.ipynb) |
+| node | one point of a graph. In the QAOA notebook each node is one qubit | [qaoa](notebooks/qaoa.ipynb) |
 | $n$-qubit Hadamard transform | the action of one Hadamard gate on each of $n$ qubits: $H^{\otimes n}\lvert x\rangle=2^{-n/2}\sum_y(-1)^{x\cdot y}\lvert y\rangle$ | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | phase kickback | the effect of a controlled gate whose target is in an eigenstate of $U$: the eigenvalue phase moves to the control qubit, and the target is unchanged | [phase_kickback](notebooks/phase_kickback.ipynb) |
 | product ansatz | an ansatz with one rotation per qubit and no two-qubit gates, so it can prepare only product states | [vqa](notebooks/vqa.ipynb) |
 | Quantum Approximate Optimization Algorithm (QAOA) | a variational algorithm whose circuit alternates cost layers and mixer layers. Sampling the tuned circuit gives candidate answers | [qaoa](notebooks/qaoa.ipynb) |
 | quantum Fourier transform (QFT) | the unitary that sends $\lvert j\rangle$ to $2^{-t/2}\sum_y e^{2\pi i\,jy/2^t}\lvert y\rangle$ on $t$ qubits, `QFTGate(t)` in Qiskit | [phase_estimation](notebooks/phase_estimation.ipynb) |
+| quantum phase estimation (QPE) | a circuit that estimates the eigenvalue phase $\theta$ of a unitary $U$ to $t$ bits: $t$ counting qubits pick up phases by phase kickback, and an inverse QFT turns them into the binary digits of $\theta$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | reflection | the operator $\mathcal R_a=2\lvert a\rangle\langle a\rvert-I$ about a unit vector $\lvert a\rangle$: it keeps $\lvert a\rangle$ and flips the sign of every vector orthogonal to it | [grover](notebooks/grover.ipynb) |
 | session | a reservation of the backend for a chain of jobs, so each job can depend on the last result without a new queue wait | [vqa](notebooks/vqa.ipynb) |
 | singlet | the entangled two-spin state $(\lvert 01\rangle-\lvert 10\rangle)/\sqrt2$, the ground state of the two-spin Heisenberg model, with energy $-3$ | [vqa](notebooks/vqa.ipynb) |
 | spin | a tiny built-in magnet of an atom, pictured as an arrow that points up or down (one spin is one qubit here) | [vqa](notebooks/vqa.ipynb) |
 | variational principle | for every normalized state, $\langle\psi\vert\mathcal H\vert\psi\rangle \ge E_0$, so a minimized energy approaches $E_0$ from above | [vqa](notebooks/vqa.ipynb) |
-| Variational Quantum Eigensolver (VQE) | an algorithm that finds the ground-state energy by minimizing the measured energy $E(\boldsymbol\theta)$ of a parameterized circuit with a classical optimizer | [vqa](notebooks/vqa.ipynb) |
+| Variational Quantum Eigensolver (VQE) | an algorithm that estimates the ground-state energy from above by minimizing the measured energy $E(\boldsymbol\theta)$ of a parameterized circuit with a classical optimizer | [vqa](notebooks/vqa.ipynb) |
 
 ## Glossary of symbols
 
