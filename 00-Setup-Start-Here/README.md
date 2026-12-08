@@ -28,6 +28,12 @@ results[SETTINGS.backend] = QiskitRuntimeService(name=SETTINGS.name).job("<job I
 
 Notebooks 09 and 10 submit a Sampler job and an Estimator job. In those notebooks, write `sampler_results` or `estimator_results` in place of `results`, to match the job. Run the new cell, then run the cells of the Analysis section. They now show the hardware result after the simulator result.
 
+## Simulator or hardware
+
+Script 04 and notebook 06 run on the Aer simulator by default, like every script and notebook of the course. In notebook 06, set `USE_HARDWARE = True` in the Setup cell to also run its last section on IBM hardware. For script 04, add `--hardware`. The option `--backend NAME` names the device, and it has no effect without `--hardware`.
+
+A seed (`SEED = 1` in the notebook, `--seed` in the script, default 1) makes a simulator run give the same counts every time. A hardware run is never reproducible by seed, because the device gives slightly different results from run to run.
+
 ## Glossary of terms
 
 | Term | Definition | First use |
