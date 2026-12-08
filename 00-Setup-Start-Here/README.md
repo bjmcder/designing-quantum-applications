@@ -18,7 +18,7 @@ This folder holds the scripts that prepare and test your computer for the course
 6. `05_retrieve_job.py`: fetches the result of an earlier hardware job, by job ID or the most recent one.
 7. `06_test_notebook.ipynb`: checks that Jupyter works and runs a Bell state and a three-qubit GHZ state on the simulator. Its last section runs on IBM hardware only when you set `USE_HARDWARE = True` in its Setup cell.
 
-The helper file `_job_state.py` stores job IDs for scripts 04 and 05 and for the later units. You do not run it.
+The helper file `_job_state.py` saves the job ID of a hardware run in script 04, notebook 06, or Units 1 and 2, and script 05 reads it. You do not run it.
 
 Run each Python script from the repo root, for example `uv run 00-Setup-Start-Here/01_check_install.py`. To save a token, run `uv run 00-Setup-Start-Here/02_save_token.py --name default` and paste your key at the hidden prompt, or use `--from-file`. The hidden prompt shows no characters, even when you paste.
 
@@ -40,7 +40,7 @@ Notebooks 09 and 10 submit a Sampler job and an Estimator job. In those notebook
 
 ## Simulator or hardware
 
-Script 04 and notebook 06 run on the Aer simulator by default, like every script and notebook of the course. In notebook 06, set `USE_HARDWARE = True` in the Setup cell to also run its last section on IBM hardware. For script 04, add `--hardware`. The option `--backend NAME` names the device, and it has no effect without `--hardware`.
+Script 04 and notebook 06 run on the Aer simulator by default, like every script and notebook of the course that runs circuits. In notebook 06, set `USE_HARDWARE = True` in the Setup cell to also run its last section on IBM hardware. For script 04, add `--hardware`. The option `--backend NAME` names the device, and it has no effect without `--hardware`.
 
 A *seed* is a number that fixes the random choices of the simulator. With the same seed (`SEED = 1` in the notebook, `--seed` in the script, default 1), you get the same counts every time you run the script, or run the notebook from the top. A hardware run is never reproducible by seed, because the device gives slightly different results from run to run.
 
@@ -61,7 +61,7 @@ Quantum and Qiskit terms that this folder uses, such as shot, counts, PUB, Sampl
 | queue | The waiting list of jobs for one quantum computer. A job runs when the jobs ahead of it finish. | [Root README, Option A](../README.md#option-a-local-installation-with-uv) |
 | repo root | The top folder of the repository: the folder that holds `README.md` and `pyproject.toml`. | [Root README, Option A](../README.md#option-a-local-installation-with-uv) |
 | repository | A folder of files whose history Git, a tool that tracks changes to files, records. Also called repo. | [Root README, About this course](../README.md#about-this-course) |
-| seed | A number that fixes the random choices of the simulator, so a run with the same seed gives the same counts. | [Simulator or hardware](#simulator-or-hardware) |
+| seed | A number that fixes the random choices of the simulator, so the same seed gives the same counts when you run the script, or run the notebook from the top. | [Simulator or hardware](#simulator-or-hardware) |
 | simulator | A program that computes, on an ordinary computer, the results that a quantum computer would give. This course uses the Aer simulator. | [Root README, Option A](../README.md#option-a-local-installation-with-uv) |
 | terminal | A window where you type commands and read their text output. On Windows, this course uses PowerShell as the terminal. | [Root README, Getting This Repo](../README.md#getting-this-repo-new-to-gitgithub) |
 | token | A secret access key that lets your code use the quantum computers of IBM. Also called API key. | [Root README, Setup](../README.md#setup) |

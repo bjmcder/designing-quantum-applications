@@ -117,8 +117,8 @@ bash 00-Setup-Start-Here/00_bootstrap_linux_mac.sh
 # Windows (PowerShell)
 powershell -ExecutionPolicy ByPass -File 00-Setup-Start-Here\00_bootstrap_windows.ps1
 ```
-The cd command of [Getting This Repo](#getting-this-repo-new-to-gitgithub)
-took you to the repo root. On Windows, the option `-ExecutionPolicy ByPass`
+Check that you are in the repo root: the folder holds `README.md` and
+`pyproject.toml`. On Windows, the option `-ExecutionPolicy ByPass`
 lets PowerShell run this one script, because Windows does not run script files
 by default. You can run the script again at any time. To run each step
 yourself, or to see what the script does, follow steps 1 to 3 manually.
@@ -192,9 +192,10 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
    `<-- default for this account` marks your default instance. Then run
    `02_save_token.py` again with the name of the class instance, to make it
    your default. The option `--overwrite` replaces the account that you saved
-   in step 4:
+   in step 4. The script asks for your key again. If you downloaded
+   `apikey.json`, add `--from-file ~/Downloads/apikey.json`:
    ```
-   uv run 00-Setup-Start-Here/02_save_token.py --instance "<class instance name>" --overwrite
+   uv run 00-Setup-Start-Here/02_save_token.py --instance "MANE-4960-dedicated" --overwrite
    ```
    The `--instance` option accepts a *Cloud Resource Name* (CRN), the unique ID
    of an instance, or a display name. The script looks up a display name and
@@ -232,7 +233,8 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
    ```
    The script runs the circuit on Aer again, then on the hardware.
 
-   Every script and notebook in this course works the same way. Each one
+   Every script and notebook in this course that runs circuits works the same
+   way. Each one
    runs on the Aer simulator unless you select hardware with its one switch:
    the option `--hardware` for a script, or the hardware setting at the top of
    a notebook.
@@ -272,7 +274,10 @@ commands. To activate the environment in the usual way, use the standard
 If you prefer not to install anything locally, use the preconfigured cloud
 environment. It has all the required packages installed. The instructor gives
 details on how to access it in class. Skip steps 1 to 3 of Option A. Do steps
-4 to 7 of Option A inside the cloud environment.
+4 to 6 of Option A in a terminal of the cloud environment. If the `uv` command
+is not available there, replace `uv run` with `python` in those commands. In
+place of step 7, open `00-Setup-Start-Here/06_test_notebook.ipynb` in the
+cloud environment and run each cell with Shift+Enter.
 
 ### Option C: Bring your own environment
 
@@ -322,8 +327,9 @@ order the first time:
   notebook that checks that Jupyter works in your environment. It runs on the
   Aer simulator. Its last section runs on IBM hardware only when you set
   `USE_HARDWARE = True` in its Setup cell.
-- `_job_state.py`: a helper module that saves job IDs. Scripts 04 and 05 and
-  the later units use it. You do not run it.
+- `_job_state.py`: a helper module that saves job IDs. Scripts 04 and 05,
+  notebook 06, and the hardware runs of Units 1 and 2 use it. You do not run
+  it.
 
 ## License
 

@@ -7,7 +7,7 @@ anything is connected to watch it, and this script can fetch it again by its
 job ID.
 
 With no arguments, retrieves the most recently submitted job (saved
-locally by 04_test_quantum.py or by a hardware run in a later unit). Pass a
+locally by 04_test_quantum.py or by a hardware run in Unit 1 or 2). Pass a
 job ID directly to retrieve any other job you have access to.
 
 The script prints every PUB result of the job, in submission order: counts
@@ -72,7 +72,7 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
         help="Job ID to retrieve. If omitted, uses the most recently "
         "submitted hardware job (saved by 04_test_quantum.py --hardware or "
-        "by a hardware run in a later unit).",
+        "by a hardware run in Unit 1 or 2).",
     )
     parser.add_argument(
         "--name",
