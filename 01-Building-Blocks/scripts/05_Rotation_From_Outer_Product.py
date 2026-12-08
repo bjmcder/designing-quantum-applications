@@ -11,9 +11,11 @@ For a start state |psi> and a goal state |phi>, the two-state gate
     U = |phi><psi| + |phi_perp><psi_perp|
 
 takes |psi> to |phi>. We test it on three cases: |0> -> |+>, |+> -> |-i>, and
-a generic pair with Bloch angles (theta, phi) = (1.0, 0.5) for the start and
-(2.2, -1.3) for the goal. Each case runs V_psi, then U, then V_phi^dagger,
-then a Z-basis measurement, so a correct U gives 0 on every shot. The control
+a generic pair with Bloch angles (vartheta, varphi) = (1.0, 0.5) for the
+start and (2.2, -1.3) for the goal. These are the polar and azimuthal angles
+on the Bloch sphere, not gate angles. Each case runs V_psi, then U, then
+V_phi^dagger, then a Z-basis measurement, so a correct U gives 0 on every
+shot. The control
 circuit leaves out U. It gives 0 with probability equal to the overlap
 |<phi|psi>|^2.
 
@@ -65,7 +67,10 @@ def prepare_matrix(state):
 
 
 def bloch_state(theta, phi):
-    """cos(theta/2)|0> + e^(i phi) sin(theta/2)|1>"""
+    """cos(theta/2)|0> + e^(i phi) sin(theta/2)|1>
+
+    Here theta is the Bloch polar angle (vartheta in the text), not a gate angle.
+    """
     return np.array([np.cos(theta / 2), np.exp(1j * phi) * np.sin(theta / 2)])
 
 

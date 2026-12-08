@@ -70,7 +70,7 @@ def build_circuit(start_bit, gate_names, measure=True):
 
 
 def predicted_bit(start_bit, label):
-    """Return the bit that I, X X and Z keep and that X flips."""
+    """Return the bit that "I", "X X", and "Z" keep and that "X" flips."""
     return 1 - start_bit if label == "X" else start_bit
 
 

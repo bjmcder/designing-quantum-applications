@@ -64,7 +64,7 @@ def on_bit(op, k, num_bits):
 
 
 def derived_matrices():
-    """Return CX, SWAP and CCX built from a, a_dag, n and n_bar."""
+    """Return CX, SWAP, and CCX built from a, a_dag, n, and n_bar."""
     CX = np.kron(I, n_bar) + np.kron(X, n)  # n_bar_0 + n_0 X_1
     SWAP = (
         np.kron(n_bar, n_bar)

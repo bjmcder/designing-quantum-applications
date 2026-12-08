@@ -234,7 +234,7 @@ def make_parser(description: str, *, seed: int) -> argparse.ArgumentParser:
     -------
     argparse.ArgumentParser
         A parser with --shots, --precision, --seed, --backend, --name,
-        --hardware and --poll-interval.
+        --hardware, and --poll-interval.
     """
     parser = _ScriptParser(
         description=description, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -330,7 +330,7 @@ def get_targets(args, rng: np.random.Generator) -> list[Target]:
     Parameters
     ----------
     args : object
-        Any object with the attributes ``use_hardware``, ``backend``, ``name``
+        Any object with the attributes ``use_hardware``, ``backend``, ``name``,
         and ``poll_interval``: the parsed arguments of a script (built with
         ``make_parser``) or the ``SETTINGS`` namespace of a notebook.
     rng : numpy.random.Generator
