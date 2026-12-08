@@ -10,19 +10,26 @@ Instructor: Brian McDermott
 
 This course teaches you to design applications for quantum computers, using
 Python and Qiskit. You need Python and basic linear algebra. No physics is
-assumed. The repository has five folders:
+assumed. The repository has five folders. Each folder has a README with a
+glossary of the terms and symbols that its unit defines:
 
-| Folder | Content |
-|---|---|
-| [`00-Setup-Start-Here/`](00-Setup-Start-Here/) | Scripts that set up and test your environment |
-| [`01-Building-Blocks/`](01-Building-Blocks/README.md) | Unit 1: bits, operators, and the quantum ingredients, one notebook at a time. Notebook 00 defines the terms that Setup uses, such as shot, backend, PUB, and Sampler. |
-| `02-Assembling/` | Unit 2: quantum algorithms built from the Unit 1 pieces |
-| `03-Applications/` | Unit 3: applications, such as molecules and protein folding |
-| `04-Advanced-Concepts/` | Unit 4: optional notebooks on noise and error mitigation |
+| Folder | Content | Glossaries |
+|---|---|---|
+| [`00-Setup-Start-Here/`](00-Setup-Start-Here/README.md) | Scripts that set up and test your environment | [Terms](00-Setup-Start-Here/README.md#glossary-of-terms), [symbols](00-Setup-Start-Here/README.md#glossary-of-symbols) |
+| [`01-Building-Blocks/`](01-Building-Blocks/README.md) | Unit 1: bits, operators, and the quantum ingredients, one notebook at a time. Notebook 00 defines the terms that Setup uses, such as shot, backend, PUB, and Sampler. | [Terms](01-Building-Blocks/README.md#where-each-term-is-defined), [symbols](01-Building-Blocks/README.md#notation) |
+| [`02-Assembling/`](02-Assembling/README.md) | Unit 2: quantum algorithms built from the Unit 1 pieces | [Terms](02-Assembling/README.md#where-each-term-is-defined) |
+| [`03-Applications/`](03-Applications/README.md) | Unit 3: applications, such as molecules and protein folding | [Terms](03-Applications/README.md#where-each-term-is-defined) |
+| [`04-Advanced-Concepts/`](04-Advanced-Concepts/README.md) | Unit 4: optional notebooks on noise and error mitigation | [Terms](04-Advanced-Concepts/README.md#where-each-term-is-defined) |
+
+Every script and notebook runs on the Aer simulator on your own computer
+unless you turn on its one hardware switch: the option `--hardware` for a
+script, or the hardware setting in the Setup cell of a notebook.
 
 ## Getting This Repo (New to Git/GitHub?)
 
-The setup steps below assume you have a local copy of this repo. If you have
+The setup steps below assume you have a local copy of this repo. A
+*repository* (repo for short) is a folder of files whose history Git records.
+If you have
 never used Git or GitHub before, this section explains what that means and how
 to do it.
 
@@ -32,7 +39,8 @@ to do it.
    **Download ZIP**.
 2. Unzip it somewhere on your computer (e.g. your Documents folder).
 3. Open a terminal (macOS/Linux) or PowerShell (Windows) and `cd` into the
-   unzipped folder. The folder name can differ from `F2026`, for example
+   unzipped folder. A *terminal* is a window where you type commands and read
+   their text output. PowerShell is the terminal of Windows. The folder name can differ from `F2026`, for example
    `F2026-main`. Then continue to the [Setup](#setup) steps below.
 
 **Note:** You cannot easily pull updates with this option. When the repo
@@ -75,9 +83,12 @@ for tracking complex projects, though. To learn more, start with GitHub's
 
 ## Setup
 
-You need a working Python environment with Qiskit. Choose one of the three
-options below. Whichever option you choose, you also need an IBM Quantum API
-token (an access key that lets your code use IBM's quantum computers). Follow
+You need a working Python environment with Qiskit. A Python *environment* is
+one Python installation together with the set of packages that it can import.
+A *package* is a library of Python code that you install by name, such as
+Qiskit. Choose one of the three options below. Whichever option you choose,
+you also need an IBM Quantum API *token*: a secret access key that lets your
+code use the quantum computers of IBM. Follow
 steps 4 and 5 of Option A to get and save it.
 
 ### Option A: Local Installation With `uv`
@@ -115,7 +126,9 @@ see what the script does, follow steps 1 to 3 manually.
    ```
    This downloads the exact Python version and package versions pinned in
    `pyproject.toml`/`uv.lock` (Qiskit, Qiskit IBM Runtime, Qiskit Aer,
-   JupyterLab, and others) into a local `.venv/` folder. You do not need a
+   JupyterLab, and others) into a local `.venv/` folder. The file `uv.lock`
+   is the *lockfile*: a file that lists the exact version of every package,
+   so every computer installs the same versions. You do not need a
    manual `pip install`, and nothing is installed system-wide.
 
 3. **Verify the install:**
@@ -178,17 +191,24 @@ see what the script does, follow steps 1 to 3 manually.
    uv run 00-Setup-Start-Here/04_test_quantum.py
    ```
    The script builds a Bell state (a two-qubit entangled state, defined in
-   Unit 1, Notebook 10) and runs it on a local, noiseless Aer simulator. This
+   Unit 1, Notebook 10) and runs it on a local, noiseless Aer simulator. A
+   *simulator* is a program that computes, on an ordinary computer, the
+   results that a quantum computer would give. This
    check needs no token and finishes in a few seconds. Each run uses 10,000
    shots (repeated runs of the circuit).
 
-   Then run the same circuit on the IBM hardware backend of the class:
+   Then run the same circuit on the IBM hardware backend of the class. A
+   *backend* is the device that runs your circuits: a simulator on your
+   computer, or a quantum computer at IBM such as `ibm_rensselaer`.
    ```
    uv run 00-Setup-Start-Here/04_test_quantum.py --hardware
    ```
    The script runs the circuit on Aer again, then on the hardware.
 
-   The hardware queue can be long. If the script loses its connection while
+   The script sends the circuit as a *job*: one batch of circuits that you
+   submit to a backend in one request, with a job ID that identifies it. The
+   job then waits in the *queue*, the waiting list of jobs for one quantum
+   computer. The queue can be long. If the script loses its connection while
    it waits, or if you close your laptop, the job continues to run on the
    servers of IBM. Get the result later. Do not submit the job again:
    ```
@@ -199,6 +219,9 @@ see what the script does, follow steps 1 to 3 manually.
    ```
    uv run jupyter lab
    ```
+   Jupyter runs the code of each open notebook in a *kernel*: a Python
+   process that Jupyter starts for that notebook. With `uv run jupyter lab`,
+   the kernel uses the environment of this project.
 
 The command `uv run <script>.py` runs the script inside the pinned environment
 of this project. You do not need to activate anything. To activate the
