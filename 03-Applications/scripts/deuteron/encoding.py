@@ -90,8 +90,10 @@ def build_ansatz(
     for k, G in enumerate(rotation_generators(n_states)):
         # G is anti-Hermitian, so i G is Hermitian and exp(theta G) is the
         # evolution under it for "time" theta. The two Pauli terms of one
-        # rotation commute, so a single Trotter step is exact. Different
-        # rotations do not commute, so their order matters.
+        # rotation commute, so exp(theta G) is the product of the two Pauli
+        # rotations, with no approximation (one Trotter step, in Qiskit's
+        # words, is exact here). Different rotations do not commute, so
+        # their order matters.
         op = to_pauli(1j * G, mapping)
         theta = Parameter(f"theta_{k:02d}")  # sorted order = chain order
         circuit.append(PauliEvolutionGate(op, time=theta), range(n))

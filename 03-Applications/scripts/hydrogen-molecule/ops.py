@@ -268,7 +268,7 @@ def _bits(i: int) -> list[int]:
 def encode(occupation, mapping: str) -> list[int]:
     """Qubit bits that store the occupations x_0..x_3.
 
-    jw:     qubit k holds n_k.
+    jw:     qubit k holds x_k.
     parity: qubit k holds x_0 + ... + x_k (mod 2).
     bk:     Bravyi-Kitaev, qubit k holds the sum of a block of occupations
             ending at k whose length is the lowest set bit of k + 1.

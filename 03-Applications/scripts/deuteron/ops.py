@@ -166,9 +166,10 @@ def _unary_pauli(matrix: np.ndarray) -> SparsePauliOp:
 
     The operator is only fixed on the N states with one excitation. The other
     states are not oscillator states, and this form gives them whatever the
-    sum says, 0 for no excitation. For the Hamiltonian they are sums of
-    oscillator energies, and all but the ground state are positive, so none
-    of them goes below the ground state.
+    sum says, 0 for no excitation. For the Hamiltonian, a state with k
+    excitations has energies that are sums of k different eigenvalues of the
+    N x N matrix. For the sizes used here, all eigenvalues but the lowest
+    are positive, so none of these goes below the ground state.
 
     Args:
         matrix: N x N operator on the oscillator states.
