@@ -266,7 +266,7 @@ def predicted(
 
     It is the average of cos(phase) over the noise members, times the decay
     exp(-t / T2) of the qubit itself, times (1 - p) for each pulse. The
-    readout error is not included, because the fit takes care of it.
+    simulator has no readout error, so nothing is added for it.
 
     Args:
         kind: Sequence, see ``pulse_train``.

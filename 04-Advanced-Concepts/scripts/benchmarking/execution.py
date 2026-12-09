@@ -101,10 +101,13 @@ def get_primitives(backend_name: str | None, rng: np.random.Generator):
 
     Returns:
         (backend, estimator). On the simulator the backend serves only
-        the timing (dt). The Aer Estimator skips the readout error, so
-        ``run`` applies it afterwards as an affine map.
+        the timing (dt) and the compiling. The Aer Estimator skips the
+        readout error, so ``run`` applies it afterwards as an affine map.
     """
     if backend_name is None:
+        # The Estimator does not use this noise model. It stays because a
+        # backend with a noise model compiles to the gates rz, sx, and cx,
+        # as a device does.
         noise = NoiseModel()
         p01, p10 = SIM_READOUT
         noise.add_all_qubit_readout_error(
