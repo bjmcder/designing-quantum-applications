@@ -56,7 +56,13 @@ def main() -> int:
     parser.add_argument(
         "--points", type=int, default=13, help="RY angles in the sweep."
     )
-    parser.add_argument("--shots", type=int, default=4000, help="Shots per angle.")
+    parser.add_argument(
+        "--shots",
+        type=int,
+        default=4000,
+        help="Shots per angle (default 4000). On hardware the extra Estimator job "
+        "uses the precision 1/sqrt(shots).",
+    )
     parser.add_argument(
         "--randomizations",
         type=int,

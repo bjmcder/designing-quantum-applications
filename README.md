@@ -29,7 +29,7 @@ symbols that its unit defines:
 | [`01-Building-Blocks/`](01-Building-Blocks/README.md) | Unit 1: bits, operators, and the quantum ingredients, one notebook at a time. Notebook 00 adds the quantum terms that Setup uses, such as shot, PUB, and Sampler. | [Terms](01-Building-Blocks/README.md#glossary-of-terms), [symbols](01-Building-Blocks/README.md#glossary-of-symbols) |
 | [`02-Assembling/`](02-Assembling/README.md) | Unit 2: quantum algorithms built from the Unit 1 pieces | [Terms](02-Assembling/README.md#glossary-of-terms), [symbols](02-Assembling/README.md#glossary-of-symbols) |
 | [`03-Applications/`](03-Applications/README.md) | Unit 3: applications, such as molecules and protein folding | [Terms](03-Applications/README.md#glossary-of-terms), [symbols](03-Applications/README.md#glossary-of-symbols) |
-| [`04-Advanced-Concepts/`](04-Advanced-Concepts/README.md) | Unit 4: optional notebooks on noise and error mitigation | [Terms](04-Advanced-Concepts/README.md#where-each-term-is-defined) |
+| [`04-Advanced-Concepts/`](04-Advanced-Concepts/README.md) | Unit 4: optional notebooks on noise and error mitigation | [Terms](04-Advanced-Concepts/README.md#glossary-of-terms), [symbols](04-Advanced-Concepts/README.md#glossary-of-symbols) |
 
 ## Getting This Repo (New to Git/GitHub?)
 

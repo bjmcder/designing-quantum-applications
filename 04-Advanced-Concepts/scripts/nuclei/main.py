@@ -66,7 +66,8 @@ def main() -> int:
         "--shots",
         type=int,
         default=0,
-        help="Shots per energy (default 0: exact on the simulator).",
+        help="Shots per energy. It sets the Estimator precision 1/sqrt(shots) "
+        "(default 0: exact energies on the simulator).",
     )
     parser.add_argument("--maxiter", type=int, default=500)
     parser.add_argument(
