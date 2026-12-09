@@ -197,7 +197,8 @@ Watch for these letters, which change meaning between notebooks:
 | $t$ (traveling salesman) | a step of the tour, from 0 to $n-1$. Step 0 holds city 0, so the bits use $t=1,\ldots,n-1$ | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $T$ (deuteron) | the kinetic energy operator, whose matrix entries are in MeV | n/a | [deuteron](notebooks/deuteron.ipynb) |
 | $T$ (hydrogen) | the double excitation operator, which moves both electrons from $\sigma_g$ to $\sigma_u$ | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
-| $V$, $V_0$ | the contact potential of the deuteron, which acts on $\lvert 0\rangle$ only, and its strength $V_0 = 5.687$ MeV | MeV | [deuteron](notebooks/deuteron.ipynb) |
+| $V$ | the contact potential of the deuteron, which acts on $\lvert 0\rangle$ only | n/a | [deuteron](notebooks/deuteron.ipynb) |
+| $V_0$ | the strength of the contact potential $V$, $V_0 = 5.687$ MeV | MeV | [deuteron](notebooks/deuteron.ipynb) |
 | $x_{c,t}$ | the bit that is 1 if city $c$ is visited at step $t$ | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $x_k$ (hydrogen) | the occupation of spin orbital $k$, 0 or 1 | 1 | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $y_{i,r}$ | 1 when bead $i$ takes choice $r$, else 0. In unary it is one bit, and in binary and BU it is a product of bits | 1 | [folding](notebooks/folding.ipynb) |
