@@ -12,9 +12,10 @@ uccs       Reference followed by rotations exp(theta (c+_a c_i - c+_i c_a))
            kind. Each nucleon can then move to a different oscillator state,
            but the nucleons stay independent of each other (a mean-field
            state).
-uccsd      The same plus pair rotations that move two nucleons at once
-           (exp(theta (c+_a c+_b c_j c_i - h.c.)). The pairs let the
-           nucleons correlate. This is the unitary coupled cluster ansatz of
+uccsd      The same plus pair rotations that move two nucleons at once,
+           exp(theta (c+_a c+_b c_j c_i - c+_i c+_j c_b c_a)). The second
+           term is the Hermitian conjugate (the conjugate transpose) of the
+           first, the move back. The pairs let the nucleons correlate. This is the unitary coupled cluster ansatz of
            quantum chemistry, in its singles-and-doubles form.
 hea_ref    Hardware-efficient: layers of R_y rotations and CX gates, started
            from the reference filling. Knows nothing about nucleons, so it
