@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bernstein-Vazirani algorithm: find a hidden bit string in one query.
+"""Bernstein-Vazirani algorithm: find a hidden bitstring in one oracle call.
 
 The problem
 -----------
@@ -10,9 +10,9 @@ it returns the single bit
 
 the parity of the bits where s and x are both 1. What is s?
 
-Classically you need n queries: ask about x = 100...0, 010...0, and so on,
-which reveals one bit of s per query. Bernstein-Vazirani finds all of s with
-a single query.
+Classically you need n oracle calls: ask about x = 100...0, 010...0, and so
+on, which reveals one bit of s per oracle call. Bernstein-Vazirani finds all
+of s with a single oracle call.
 
 How it works
 ------------

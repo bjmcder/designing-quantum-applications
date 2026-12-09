@@ -8,7 +8,7 @@ Hamiltonian, and ansatz, the trial circuit. It prints one table comparing
 them and saves a figure with the convergence curves and the final errors.
 
 Without --hardware the circuits run on the Aer simulator with exact energies
-(set --shots for sampling noise). With --hardware they run on the IBM device
+(set --shots for shot noise). With --hardware they run on the IBM device
 named by --backend (default ibm_rensselaer), with the default saved IBM
 account, and every energy is sampled (4096 shots unless --shots is set).
 Hardware runs every pair in turn, which takes many jobs. Select a few pairs

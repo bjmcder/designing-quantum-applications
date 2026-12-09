@@ -18,7 +18,7 @@ This folder holds the scripts that prepare and test your computer for the course
 6. `05_retrieve_job.py`: fetches the result of an earlier hardware job, by job ID or the most recent one.
 7. `06_test_notebook.ipynb`: checks that Jupyter works and runs a Bell state and a three-qubit state similar to the Bell state on the simulator. Its last section runs on IBM hardware only when you set `USE_HARDWARE = True` in its Setup cell.
 
-The helper file `_job_state.py` saves the job ID of a hardware run in script 04, notebook 06, or Units 1 and 2, and script 05 reads it. You do not run it.
+The helper file `_job_state.py` saves the job ID of a hardware run in script 04, notebook 06, Unit 1, or the six Sampler notebooks and scripts of Unit 2, and script 05 reads it. You do not run it.
 
 Run each Python script from the repo root, for example `uv run 00-Setup-Start-Here/01_check_install.py`. To save a token, run `uv run 00-Setup-Start-Here/02_save_token.py --name default` and paste your key at the hidden prompt, or use `--from-file`. The hidden prompt shows no characters, even when you paste.
 

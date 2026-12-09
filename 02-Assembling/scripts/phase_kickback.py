@@ -72,7 +72,8 @@ from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 SEED = 1  # default --seed: the same seed gives the same simulator counts
 
 # How far a measured P(1) may be from the ideal value and still be marked "ok".
-# This leaves room for shot noise and hardware errors.
+# This leaves room for the scatter of the counts (Unit 1, Notebook 00) and for
+# hardware errors.
 TOLERANCE = 0.1
 DEFAULT_PHASES = (0.0, 0.5, 1.0)  # in units of pi
 

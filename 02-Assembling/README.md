@@ -92,7 +92,7 @@ All eight notebooks, including VQE and QAOA, keep their simulator run and add a 
 
 Each notebook and script also has one constant, `SEED = 1`. Every random choice on the simulator, including the shot sampling and the random starting angles of VQE and QAOA, comes from a generator made from it, so a second run prints the same numbers. A script run has one generator. The VQE and QAOA notebooks start a new generator from `SEED` for each run that matches a script run, on Aer or on hardware, and one more for the checks before Step 6. A notebook passes the seed as `seed` in its `SETTINGS` cell, and the script option `--seed` changes it. With the same seed, the VQE notebook prints the same numbers as `python vqa.py --hamiltonian NAME` for each Hamiltonian, and the QAOA notebook prints the same numbers as `python qaoa.py`. A run on hardware is never reproducible by seed, because the device adds its own noise.
 
-For a hardware run, you need a saved IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue.
+For a hardware run, you need a saved IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue. In the six Sampler notebooks and scripts, the job ID is saved as soon as a job is submitted, so you can stop waiting and retrieve the result later with `00-Setup-Start-Here/05_retrieve_job.py`. The VQE and QAOA notebooks and scripts do not save job IDs, so script 05 cannot retrieve a VQE or QAOA hardware run that you stopped.
 
 **Where a run happens.** The six Sampler notebooks call `run_experiments(circuits, args, report, rng)` from `_common.py`. The Phase kickback notebook explains its four arguments in Step 6.
 
@@ -116,10 +116,11 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | collision | two different inputs with the same output | [simon](notebooks/simon.ipynb) |
 | constant function | a function $f$ whose value $f(x)$ is the same for every input $x$ | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | controlled-phase gate | CP($\varphi$), `circuit.cp(phi, control, target)`: multiplies $\lvert 11\rangle$ by $e^{i\varphi}$ and leaves the other three basis states unchanged | [phase_kickback](notebooks/phase_kickback.ipynb) |
-| cost Hamiltonian | the diagonal Hamiltonian $H_C$ whose energy for each bitstring is minus its cut size | [qaoa](notebooks/qaoa.ipynb) |
-| cost layer | the gate $e^{-i\gamma H_C}$, one $R_{zz}(\gamma)$ per edge, which gives each bitstring a phase proportional to its energy | [qaoa](notebooks/qaoa.ipynb) |
+| cost Hamiltonian | a diagonal Hamiltonian $H_C$ (Unit 1, Notebook 08) whose energy for each bitstring is the cost of that bitstring, so its ground state is the best answer. For Max-Cut the cost is minus the cut size | [qaoa](notebooks/qaoa.ipynb) |
+| cost layer | the gate $e^{-i\gamma H_C}$, which gives each bitstring a phase proportional to its energy. For Max-Cut it is one $R_{zz}(\gamma)$ per edge | [qaoa](notebooks/qaoa.ipynb) |
 | counting qubit | one of the $t$ qubits of phase estimation that start in $\lvert +\rangle$, control $U^{2^k}$, and end holding a binary digit of $\theta$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | cut | (verb) an edge is cut when its two nodes are in different groups. (noun) a split of the nodes of a graph into two groups, whose size is the number of edges that it cuts | [qaoa](notebooks/qaoa.ipynb) |
+| depth | the number of layers of gates in a circuit, where the gates of one layer act on different qubits and can run at the same time | [vqa](notebooks/vqa.ipynb) |
 | diffuser | the second step of a Grover iteration: $H^{\otimes n}$, a sign flip of $\lvert 0\cdots0\rangle$, $H^{\otimes n}$. It reflects each amplitude about the mean amplitude, up to a global sign | [grover](notebooks/grover.ipynb) |
 | dot product mod 2 | $x\cdot y=\sum_i x_iy_i \bmod 2$: the parity of the number of positions where $x$ and $y$ both have a 1 | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | edge | one line of a graph, joining two nodes | [qaoa](notebooks/qaoa.ipynb) |
@@ -141,7 +142,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | marked item | an item that the oracle recognizes. The search looks for one of the $M$ marked items among $N$ | [grover](notebooks/grover.ipynb) |
 | max cut | the largest size of a cut of a graph, the answer to Max-Cut | [qaoa](notebooks/qaoa.ipynb) |
 | Max-Cut | the problem of splitting the nodes of a graph into two groups so that as many edges as possible are cut | [qaoa](notebooks/qaoa.ipynb) |
-| mixer layer | the gate $e^{-i\beta \sum_i X_i}$, one $R_x(2\beta)$ per qubit, which moves amplitude between bitstrings | [qaoa](notebooks/qaoa.ipynb) |
+| mixer layer | the gate $e^{-i\beta H_M}$, which moves amplitude between bitstrings. With $H_M=\sum_i X_i$, as for Max-Cut, it is one $R_x(2\beta)$ per qubit | [qaoa](notebooks/qaoa.ipynb) |
 | node | one point of a graph. In the QAOA notebook each node is one qubit | [qaoa](notebooks/qaoa.ipynb) |
 | $n$-qubit Hadamard transform | the action of one Hadamard gate on each of $n$ qubits: $H^{\otimes n}\lvert x\rangle=2^{-n/2}\sum_y(-1)^{x\cdot y}\lvert y\rangle$ | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | phase kickback | the effect of a controlled gate whose target is in an eigenstate of $U$: the eigenvalue phase moves to the control qubit, and the target is unchanged | [phase_kickback](notebooks/phase_kickback.ipynb) |
@@ -152,6 +153,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | quantum phase estimation (QPE) | a circuit that estimates the eigenvalue phase $\theta$ of a unitary $U$ to $t$ bits: $t$ counting qubits pick up phases by phase kickback, and an inverse QFT turns them into the binary digits of $\theta$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | reflection | the operator $\mathcal R_a=2\lvert a\rangle\langle a\rvert-I$ about a unit vector $\lvert a\rangle$: it keeps $\lvert a\rangle$ and flips the sign of every vector orthogonal to it | [grover](notebooks/grover.ipynb) |
 | session | a reservation of the backend for a chain of jobs, so each job can depend on the last result without a new queue wait | [vqa](notebooks/vqa.ipynb) |
+| shot noise | the random variation of a measured result that comes from a finite number of shots. For the fraction of the shots that give one outcome, its typical size is the scatter of Unit 1, Notebook 00 | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | singlet | the entangled two-spin state $(\lvert 01\rangle-\lvert 10\rangle)/\sqrt2$, the ground state of the two-spin Heisenberg model, with energy $-3$ | [vqa](notebooks/vqa.ipynb) |
 | site | one position in the row of spins. Each site holds one spin, so one qubit | [vqa](notebooks/vqa.ipynb) |
 | spin | a tiny built-in magnet of an atom, pictured as an arrow that points up or down (one spin is one qubit here) | [vqa](notebooks/vqa.ipynb) |
@@ -185,6 +187,7 @@ Watch for these letters, which change meaning between notebooks:
 | $H_C$ (QAOA) | the cost Hamiltonian $\sum_{(i,j)\in E}(Z_iZ_j-1)/2$, whose energy for each bitstring is minus its cut size | n/a | [qaoa](notebooks/qaoa.ipynb) |
 | $H_\text{Heis}$ | the Hamiltonian of the Heisenberg chain, $\sum_i h_{i,i+1}$ | n/a | [vqa](notebooks/vqa.ipynb) |
 | $H_\text{Ising}$ | the Hamiltonian of the Ising chain, $-\sum_i X_iX_{i+1}-0.5\sum_i X_i$ | n/a | [vqa](notebooks/vqa.ipynb) |
+| $H_M$ (QAOA) | the mixer $\sum_i X_i$, the operator of the mixer layer $e^{-i\beta H_M}$ | n/a | [qaoa](notebooks/qaoa.ipynb) |
 | $j$ (Deutsch-Jozsa, Simon) | a bit position of an $n$-bit string, as in $z_j$ or $x_j$ | 1 | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb), [simon](notebooks/simon.ipynb) |
 | $j$, $j'$ (phase estimation) | the integer that the counting register holds, from 0 to $2^t-1$, and a second such integer, used for a measured outcome | 1 | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | $k$ | in Grover, the number of iterations; in phase estimation, the index of a counting qubit, which controls $U$ applied $2^k$ times | 1 | [grover](notebooks/grover.ipynb), [phase_estimation](notebooks/phase_estimation.ipynb) |
@@ -202,7 +205,7 @@ Watch for these letters, which change meaning between notebooks:
 | $y$ | a measured bitstring of the input register. In the oracle formula $U_f\lvert x\rangle\lvert y\rangle$, $y$ is the ancilla bit, as in Unit 1 | n/a | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | $z$ | an $n$-bit string: in the Deutsch-Jozsa sum $\sum_x(-1)^{x\cdot z}$, an output value of $f$ in Simon, and the bitstring that the qubits hold in QAOA, as in $\text{cut}(z)$ | n/a | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb), [simon](notebooks/simon.ipynb), [qaoa](notebooks/qaoa.ipynb) |
 | $\alpha$, $\beta$ (Grover) | the angles of two reflection lines in the plane of $\lvert u\rangle$ and $\lvert w\rangle$, measured from $\lvert u\rangle$ | rad | [grover](notebooks/grover.ipynb) |
-| $\beta$ (QAOA) | the mixer angle of one QAOA layer, $e^{-i\beta\sum_i X_i}$ | rad | [qaoa](notebooks/qaoa.ipynb) |
+| $\beta$ (QAOA) | the mixer angle of one QAOA layer, $e^{-i\beta H_M}$ | rad | [qaoa](notebooks/qaoa.ipynb) |
 | $\gamma$ (QAOA) | the cost angle of one QAOA layer, $e^{-i\gamma H_C}$; in Unit 1, Notebook 04, $\gamma$ is a global phase | rad | [qaoa](notebooks/qaoa.ipynb) |
 | $\delta_{y,s}$ | 1 if $y=s$ and 0 otherwise | 1 | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | $\Delta$ (phase estimation) | the distance $2^t\theta-j'$ from $2^t\theta$ to an outcome $j'$ | 1 | [phase_estimation](notebooks/phase_estimation.ipynb) |
