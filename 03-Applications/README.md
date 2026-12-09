@@ -52,6 +52,8 @@ The notebooks have no graded exercises. More background on the folding encodings
 
 ## Running the notebooks
 
+Finish the setup in [00-Setup-Start-Here](../00-Setup-Start-Here/README.md) first. Then start Jupyter from the repository root with `uv run jupyter lab`, as in step 7 of [Option A of the root README](../README.md#option-a-local-installation-with-uv). That way the kernel, the Python process that runs a notebook's code (see the [Setup glossary](../00-Setup-Start-Here/README.md#glossary-of-terms)), uses the course environment. In VS Code, select the Python of the `.venv` folder in the repository root as the kernel.
+
 Open each notebook from `03-Applications/notebooks`. By default every notebook runs on the Aer simulator. The `USE_HARDWARE` switch in the Setup cell chooses simulator or hardware, as [Simulator or hardware](#simulator-or-hardware) describes. The deuteron and hydrogen notebooks use exact energies by default. Set `shots` to a number such as 4096 to add shot noise.
 
 In every notebook and script of this unit, `shots` sets the Estimator precision $1/\sqrt{\text{shots}}$ in the optimizer loop. The precision is the target standard error of each energy ([Unit 1, Notebook 09](../01-Building-Blocks/notebooks/09_Sampler_vs_Estimator.ipynb)). Only the final sampling of the traveling salesman and folding runs uses `shots` as a number of shots.
@@ -100,7 +102,7 @@ Every notebook and every script runs on the Aer simulator by default. Each one h
 - Notebook: set `USE_HARDWARE = True` in the Setup cell. The default is `USE_HARDWARE = False`. `HARDWARE_BACKEND` names the device.
 - Script: add `--hardware`. The option `--backend NAME` chooses the device and has an effect only together with `--hardware`. Without `--hardware`, the script prints one line that says it ignores `--backend`, and runs on the simulator.
 
-With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token. The script `02_save_token.py` in [`00-Setup-Start-Here`](../00-Setup-Start-Here/README.md) saves it. These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
+With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token. The script `02_save_token.py` in [`00-Setup-Start-Here`](../00-Setup-Start-Here/README.md) saves it. These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike Unit 1 and the six Sampler notebooks and scripts of Unit 2. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
 
 Each notebook and each `main.py` also has one constant, `SEED = 1`. With the same seed, a second run on the simulator prints the same numbers. For this, the notebooks and scripts run the Aer simulator on one thread. On several threads, the numbers of a circuit with 14 or more qubits can change from run to run. The script option `--seed` changes the seed. A run on hardware is never reproducible by seed, because the device adds its own noise.
 

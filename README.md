@@ -250,7 +250,9 @@ yourself, or to see what the script does, follow steps 1 to 3 manually.
    your web browser. A *cell* is one block of text or code in a notebook.
    Each script or notebook runs on the Aer simulator unless you select
    hardware with its one switch: the option `--hardware` for a script, or the
-   hardware setting at the top of a notebook.
+   hardware setting at the top of a notebook: `use_hardware=True` in the
+   `SETTINGS` cell of the Unit 1 and Unit 2 notebooks, or `USE_HARDWARE = True`
+   in the Setup cell of the Setup notebook and the Unit 3 notebooks.
 
 7. **Run notebooks:**
    ```
@@ -332,8 +334,8 @@ order the first time:
   Aer simulator. Its last section runs on IBM hardware only when you set
   `USE_HARDWARE = True` in its Setup cell.
 - `_job_state.py`: a helper module that saves job IDs. Scripts 04 and 05,
-  notebook 06, and the hardware runs of Units 1 and 2 use it. You do not run
-  it.
+  notebook 06, and the hardware runs of Unit 1 and of the six Sampler
+  notebooks and scripts of Unit 2 use it. You do not run it.
 
 ## License
 

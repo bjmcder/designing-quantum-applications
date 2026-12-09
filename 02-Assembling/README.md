@@ -92,7 +92,7 @@ All eight notebooks, including VQE and QAOA, keep their simulator run and add a 
 
 Each notebook and script also has one constant, `SEED = 1`. Every random choice on the simulator, including the shot sampling and the random starting angles of VQE and QAOA, comes from a generator made from it, so a second run prints the same numbers. A script run has one generator. The VQE and QAOA notebooks start a new generator from `SEED` for each run that matches a script run, on Aer or on hardware, and one more for the checks before Step 6. A notebook passes the seed as `seed` in its `SETTINGS` cell, and the script option `--seed` changes it. With the same seed, the VQE notebook prints the same numbers as `python vqa.py --hamiltonian NAME` for each Hamiltonian, and the QAOA notebook prints the same numbers as `python qaoa.py`. A run on hardware is never reproducible by seed, because the device adds its own noise.
 
-For a hardware run, you need a saved IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue.
+For a hardware run, you need a saved IBM token (see `00-Setup-Start-Here`). Hardware jobs wait in a queue. In the six Sampler notebooks and scripts, the job ID is saved as soon as a job is submitted, so you can stop waiting and retrieve the result later with `00-Setup-Start-Here/05_retrieve_job.py`. The VQE and QAOA notebooks and scripts do not save job IDs, so script 05 cannot retrieve a VQE or QAOA hardware run that you stopped.
 
 **Where a run happens.** The six Sampler notebooks call `run_experiments(circuits, args, report, rng)` from `_common.py`. The Phase kickback notebook explains its four arguments in Step 6.
 
