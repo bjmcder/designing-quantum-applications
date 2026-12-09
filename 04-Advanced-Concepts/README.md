@@ -137,6 +137,7 @@ From Unit 3, they are second quantization and correlation energy ([hydrogen-mole
 | Clifford | a gate that sends each of the six states $\lvert 0\rangle, \lvert 1\rangle, \lvert \pm\rangle, \lvert {\pm i}\rangle$ (and their two-qubit products, for a pair) to another of them. One qubit has 24 Cliffords | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
 | closed set | a set of gates in which any gate applied after any other is again in the set | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
 | coherence | the off-diagonal entry $c$ of the density matrix: the relative-phase information that interference uses | [noise_model](notebooks/noise_model.ipynb) |
+| coherent error | an error that pushes the state the same way every time, unlike a random error | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
 | confusion matrix $C$ | the $2\times2$ table of readout probabilities: the entry in row $i$ and column $j$ is the probability of reading $i$ when the qubit holds $j$. Each column adds up to 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | control electronics | the hardware that sends the control signals to the qubit | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
 | correlation | motion of the nucleons that depends on each other. Moves of one nucleon at a time cannot describe it. Moves of pairs can | [nuclei](notebooks/nuclei.ipynb) |
