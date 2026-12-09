@@ -80,7 +80,7 @@ def encode(r: int, c: int, encoding: str, g: int = 3) -> str:
     if encoding == "binary":
         return format(r, f"0{n}b")
     # BU: the options are split into blocks of g. Block r // g (counted
-    # from the right) holds the value (r % g) + 1; every other block is 0.
+    # from the right) holds the value (r % g) + 1. Every other block is 0.
     w = ceil(log2(g + 1))
     blocks = ["0" * w] * ceil(c / g)
     blocks[-1 - r // g] = format(r % g + 1, f"0{w}b")
@@ -126,7 +126,12 @@ def coordinate_cardinality(n_beads: int, grid: tuple[int, ...]) -> list[int]:
 
     Consecutive beads sit on opposite colors of the checkerboard, so each bead
     can use only the sites of its own color. Bead 0 gets the larger color, the
-    one containing site (0, 0).
+    one containing site (0, 0). On a grid with an even number of sites the two
+    colors are mirror images, so no fold is lost. On a grid with an odd number
+    of sites, folds that start on an odd site cannot be encoded, and for some
+    sequences the best fold is one of them. For example, HPHPPHHP on 3x3 has a
+    best fold of energy -2, but the best fold that starts on an even site has
+    energy -1.
 
     Args:
         n_beads: Length of the chain.
@@ -378,7 +383,9 @@ def build_ansatz(
     bitstring is reachable, so every rule must be a penalty in the cost.
     unary: start in a one-hot state and use the XY mixer, so the circuit
     itself never leaves the "one site per bead" states. The one-hot penalty
-    in ops.py is then zero on every state the circuit reaches.
+    in ops.py is then zero on every state the circuit reaches. It stays in
+    the cost operator anyway, so its terms still count in the unary term
+    count and still cost gates in the cost layer.
 
     Args:
         cost: Cost Hamiltonian H_C.

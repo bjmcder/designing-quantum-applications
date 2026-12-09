@@ -68,7 +68,7 @@ def build_ansatz(name: str, mapping: str, reps: int = 2) -> QuantumCircuit:
         ValueError: If the ansatz is unknown.
     """
     if name not in ANSATZES:
-        raise ValueError(f"unknown ansatz {name!r}; choose from {ANSATZES}")
+        raise ValueError(f"unknown ansatz {name!r}. Choose from {ANSATZES}")
     n = n_qubits(mapping)
     if name == "hf":
         return hf_state(mapping)
@@ -88,7 +88,9 @@ def build_ansatz(name: str, mapping: str, reps: int = 2) -> QuantumCircuit:
     for key in wanted:
         # G is anti-Hermitian, so i G is Hermitian and exp(theta G) is the
         # evolution under it for "time" theta. The Pauli terms of one
-        # excitation commute with each other, so a single Trotter step is exact.
+        # excitation commute with each other, so exp(theta G) is the product
+        # of their Pauli rotations, with no approximation (one Trotter step,
+        # in Qiskit's words, is exact here).
         op = to_pauli(1j * generators[key], mapping)
         theta = Parameter(f"theta_{key}")
         circuit.append(PauliEvolutionGate(op, time=theta), range(n))

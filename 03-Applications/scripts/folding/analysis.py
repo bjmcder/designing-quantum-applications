@@ -14,7 +14,7 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files, and notebooks switch back to inline
 import matplotlib.pyplot as plt
 from encoding import bits_from_key, decode_coordinate
 from ops import enumerate_folds, fold_energy, is_valid_fold
@@ -79,14 +79,15 @@ def print_ranking(
         print("No valid conformation was sampled.")
         print("Try more --shots, --starts or --reps.")
         return
-    width = len(ranked[0]["bits"])
-    print(f"{'rank':>4}  {'energy':>6}  {'prob':>7}  {'bits':<{width}}  path")
+    label = "bits (qubit 0 first)"
+    width = max(len(ranked[0]["bits"]), len(label))
+    print(f"{'rank':>4}  {'energy':>6}  {'prob':>7}  {label:<{width}}  path")
     for k, r in enumerate(ranked[:top], start=1):
         path = " ".join(f"({x},{y})" for x, y in r["coords"])
         energy = r["energy"] + 0  # + 0 turns -0.0 into 0.0
         print(
             f"{k:>4}  {energy:>+6.0f}  {r['probability']:>7.2%}  "
-            f"{r['bits']}  {path}"
+            f"{r['bits']:<{width}}  {path}"
         )
     if len(ranked) > top:
         print(f"... {len(ranked) - top} more (use --top to show more)")
@@ -163,6 +164,7 @@ def plot_results(
         ylabel="sampled probability",
     )
     fig.savefig(out, dpi=150)
+    plt.close(fig)
     print(f"\nSaved {out}")
 
 

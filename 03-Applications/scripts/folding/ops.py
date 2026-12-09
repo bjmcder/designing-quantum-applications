@@ -47,10 +47,10 @@ from encoding import (
 )
 from qiskit.quantum_info import SparsePauliOp
 
-SEQUENCE = "HPPHPH"
+SEQUENCE = "HPPHHP"
 GRID = (2, 3)
 EPS = 1.0  # energy gained per H-H contact
-LAM = 3.0  # penalty weight; enough for the short example chains, may need to grow
+LAM = 3.0  # penalty weight, enough for short chains (longer ones may need more)
 
 # A polynomial in the bits, stored as {monomial: coefficient}. A monomial is a
 # frozenset of bit indices, so frozenset({0, 2}) means x_0 * x_2 and the empty

@@ -25,7 +25,7 @@ from qiskit.quantum_info import Operator, SparsePauliOp
 
 HBAR_OMEGA = 7.0  # MeV, oscillator spacing
 V0 = 5.68658111  # MeV, strength of the contact interaction
-EXPERIMENT = -2.224575  # MeV, measured deuteron binding energy
+EXPERIMENT = -2.224575  # MeV, measured ground-state energy (binding energy is its negative)
 
 MAPPINGS = ("binary", "gray", "unary")
 
@@ -109,7 +109,7 @@ def n_qubits(n_states: int, mapping: str) -> int:
         return n_states
     if mapping in ("binary", "gray"):
         return int(np.log2(n_states))
-    raise ValueError(f"unknown mapping {mapping!r}; choose from {MAPPINGS}")
+    raise ValueError(f"unknown mapping {mapping!r}. Choose from {MAPPINGS}")
 
 
 def encode(n: int, mapping: str) -> int:
@@ -136,7 +136,7 @@ def encode(n: int, mapping: str) -> int:
         return n ^ (n >> 1)
     if mapping == "unary":
         return 1 << n
-    raise ValueError(f"unknown mapping {mapping!r}; choose from {MAPPINGS}")
+    raise ValueError(f"unknown mapping {mapping!r}. Choose from {MAPPINGS}")
 
 
 def _site(letters: dict[int, str], width: int) -> SparsePauliOp:
@@ -166,9 +166,10 @@ def _unary_pauli(matrix: np.ndarray) -> SparsePauliOp:
 
     The operator is only fixed on the N states with one excitation. The other
     states are not oscillator states, and this form gives them whatever the
-    sum says, 0 for no excitation. For the Hamiltonian they are sums of
-    oscillator energies, and all but the ground state are positive, so none
-    of them goes below the ground state.
+    sum says, 0 for no excitation. For the Hamiltonian, a state with k
+    excitations has energies that are sums of k different eigenvalues of the
+    N x N matrix. For the sizes used here, all eigenvalues but the lowest
+    are positive, so none of these goes below the ground state.
 
     Args:
         matrix: N x N operator on the oscillator states.
@@ -275,7 +276,7 @@ def exact_energies(n_states: int) -> dict[str, float]:
         exact:      lowest eigenvalue of the N x N matrix, the answer to find.
         ref:        energy of the state |0>, with no mixing of other states.
         converged:  the same problem in a very large basis, N = 256.
-        experiment: the measured value.
+        experiment: the measured ground-state energy.
     """
     H = basis_hamiltonian(n_states)
     return {

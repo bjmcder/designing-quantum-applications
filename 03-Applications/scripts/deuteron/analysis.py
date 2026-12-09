@@ -16,7 +16,7 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files, and notebooks switch back to inline
 import matplotlib.pyplot as plt
 import numpy as np
 from encoding import LABELS
@@ -80,10 +80,11 @@ def print_table(data: dict, rows: list[dict]) -> None:
     ex = data["exact"]
     shots = f"{data['shots']} shots" if data["shots"] else "exact energies"
     print(f"\nDeuteron in {data['n_states']} oscillator states on {data['backend']}, {shots}")
-    print(f"Exact energy in this basis:  {ex['exact']:.6f} MeV")
-    print(f"Reference |0> energy:        {ex['ref']:.6f} MeV")
-    print(f"Infinite-basis energy:       {ex['converged']:.6f} MeV")
-    print(f"Measured binding energy:     {ex['experiment']:.6f} MeV\n")
+    print(f"Exact energy in this basis:   {ex['exact']:.6f} MeV")
+    print(f"Reference |0> energy:         {ex['ref']:.6f} MeV")
+    print(f"Infinite-basis energy:        {ex['converged']:.6f} MeV")
+    print(f"Measured ground-state energy: {ex['experiment']:.6f} MeV")
+    print(f"Measured binding energy:      {-ex['experiment']:.6f} MeV\n")
     head = f"{'mapping':>8} {'ansatz':>7} {'qubits':>6} {'terms':>5} "
     head += f"{'angles':>6} {'CX':>4} {'depth':>5} {'evals':>6} "
     print(head + f"{'error (keV)':>12}")
@@ -201,6 +202,7 @@ def plot_results(data: dict, rows: list[dict], out: Path) -> None:
     plot_convergence(np.atleast_1d(axes), data, rows)
     plot_final(bottom.subplots(), rows)
     fig.savefig(out, dpi=150)
+    plt.close(fig)
     print(f"\nSaved {out}")
 
 

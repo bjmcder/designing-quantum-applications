@@ -81,15 +81,15 @@ number of qubits. The encoding (unary, binary, or block-unary binary
 
 Bit to qubit (Sec. III, before Eq. 7). Each bit becomes one qubit through
 
-$$x_k \;\to\; \frac{1-\sigma^z_k}{2},$$
+$$x_k \;\to\; \frac{I-Z_k}{2},$$
 
-where $\sigma^z_k$ is the Pauli-$Z$ operator on qubit $k$. Thus $x_k = 0
-\leftrightarrow |0\rangle$ ($\sigma^z = +1$) and $x_k = 1 \leftrightarrow
-|1\rangle$ ($\sigma^z = -1$). Any polynomial cost in the bits then becomes an
+where $Z_k$ is the Pauli-$Z$ operator on qubit $k$ (the paper writes $\sigma^z_k$)
+and $I$ is the identity. Thus $x_k = 0 \leftrightarrow |0\rangle$ ($Z = +1$) and
+$x_k = 1 \leftrightarrow |1\rangle$ ($Z = -1$). Any polynomial cost in the bits then becomes an
 *Ising Hamiltonian*, which is a sum of products of Pauli-$Z$ operators:
 
-$$H_\text{cost} = \sum h_i\sigma^z_i + \sum J_{ij}\sigma^z_i\sigma^z_j + \sum
-J_{ijk}\sigma^z_i\sigma^z_j\sigma^z_k + \cdots \quad\text{(Eq. 7)},$$
+$$H_\text{cost} = \sum h_iZ_i + \sum J_{ij}Z_iZ_j + \sum
+J_{ijk}Z_iZ_jZ_k + \cdots \quad\text{(Eq. 7)},$$
 
 where $h_i$, $J_{ij}$, and $J_{ijk}$ are real coefficients. The Hamiltonian is
 *$k$-local* when no term acts on more than $k$ qubits. The *locality* of a
@@ -123,8 +123,8 @@ index for one bead. Here $c$ is the number of conformations of that bead.
   *Hamming weight* of a bitstring is its number of 1 bits. The bitstring as a
   whole has Hamming weight $N$, one per bead.
 - Feasible fraction (one-hot condition only): $|F|/|S| = \prod_i c_i/2^{c_i}$
-  (Table III, feasible fraction per encoding). For $c_i = 2$ this is at most
-  $2^{-N}$.
+  (Table III, feasible fraction per encoding). If every bead has $c_i = 2$,
+  this is $(2/2^2)^N = 2^{-N}$, where $N$ is the number of beads.
 - Locality: 2. Only one- and two-body terms appear. One-body terms: $\sum_i
   c_i$. Two-body terms: $\binom{\sum_i c_i}{2}$ (Table II, Sec. IV B).
 
@@ -172,7 +172,10 @@ index for one bead. Here $c$ is the number of conformations of that bead.
   Take an 8-bead chain on a 3x3 grid ($c_i$ alternates 5 and 4). Binary needs
   20 qubits and its largest term acts on 6 qubits. BU with $g=3$ needs 32
   qubits and its largest term acts on 8 qubits. The 2x3 grid ($c_i = 3$) hides
-  this, because BU and binary are the same code there.
+  this, because there BU and binary use the same number of qubits and give the
+  same largest term. The code words differ: binary stores $r$ (`00`, `01`,
+  `10`), and BU stores $r+1$ (`01`, `10`, `11`), because `00` marks a block that
+  is off.
 
 ### Worked example: $c = 5$ (Table I)
 
@@ -229,7 +232,12 @@ $$
 $$
 
 The first bead uses the ceiling, which is the larger (even) sublattice when the
-site count is odd. After that the entries alternate.
+site count is odd. After that the entries alternate. The course code always puts
+the first bead on the even sublattice. With an even site count the two
+sublattices are mirror images, so no fold is lost. With an odd site count, folds
+that start on an odd site cannot be encoded, and for some sequences the best fold
+is one of them (for example `HPHPPHHP` on $3\times3$: energy $-2$ on the full
+grid, $-1$ from an even start).
 
 Bitstring to conformation. Index the sites of each parity class $0,1,2,\dots$ in
 some fixed order, for example row-major. The code of bead $i$ (unary, binary, or
@@ -488,13 +496,13 @@ qubits. The study draws $c_i$ from the uniform distribution $\mathcal U(2,100)$
   bound. The paper does not determine how many layers are needed or whether the
   algorithm succeeds (Sec. I).
 - Gate compilation (App. B, Eq. B1, Fig. 10). Each $m$-body term
-  $\exp[-\mathrm{i}\tfrac{\alpha}{2}\sigma^z_i\cdots\sigma^z_\ell]$ becomes a
-  ladder of CNOT gates, where $\alpha$ is a rotation angle and $\ell$ is the last
-  qubit index of the term. A *CNOT* (controlled NOT) gate is a two-qubit gate
+  $\exp[-\mathrm{i}\tfrac{\alpha}{2}Z_i\cdots Z_\ell]$ becomes a
+  ladder of CX gates, where $\alpha$ is a rotation angle and $\ell$ is the last
+  qubit index of the term. A *CX* gate (controlled NOT, also called CNOT) is a two-qubit gate
   that flips the target qubit when the control qubit is 1. The ladder computes the
   parity onto one qubit. Then an $R_z(\alpha)$ gate (a rotation about the $z$
   axis by the angle $\alpha$) acts, followed by the reverse ladder. That costs
-  $2(m-1)$ CNOTs. One-body terms are single $R_z$ gates. The study assumes
+  $2(m-1)$ CX gates. One-body terms are single $R_z$ gates. The study assumes
   all-to-all connectivity. Naive routing on limited connectivity can add $O(n^3)$
   depth, where $n$ is the size parameter of Sec. III B. Swap networks reduce that
   to linear overhead (Sec. III B).
@@ -508,10 +516,13 @@ qubits. The study draws $c_i$ from the uniform distribution $\mathcal U(2,100)$
     bitstring is reachable. All constraints must then be penalty terms. Here $X$
     is the Pauli-$X$ operator.
   - For unary codes, a Hamming-weight-preserving (XY) mixer started from a valid
-    one-hot state stays inside the one-hot subspace. That removes the
-    one-site-per-bead constraint of Sec. 3.1 from the cost. This is the
+    one-hot state stays inside the one-hot subspace. That makes the
+    one-site-per-bead penalty of Sec. 3.1 unnecessary. This is the
     alternating operator ansatz idea of Ref. 37 and is not analyzed in this
-    paper.
+    paper. The course code keeps the one-hot penalty in the cost anyway. It
+    is zero on every state that the circuit reaches, so it changes no energy
+    that QAOA sees, but its terms still count in the unary term count and
+    still cost gates in the cost layer.
 - Encoding versus hardware (Sec. V).
   - Binary has the fewest qubits and the smallest infeasible set but the highest
     locality. It suits hardware with native multiqubit gates, such as trapped
@@ -555,12 +566,12 @@ does not reach it, as the worked contrast in [§2.3](#sec-2-3) shows.
 3. Write the classical decoder from bitstring to coordinates, plus validity
    checks (one-hot, range, self-avoidance, connectivity, no backturn). Use them
    to classify sampled bitstrings.
-4. Build costs as polynomials in bits. Substitute $x = (1-Z)/2$, where $Z$ is the
+4. Build costs as polynomials in bits. Substitute $x = (I-Z)/2$, where $Z$ is the
    Pauli-$Z$ operator, and collect Pauli-$Z$ strings (for example as a Qiskit
    `SparsePauliOp`).
-5. Use `PauliEvolutionGate` or explicit CNOT ladders for
+5. Use `PauliEvolutionGate` or explicit CX ladders for
    $\mathrm{e}^{-\mathrm{i}\gamma H}$, where $H$ is the Hamiltonian. Confirm that
-   the CNOT count is $2(m-1)$ per $m$-body term.
+   the CX count is $2(m-1)$ per $m$-body term.
 6. Reverse Qiskit count keys before decoding.
 
 ## Glossary of terms
@@ -572,9 +583,9 @@ does not reach it, as the worked contrast in [§2.3](#sec-2-3) shows.
 | bead | One unit (amino acid) of the coarse-grained protein chain. | [§1](#sec-1) |
 | BU-binary | Block-unary binary encoding. Each bead has blocks of $g$ conformations. Exactly one block is active, and its nonzero binary value picks a conformation. | [§1](#sec-1), defined in [§2.3](#sec-2-3) |
 | cardinality vector | The vector $\mathbf C$ of set sizes $c_i$, one per bead. | [§1](#sec-1) |
-| CNOT | Controlled NOT: a two-qubit gate that flips the target qubit when the control qubit is 1. | [§5](#sec-5) |
 | conformation | The choice that the encoding records for one bead: a lattice site, a turn, or a rotamer. | [§1](#sec-1) |
 | coordination number | The number of nearest neighbors of one lattice site. It is 4 on the square lattice and 6 on the cubic lattice. | [§3.2](#sec-3-2) |
+| CX | Controlled NOT: a two-qubit gate that flips the target qubit when the control qubit is 1. Also called CNOT. | [§5](#sec-5) |
 | feasible set | The set $F$ of bitstrings that pick exactly one valid conformation per bead and violate no physical constraint. | [§1](#sec-1) |
 | Hamming weight | The number of 1 bits in a bitstring. | [§2.1](#sec-2-1) |
 | HP model | Hydrophobic-polar model. Each bead is hydrophobic (H) or polar (P). | [§1](#sec-1) |
@@ -612,6 +623,7 @@ does not reach it, as the worked contrast in [§2.3](#sec-2-3) shows.
 | $H_\text{cost}$ | Cost Hamiltonian (Eq. 7) | energy (model units) | [§1](#sec-1) |
 | $H_\text{overlap}$ | Penalty Hamiltonian for overlapping beads (Eq. C16) | energy (model units) | [§3.2](#sec-3-2) |
 | $H_\text{pair}$ | Contact Hamiltonian (Eq. C21) | energy (model units) | [§3.2](#sec-3-2) |
+| $I$ | Identity operator | 1 | [§1](#sec-1) |
 | $i$, $j$ | Indices of beads (or turns, in $d^j$). Also summation indices | n/a | [§1](#sec-1) |
 | $\mathrm{i}$ | Imaginary unit | 1 | [§5](#sec-5) |
 | $k$ | Bit, bead, or summation index. In "$k$-local" it is the locality bound | n/a | [§1](#sec-1) |
@@ -641,14 +653,14 @@ does not reach it, as the worked contrast in [§2.3](#sec-2-3) shows.
 | $u$ | Slack-size parameter from Table IV. Also a summation index in Eq. C14 | 1 | [§3.2](#sec-3-2) |
 | $x$ | A bit or bitstring, as in $x_k$ | 1 | [§1](#sec-1) |
 | $x$, $y$, $z$ | Site coordinates. Written $x_i$, $y_i$, $z_i$ for bead $i$ | lattice spacing | [§3.1](#sec-3-1) |
-| $X$, $Z$ | Pauli-$X$ and Pauli-$Z$ operators | 1 | [§5](#sec-5) |
+| $X$, $Z$, $Z_k$ | Pauli-$X$ and Pauli-$Z$ operators, and the Pauli-$Z$ operator on qubit $k$ | 1 | [§1](#sec-1) |
 | $\alpha$ | Rotation angle in Eq. B1 | rad | [§5](#sec-5) |
 | $\alpha_{ij}$ | Slack integer of bead pair $(i,j)$ (Eq. C15) | 1 | [§3.2](#sec-3-2) |
 | $\gamma$ | Real parameter of the QAOA cost layer | inverse energy | [§5](#sec-5) |
 | $\lambda$ | Penalty weight in Eq. C16 | energy (model units) | [§3.2](#sec-3-2) |
 | $\mu_{ij}$ | Number of slack qubits of pair $(i,j)$, $\mu_{ij} = \lceil 2u\rceil$ | 1 | [§3.2](#sec-3-2) |
 | $\omega_{jk}$ | Contact flag qubit of pair $(j,k)$ | 1 | [§3.2](#sec-3-2) |
-| $\sigma^z_k$ | Pauli-$Z$ operator on qubit $k$ | 1 | [§1](#sec-1) |
+| $\sigma^z_k$ | The paper's name for $Z_k$, the Pauli-$Z$ operator on qubit $k$ | 1 | [§1](#sec-1) |
 | $\mathcal U(a,b)$ | Uniform distribution on the range $a$ to $b$ | n/a | [§4](#sec-4) |
 | $\lceil\cdot\rceil$, $\lfloor\cdot\rfloor$ | Ceiling and floor | n/a | [§2.2](#sec-2-2) |
 | $\lvert\cdot\rvert$ | Number of elements of a set | n/a | [§1](#sec-1) |

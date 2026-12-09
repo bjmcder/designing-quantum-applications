@@ -12,8 +12,16 @@ same random numbers, so the differences in the results come from the pair, not
 from luck.
 
 Called from main.py. With no backend name it runs on the Aer simulator, where
-the energy is exact unless ``shots`` is set; with a backend name it runs on
-IBM hardware inside a single Session.
+the energy is exact unless ``shots`` is set. With a backend name it runs on
+IBM hardware inside a single Session, with the default saved IBM account.
+
+Seeds: main.py passes one seed (SEED = 1 by default). The Aer Estimator takes
+one child seed per energy from a generator made from it, so a rerun prints
+the same numbers. Each pair also starts its own generator from the seed for
+its starting angles and its transpiler seed, so every pair gets the same
+starting angles. The Aer Estimator runs on one thread (AER_OPTIONS), because
+several threads change the numbers of large circuits from run to run. A
+hardware run is never reproducible by seed.
 """
 
 import time
@@ -21,24 +29,79 @@ import time
 import numpy as np
 from encoding import ANSATZES, build_ansatz, circuit_cost, initial_point
 from ops import MAPPINGS, build_hamiltonian, exact_energies
+from qiskit.primitives import PrimitiveResult
+from qiskit.primitives.containers.estimator_pub import EstimatorPub
+from qiskit.primitives.primitive_job import PrimitiveJob
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
 from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 from scipy.optimize import minimize
 
 
-def get_primitives(backend_name: str | None):
+# Aer spreads a large statevector (14 qubits or more) over several threads by
+# default, and the order of the sums then changes the last digits of an energy
+# from run to run. The optimizer amplifies those digits, so one thread keeps a
+# rerun with the same seed identical.
+AER_OPTIONS = {"backend_options": {"max_parallel_threads": 1}}
+
+
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator."""
+    return int(rng.integers(2**31 - 1))
+
+
+class SeededEstimator(AerEstimator):
+    """Aer EstimatorV2 that gives every PUB its own seed from ``rng``.
+
+    With one fixed seed, Aer would add the same noise to every energy. A new
+    seed per PUB, drawn in program order, keeps the noise independent from
+    one evaluation to the next and still makes a rerun print the same numbers.
+    """
+
+    def __init__(self, rng: np.random.Generator, *, options=None):
+        super().__init__(options=options)
+        self._rng = rng
+
+    def run(self, pubs, *, precision=None):
+        if precision is None:
+            precision = self.options.default_precision
+        coerced = [EstimatorPub.coerce(pub, precision) for pub in pubs]
+        self._validate_pubs(coerced)
+        seeds = [child_seed(self._rng) for _ in coerced]
+        job = PrimitiveJob(self._run_seeded, coerced, seeds)
+        job._submit()
+        return job
+
+    def _run_seeded(self, pubs, seeds):
+        results = []
+        for pub, seed in zip(pubs, seeds):
+            options = {
+                "default_precision": self.options.default_precision,
+                "backend_options": dict(self.options.backend_options),
+                "run_options": {
+                    **self.options.run_options,
+                    "seed_simulator": seed,
+                },
+            }
+            results.append(AerEstimator(options=options)._run_pub(pub))
+        return PrimitiveResult(results, metadata={"version": 2})
+
+
+def get_primitives(backend_name: str | None, rng: np.random.Generator):
     """Create the backend, the Estimator and, on hardware, a Session.
 
     Args:
         backend_name: IBM backend name, or None for the Aer simulator.
+        rng: The run's generator. The Aer Estimator draws one seed per
+            energy from it. Hardware ignores it.
 
     Returns:
         (backend, estimator, session). The session is None on the simulator.
     """
     if backend_name is None:
-        return AerSimulator(), AerEstimator(), None
+        return AerSimulator(), SeededEstimator(rng, options=AER_OPTIONS), None
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import EstimatorV2, QiskitRuntimeService, Session
 
     backend = QiskitRuntimeService().backend(backend_name)
@@ -94,7 +157,8 @@ def optimize(
     starts: int = 3,
     shots: int = 0,
     maxiter: int = 300,
-    seed: int = 1,
+    *,
+    seed: int,
 ) -> dict:
     """Run the loop for one (mapping, ansatz) pair.
 
@@ -106,14 +170,17 @@ def optimize(
         backend: Backend to transpile the circuits for.
         reps: Layers of the hardware-efficient ansatzes.
         starts: Random restarts of the optimizer.
-        shots: Shots per energy. 0 gives exact energies on the simulator;
-            otherwise ``precision = 1 / sqrt(shots)`` is the target
+        shots: Sets the Estimator precision 1/sqrt(shots) of each energy.
+            0 gives exact energies on the simulator.
+            Otherwise ``precision = 1 / sqrt(shots)`` is the target
             standard error of a +-1 observable. Aer adds noise of exactly
             that size to every energy. The true shot noise of <H> depends on
             the Pauli coefficients. For H2 they are below 1 Ha, so it is
             smaller (about 2 to 3 mHa at 4096 shots per Pauli term).
         maxiter: Maximum optimizer iterations per restart.
-        seed: Seed for the random starting angles.
+        seed: Seed of the starting angles and the transpiler. Each call
+            starts a new generator from it, so every pair gets the same
+            starting angles.
 
     Returns:
         The run record: problem size, circuit cost, energy history of every
@@ -123,17 +190,36 @@ def optimize(
     ansatz = build_ansatz(ansatz_name, mapping, reps)
     depth, two_qubit = circuit_cost(ansatz)
 
+    # The same seed gives every pair the same starting angles.
+    rng = np.random.default_rng(seed)
+    n_starts = starts if ansatz.num_parameters else 1
+    x0s = [
+        initial_point(ansatz_name, ansatz.num_parameters, rng)
+        for _ in range(n_starts)
+    ]
     # Transpile once for the backend. The angles stay symbolic, so this
     # serves every step of the loop. The Hamiltonian follows the layout.
-    pm = generate_preset_pass_manager(backend=backend, optimization_level=3)
+    # Aer accepts many two-qubit gates, and the transpiler breaks ties
+    # between them differently from one process to the next, even with a
+    # seed. The simulator therefore gets the fixed gate set of circuit_cost,
+    # so a rerun with the same seed prints the same numbers.
+    seed_transpiler = child_seed(rng)
+    if isinstance(backend, AerSimulator):
+        pm = generate_preset_pass_manager(
+            basis_gates=["rz", "sx", "x", "cx"],
+            optimization_level=3,
+            seed_transpiler=seed_transpiler,
+        )
+    else:
+        pm = generate_preset_pass_manager(
+            backend=backend, optimization_level=3, seed_transpiler=seed_transpiler
+        )
     isa = pm.run(ansatz)
     isa_h = hamiltonian.apply_layout(isa.layout)
     precision = 1 / np.sqrt(shots) if shots else 0.0
 
-    rng = np.random.default_rng(seed)
     history, best_x, best_e = [], None, np.inf
-    for _ in range(starts if ansatz.num_parameters else 1):
-        x0 = initial_point(ansatz_name, ansatz.num_parameters, rng)
+    for x0 in x0s:
         x, hist = minimize_energy(estimator, isa, isa_h, x0, precision, maxiter)
         history.append(hist)
         if min(hist) < best_e:
@@ -167,7 +253,8 @@ def run(
     starts: int = 3,
     shots: int = 0,
     maxiter: int = 300,
-    seed: int = 1,
+    *,
+    seed: int,
 ) -> dict:
     """Optimize every (mapping, ansatz) pair.
 
@@ -178,15 +265,18 @@ def run(
         backend_name: IBM backend name, or None for the Aer simulator.
         reps: Layers of the hardware-efficient ansatzes.
         starts: Random restarts of the optimizer.
-        shots: Shots per energy, 0 for exact energies on the simulator.
+        shots: Sets the Estimator precision 1/sqrt(shots) of each energy,
+            0 for exact energies on the simulator.
         maxiter: Maximum optimizer iterations per restart.
-        seed: Seed for the random starting angles.
+        seed: Seed of the run: the Aer Estimator noise and, for every
+            pair, the starting angles.
 
     Returns:
         The settings, the exact energies, the run time, and one run record per
         pair, as ``analysis.analyze`` expects.
     """
-    backend, estimator, session = get_primitives(backend_name)
+    rng = np.random.default_rng(seed)
+    backend, estimator, session = get_primitives(backend_name, rng)
     exact = exact_energies(distance)
     print(
         f"R = {distance} Å: exact FCI energy {exact['fci']:.6f} Ha, "
@@ -199,7 +289,7 @@ def run(
             for name in ansatzes:
                 rec = optimize(
                     distance, mapping, name, estimator, backend,
-                    reps, starts, shots, maxiter, seed,
+                    reps, starts, shots, maxiter, seed=seed,
                 )  # fmt: skip
                 n_evals = sum(len(h) for h in rec["history"])
                 print(

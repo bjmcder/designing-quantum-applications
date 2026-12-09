@@ -72,7 +72,7 @@ def build_ansatz(
         ValueError: If the ansatz is unknown.
     """
     if name not in ANSATZES:
-        raise ValueError(f"unknown ansatz {name!r}; choose from {ANSATZES}")
+        raise ValueError(f"unknown ansatz {name!r}. Choose from {ANSATZES}")
     n = n_qubits(n_states, mapping)
     if name == "ref":
         return ref_state(n_states, mapping)
@@ -89,9 +89,12 @@ def build_ansatz(
     circuit.name = name
     for k, G in enumerate(rotation_generators(n_states)):
         # G is anti-Hermitian, so i G is Hermitian and exp(theta G) is the
-        # evolution under it for "time" theta. The two Pauli terms of one
-        # rotation commute, so a single Trotter step is exact. Different
-        # rotations do not commute, so their order matters.
+        # evolution under it for "time" theta. The Pauli terms of one
+        # rotation (two in unary, more in binary and Gray) commute with each
+        # other, so exp(theta G) is the product of their Pauli rotations, with
+        # no approximation (one Trotter step, in Qiskit's
+        # words, is exact here). Different rotations do not commute, so
+        # their order matters.
         op = to_pauli(1j * G, mapping)
         theta = Parameter(f"theta_{k:02d}")  # sorted order = chain order
         circuit.append(PauliEvolutionGate(op, time=theta), range(n))
