@@ -71,7 +71,7 @@ def observable(name: str) -> SparsePauliOp:
         ValueError: If the experiment is unknown.
     """
     if name not in EXPERIMENTS:
-        raise ValueError(f"unknown experiment {name!r}; choose from {EXPERIMENTS}")
+        raise ValueError(f"unknown experiment {name!r}. Choose from {EXPERIMENTS}")
     return SparsePauliOp(OBSERVABLES[name])
 
 

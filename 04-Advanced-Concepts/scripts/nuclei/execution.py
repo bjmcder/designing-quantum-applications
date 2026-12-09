@@ -9,7 +9,7 @@ The variational loop (VQE):
 The loop is restarted from a few random points because the landscape has local
 minima. Every pair of fermion mapping and ansatz gets the same budget and the
 same random numbers, so the differences in the results come from the pair, not
-from luck. The Hamiltonian includes the number penalty for every ansatz; it
+from luck. The Hamiltonian includes the number penalty for every ansatz. It
 costs nothing for those that conserve the numbers of nucleons.
 
 Called from main.py. With no backend name it runs on the Aer simulator, where
@@ -161,8 +161,8 @@ def optimize(
         backend: Backend to transpile the circuits for.
         reps: Layers of the hardware-efficient ansatz.
         starts: Random restarts of the optimizer.
-        shots: Shots per energy. 0 gives exact energies on the simulator;
-            otherwise ``precision`` is 1 / sqrt(shots) MeV. On Aer this is the size
+        shots: Shots per energy. 0 gives exact energies on the simulator.
+            Otherwise ``precision`` is 1 / sqrt(shots) MeV. On Aer this is the size
             of Gaussian noise added to each energy, whatever the scale of H.
             On hardware Runtime turns it into shots, and the real error of
             the energy is larger, because H has coefficients of several MeV.

@@ -25,7 +25,7 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files. Notebooks switch back to inline.
 import matplotlib.pyplot as plt
 import numpy as np
 from ops import decay, eplg, initial_guess, layer_fidelity, process_fidelity

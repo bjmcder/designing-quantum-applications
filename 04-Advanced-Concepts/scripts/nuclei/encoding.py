@@ -156,7 +156,7 @@ def build_ansatz(
         ValueError: If the ansatz is unknown.
     """
     if name not in ANSATZES:
-        raise ValueError(f"unknown ansatz {name!r}; choose from {ANSATZES}")
+        raise ValueError(f"unknown ansatz {name!r}. Choose from {ANSATZES}")
     width = n_modes(n_orb)
     circuit = reference_state(z, n, n_orb, mapping)
     circuit.name = name

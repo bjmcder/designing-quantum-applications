@@ -1,6 +1,6 @@
 """Encoding: the test circuit and the two ways to make its noise larger.
 
-The test circuit (two qubits, no measurement; the Estimator measures ZZ):
+The test circuit has two qubits and no measurement. The Estimator measures ZZ:
 
     RY(THETA) on qubit 0, then N CX gates on (0, 1).
 

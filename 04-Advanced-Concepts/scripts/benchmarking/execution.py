@@ -189,7 +189,7 @@ def run(
                 if name == "t1":  # slow noise along Z does not matter for T1
                     pubs.append((isa, obs, None, precision))
                 else:
-                    # One value per frequency offset; the results are averaged.
+                    # One value per frequency offset. The results are averaged.
                     scaled = precision * np.sqrt(len(shifts))
                     pubs.append((isa, obs, shifts[:, None], scaled))
             else:
@@ -224,7 +224,7 @@ def run(
         for _ in times:
             res = result[k].data
             k += 1
-            # The simulator gives an array over offsets; hardware a number.
+            # The simulator gives an array over offsets, hardware a number.
             ev = float(np.mean(res.evs))
             std = float(np.sqrt(np.mean(np.square(res.stds)) / np.size(res.evs)))
             evs.append(scale * ev + shift_ro)

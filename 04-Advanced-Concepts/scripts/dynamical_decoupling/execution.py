@@ -218,8 +218,8 @@ def make_pub(
 def read_results(result, count: int) -> tuple[list, list]:
     """Expectation values and standard errors of the first ``count`` pubs.
 
-    The simulator gives an array over noise members, which is averaged;
-    hardware gives a number.
+    The simulator gives an array over noise members, which is averaged.
+    Hardware gives a number.
     """
     evs, stds = [], []
     for k in range(count):

@@ -96,7 +96,7 @@ def get_primitives(backend_name: str | None, rng: np.random.Generator, factors=F
         rng: The run's generator. The Aer Estimator draws one seed per
             circuit from it. Hardware ignores it.
         factors: Noise factors the Runtime Estimator should use (hardware
-            only; on the simulator we fold the circuits ourselves).
+            only. On the simulator we fold the circuits ourselves).
 
     Returns:
         (backend, estimator). On the simulator the backend is None and the
@@ -140,7 +140,7 @@ def run(
         n_cx: Numbers of CX gates (even numbers), one circuit length each.
         factors: Noise factors, from 1 up.
         repeats: How many times to repeat the whole measurement (simulator
-            only; hardware runs once).
+            only. Hardware runs once).
         precision: Target standard error of each expectation value. On
             hardware it sets the shots, about 1 / precision^2. The simulator
             adds Gaussian noise of this size to the exact value.
@@ -192,7 +192,7 @@ def run(
         else:
             data = result[k].data
             evs.append([np.asarray(data.evs_noise_factors, dtype=float).tolist()])
-            # Row i is extrapolator i; the first column is noise factor 0.
+            # Row i is extrapolator i. The first column is noise factor 0.
             zero = np.asarray(data.evs_extrapolated, dtype=float)[..., 0]
             runtime.append(dict(zip(METHODS, zero.tolist())))
 
