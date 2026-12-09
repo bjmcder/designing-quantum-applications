@@ -51,12 +51,12 @@ def main() -> int:
         "--backend",
         help=f"IBM device for --hardware (default: {HARDWARE_BACKEND}).",
     )
-    parser.add_argument("--reps", type=int, default=2, help="QAOA layers.")
+    parser.add_argument("--reps", type=int, default=2, help="QAOA layers (default: 2).")
     parser.add_argument(
         "--starts",
         type=int,
         default=3,
-        help="Random restarts of the optimizer.",
+        help="Random restarts of the optimizer (default: 3).",
     )
     parser.add_argument(
         "--shots",
@@ -77,7 +77,7 @@ def main() -> int:
         "--seed",
         type=int,
         default=SEED,
-        help="Seed of every random choice on the simulator.",
+        help=f"Seed of every random choice on the simulator (default: SEED = {SEED}).",
     )
     parser.add_argument("--top", type=int, default=10, help="Tours to list.")
     args = parser.parse_args()
