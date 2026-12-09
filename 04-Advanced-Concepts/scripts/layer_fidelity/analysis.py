@@ -107,10 +107,10 @@ def print_table(data: dict, result: dict) -> None:
         result: Output of ``fit_layer``.
     """
     truth = data["truth"]
-    print(f"{'link':<8} {'decay rate p':>20} {'process fidelity':>22} {'built in':>9}")
+    print(f"{'link':<8} {'decay rate p':>20} {'process fidelity':>22} {'built-in PF':>12}")
     for name, link in result["links"].items():
         p, pe = link["params"]["p"], link["errors"]["p"]
-        built = f"{truth[name]['pf']:>9.4f}" if truth else f"{'-':>9}"
+        built = f"{truth[name]['pf']:>12.4f}" if truth else f"{'-':>12}"
         print(
             f"{name:<8} {p:>11.4f} +/- {pe:<6.4f} {link['pf']:>11.4f} +/- "
             f"{link['pf_error']:<6.4f} {built}"

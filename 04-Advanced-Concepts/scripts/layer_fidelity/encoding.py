@@ -47,10 +47,10 @@ def transpile_for(circuit: QuantumCircuit, backend, chain: list[int] | None = No
     optimizer would delete it. On hardware, logical qubit i goes to physical
     qubit ``chain[i]``, and every gate is rewritten in the gates of the
     device. On the simulator ``backend`` is the AerSimulator of
-    ``execution.get_backend`` and ``chain`` is None. Aer runs the gates of the
-    sequences (h, s, sdg, x, y, z, and cx) as they are, so the circuit keeps
-    them. Only the CX gates carry noise there, and the CX count is the same as
-    after a rewrite in CX, SX, and RZ gates.
+    ``execution.get_backend`` and ``chain`` is None. Its noise model limits
+    its gates to CX, SX, and RZ (and the idle gate ``id``), so the circuit is
+    rewritten in those gates too, and every CX is kept. Only the CX gates
+    carry noise there.
 
     Args:
         circuit: A circuit from ``build_layer_circuit``.
