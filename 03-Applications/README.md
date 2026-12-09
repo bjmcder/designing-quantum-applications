@@ -175,7 +175,7 @@ Watch for these letters, which change meaning between notebooks:
 | $c_n$ (deuteron) | the amplitude of the oscillator state $\lvert n\rangle$, as in $c_0=\cos\theta_0$ (Unit 1 writes $c_x$ for the amplitude of $\lvert x\rangle$) | 1 | [deuteron](notebooks/deuteron.ipynb) |
 | $c_P$ (deuteron, hydrogen) | the coefficient of the Pauli string $P$ in $\mathcal H$, in the shot-noise formula | MeV (deuteron), Ha (hydrogen) | [deuteron](notebooks/deuteron.ipynb) |
 | $d(a,b)$, $\max d$ | the cost of travel from city $a$ to city $b$, and the largest such cost | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
-| $E(x)$ (traveling salesman) | the cost of the bitstring $x$ in QUBO form, $x^TQx$ plus a constant | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
+| $E(x)$ (traveling salesman) | the cost of the bitstring $x$ in QUBO form, $x^TQx$ plus a constant: the cost function $C(x)$ of Unit 1, Notebook 08, written for this problem | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $g$ (folding) | the group size of the block-unary code, $g=3$. In Unit 1, $g$ is a Gray code | 1 | [folding](notebooks/folding.ipynb) |
 | $G_k$, $G$ | the matrix $G$ in the rotation $e^{\theta G}$: in the deuteron notebook the real antisymmetric matrix $G_k$ that moves amplitude between $\lvert k\rangle$ and $\lvert k+1\rangle$, and in the hydrogen notebook $G=T-T^\dagger$ | n/a | [deuteron](notebooks/deuteron.ipynb), [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $h_{pq}$ | the one-electron integrals of $\mathrm{H_2}$: the kinetic energy and the attraction to the nuclei, for an electron that moves from orbital $q$ to orbital $p$ | Ha | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
@@ -195,6 +195,7 @@ Watch for these letters, which change meaning between notebooks:
 | $q$, $r$ (folding) | the choice of a bead, $r\in\{0,\ldots,c-1\}$: the bead sits on site number $r$ of its color. The contact terms write the choice of a second bead as $q$ | 1 | [folding](notebooks/folding.ipynb) |
 | $Q$ | the matrix of a QUBO cost $x^TQx$ | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $R$ | the distance between the two protons of $\mathrm{H_2}$, the bond length | Å | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| $s_r$, $s_c$ (traveling salesman) | the numbers of 1s in the row and in the column of one entry of the table, before the entry changes, in the repair argument of Step 2 | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $t$ (traveling salesman) | a step of the tour, from 0 to $n-1$. Step 0 holds city 0, so the bits use $t=1,\ldots,n-1$ | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $T$ (deuteron) | the kinetic energy operator, whose matrix entries are in MeV | n/a | [deuteron](notebooks/deuteron.ipynb) |
 | $T$ (hydrogen) | the double excitation operator, which moves both electrons from $\sigma_g$ to $\sigma_u$ | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
