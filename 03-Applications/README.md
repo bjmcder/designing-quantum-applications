@@ -52,7 +52,7 @@ The notebooks have no graded exercises. More background on the folding encodings
 
 ## Running the notebooks
 
-Open each notebook from `03-Applications/notebooks`. By default every notebook runs on the Aer simulator. The `USE_HARDWARE` switch in the Setup cell chooses simulator or hardware, as [Simulator or hardware](#simulator-or-hardware) describes. The deuteron and hydrogen notebooks use exact energies by default. Set `shots` to a number such as 4096 to add sampling noise.
+Open each notebook from `03-Applications/notebooks`. By default every notebook runs on the Aer simulator. The `USE_HARDWARE` switch in the Setup cell chooses simulator or hardware, as [Simulator or hardware](#simulator-or-hardware) describes. The deuteron and hydrogen notebooks use exact energies by default. Set `shots` to a number such as 4096 to add shot noise.
 
 In every notebook and script of this unit, `shots` sets the Estimator precision $1/\sqrt{\text{shots}}$ in the optimizer loop. The precision is the target standard error of each energy ([Unit 1, Notebook 09](../01-Building-Blocks/notebooks/09_Sampler_vs_Estimator.ipynb)). Only the final sampling of the traveling salesman and folding runs uses `shots` as a number of shots.
 
@@ -108,7 +108,7 @@ The seed fixes every random choice on the simulator: the random starting angles,
 
 ## Glossary of terms
 
-Each notebook ends with its own table, "Terms introduced in this notebook". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. Terms from Units 1 and 2 keep their definitions in the [Unit 1 Glossary of terms](../01-Building-Blocks/README.md#glossary-of-terms) and the [Unit 2 Glossary of terms](../02-Assembling/README.md#glossary-of-terms). Examples are QAOA, ansatz, hardware-efficient ansatz, depth, variational principle, and the Jordan-Wigner transformation.
+Each notebook ends with its own table, "Terms introduced in this notebook". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. Terms from Units 1 and 2 keep their definitions in the [Unit 1 Glossary of terms](../01-Building-Blocks/README.md#glossary-of-terms) and the [Unit 2 Glossary of terms](../02-Assembling/README.md#glossary-of-terms). Examples are QAOA, ansatz, hardware-efficient ansatz, depth, shot noise, variational principle, and the Jordan-Wigner transformation.
 
 | Term | Definition | First use |
 |---|---|---|

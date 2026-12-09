@@ -153,6 +153,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | quantum phase estimation (QPE) | a circuit that estimates the eigenvalue phase $\theta$ of a unitary $U$ to $t$ bits: $t$ counting qubits pick up phases by phase kickback, and an inverse QFT turns them into the binary digits of $\theta$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | reflection | the operator $\mathcal R_a=2\lvert a\rangle\langle a\rvert-I$ about a unit vector $\lvert a\rangle$: it keeps $\lvert a\rangle$ and flips the sign of every vector orthogonal to it | [grover](notebooks/grover.ipynb) |
 | session | a reservation of the backend for a chain of jobs, so each job can depend on the last result without a new queue wait | [vqa](notebooks/vqa.ipynb) |
+| shot noise | the random variation of a measured result that comes from a finite number of shots. For the fraction of the shots that give one outcome, its typical size is the scatter of Unit 1, Notebook 00 | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | singlet | the entangled two-spin state $(\lvert 01\rangle-\lvert 10\rangle)/\sqrt2$, the ground state of the two-spin Heisenberg model, with energy $-3$ | [vqa](notebooks/vqa.ipynb) |
 | site | one position in the row of spins. Each site holds one spin, so one qubit | [vqa](notebooks/vqa.ipynb) |
 | spin | a tiny built-in magnet of an atom, pictured as an arrow that points up or down (one spin is one qubit here) | [vqa](notebooks/vqa.ipynb) |
