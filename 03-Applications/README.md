@@ -108,7 +108,7 @@ The seed fixes every random choice on the simulator: the random starting angles,
 
 ## Glossary of terms
 
-Each notebook ends with its own table, "Terms introduced in this notebook". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. Terms from Units 1 and 2 keep their definitions in the [Unit 1 Glossary of terms](../01-Building-Blocks/README.md#glossary-of-terms) and the [Unit 2 Glossary of terms](../02-Assembling/README.md#glossary-of-terms). Examples are QAOA, ansatz, hardware-efficient ansatz, variational principle, and the Jordan-Wigner transformation.
+Each notebook ends with its own table, "Terms introduced in this notebook". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. Terms from Units 1 and 2 keep their definitions in the [Unit 1 Glossary of terms](../01-Building-Blocks/README.md#glossary-of-terms) and the [Unit 2 Glossary of terms](../02-Assembling/README.md#glossary-of-terms). Examples are QAOA, ansatz, hardware-efficient ansatz, depth, variational principle, and the Jordan-Wigner transformation.
 
 | Term | Definition | First use |
 |---|---|---|
@@ -123,7 +123,6 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | combinatorial optimization | the search for the best of a finite but very large set of discrete choices, such as the orders in which to visit cities | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | computational error | the part of the error of an answer that comes from the circuit and the optimizer not finding the lowest energy of the model | [deuteron](notebooks/deuteron.ipynb) |
 | correlation energy | the exact ground-state energy minus the Hartree-Fock energy | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
-| depth | the number of layers of gates in a circuit, where the gates of one layer act on different qubits and can run at the same time | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | double excitation | the move of both electrons from $\sigma_g$ to $\sigma_u$, the operator $T = c^\dagger_1 c^\dagger_3 c_2 c_0$ | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | doubly degenerate | said of an energy level that two different states share | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | energy spectrum | a bar chart of the probability of sampling a fold at each energy, with one bar for invalid samples | [folding](notebooks/folding.ipynb) |

@@ -120,6 +120,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | cost layer | the gate $e^{-i\gamma H_C}$, one $R_{zz}(\gamma)$ per edge, which gives each bitstring a phase proportional to its energy | [qaoa](notebooks/qaoa.ipynb) |
 | counting qubit | one of the $t$ qubits of phase estimation that start in $\lvert +\rangle$, control $U^{2^k}$, and end holding a binary digit of $\theta$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | cut | (verb) an edge is cut when its two nodes are in different groups. (noun) a split of the nodes of a graph into two groups, whose size is the number of edges that it cuts | [qaoa](notebooks/qaoa.ipynb) |
+| depth | the number of layers of gates in a circuit, where the gates of one layer act on different qubits and can run at the same time | [vqa](notebooks/vqa.ipynb) |
 | diffuser | the second step of a Grover iteration: $H^{\otimes n}$, a sign flip of $\lvert 0\cdots0\rangle$, $H^{\otimes n}$. It reflects each amplitude about the mean amplitude, up to a global sign | [grover](notebooks/grover.ipynb) |
 | dot product mod 2 | $x\cdot y=\sum_i x_iy_i \bmod 2$: the parity of the number of positions where $x$ and $y$ both have a 1 | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | edge | one line of a graph, joining two nodes | [qaoa](notebooks/qaoa.ipynb) |
