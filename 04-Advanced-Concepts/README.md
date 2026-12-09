@@ -87,148 +87,154 @@ The seed fixes every random choice on the simulator. These are the shot noise, t
 
 ## Glossary of terms
 
-Each notebook ends with its own table, "Terms". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. When two notebooks define the same term, the glossary keeps the definition of the notebook that comes first in [The notebooks](#the-notebooks). Some terms were first defined in Units 1 to 3, and the Unit 4 notebooks restate them with a link to that definition. From Unit 1, they are readout ([Notebook 00](../01-Building-Blocks/notebooks/00_Bits_and_Basis_States.ipynb)), orbital ([Notebook 11](../01-Building-Blocks/notebooks/11_Fermions.ipynb)), and penalty ([Notebook 03](../01-Building-Blocks/notebooks/03_Encodings.ipynb)). From Unit 3, they are second quantization and correlation energy ([hydrogen-molecule](../03-Applications/notebooks/hydrogen-molecule.ipynb)), and qubit mapping and ansatz ([deuteron](../03-Applications/notebooks/deuteron.ipynb) and hydrogen-molecule).
+Each notebook ends with its own table, "Terms". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. Each term has one definition. When two notebooks use the same term, the second one uses the same definition, and the glossary links the notebook that comes first in [The notebooks](#the-notebooks). Three words have two meanings in this unit. Each meaning has its own entry, with its scope in the term:
+
+- bias (single measurement) and bias (over repeated runs)
+- decay rate $p$ and decay rate $b$
+- residual (of a fit) and residual (of an estimate)
+
+Some terms were first defined in Units 1 to 3. The Unit 4 notebooks define them again where they first use them, with a link to the earlier definition. From Unit 1, they are:
+
+- [Notebook 00](../01-Building-Blocks/notebooks/00_Bits_and_Basis_States.ipynb): simulator (the Aer simulator here), shot, transpile, job, readout, and readout error.
+- [Notebook 01](../01-Building-Blocks/notebooks/01_One_Bit_Operators.ipynb): projector and outer product.
+- [Notebook 03](../01-Building-Blocks/notebooks/03_Encodings.ipynb): penalty.
+- [Notebook 04](../01-Building-Blocks/notebooks/04_Amplitudes_and_Phase.ipynb): global phase and barrier.
+- [Notebook 09](../01-Building-Blocks/notebooks/09_Sampler_vs_Estimator.ipynb): Estimator, expectation value, and standard error.
+- [Notebook 11](../01-Building-Blocks/notebooks/11_Fermions.ipynb): orbital.
+
+From Unit 3, they are second quantization and correlation energy ([hydrogen-molecule](../03-Applications/notebooks/hydrogen-molecule.ipynb)), binding energy ([deuteron](../03-Applications/notebooks/deuteron.ipynb)), and qubit mapping and ansatz ([deuteron](../03-Applications/notebooks/deuteron.ipynb) and hydrogen-molecule).
 
 | Term | Definition | First use |
 |---|---|---|
-| add in quadrature | Square, add, take the root (for independent errors) | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| Aer | Qiskit's simulator, which runs on your computer and can add noise | [noise_model](notebooks/noise_model.ipynb) |
-| Aer, Estimator, IBM Runtime | the simulator, the tool that returns $\langle O\rangle$, and IBM's cloud service | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| Aer simulator | Program that mimics a noisy quantum device | [benchmarking](notebooks/benchmarking.ipynb) |
-| Aer, standard error, shots | Qiskit's simulator; typical size of the random error of a value; repetitions of a circuit | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| Aliasing | A fast oscillation sampled too sparsely looks slow | [benchmarking](notebooks/benchmarking.ipynb) |
-| amplitude damping | The fall from 1 to 0 (T1) | [noise_model](notebooks/noise_model.ipynb) |
-| attenuation $a$, shift $b$ | $\langle Z\rangle_m = a z + b$, with $a = 1 - p_{01} - p_{10}$, $b = p_{10} - p_{01}$ | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| average error $r$ | Chance of a wrong answer for a typical input: $r=(1-p)(d-1)/d$ | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| Barrier | A marker that stops the compiler from combining gates across it | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| basis gates | The gates a device or simulator implements natively | [noise_model](notebooks/noise_model.ipynb) |
-| bias | Measured value minus true value | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| branch | One term K rho K-dagger of the sum: one way the surroundings can act | [noise_model](notebooks/noise_model.ipynb) |
-| Calibration page | Web page listing measured times and errors for each qubit of a device | [benchmarking](notebooks/benchmarking.ipynb) |
-| Clifford | One of 24 single-qubit gates that send each of the six states $\lvert 0\rangle, \lvert 1\rangle, \lvert +\rangle, \lvert -\rangle, \lvert {+i}\rangle, \lvert {-i}\rangle$ to another of them | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| Closed set | A set of gates where any gate applied after any other is again in the set | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| coherence | The off-diagonal entry c: the relative-phase information used by interference | [noise_model](notebooks/noise_model.ipynb) |
-| compile, optimization level | Rewrite a circuit for a device; how much the compiler shortens it | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| compile, optimizer | translate a circuit to device gates; the step that shortens circuits | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| compile, optimizer, barrier | Convert a circuit to device gates; the step that shortens circuits; a line that stops merging across it | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| Compile (transpile) | Rewrite a circuit in the gates a device supports | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| confusion matrix $C$ | The 2 x 2 table of readout probabilities, columns adding to 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| control electronics | the hardware that sends signals to the qubit | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| correlation | Motion of the nucleons that depends on each other. Moves of one nucleon at a time cannot describe it, moves of pairs can | [nuclei](notebooks/nuclei.ipynb) |
-| Covariance matrix | Table of how parameter errors move together; diagonal is the squared standard errors | [benchmarking](notebooks/benchmarking.ipynb) |
-| CPMG | $n$ evenly spaced $X$ pulses | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| crosstalk | A gate disturbing the qubits next to it | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| decay rate $b$ | The rate in $e^{-b\lambda}$ | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| Decay rate $p$ | The fraction of the signal that survives one Clifford | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| Decay time, $\tau$ | Time for the decaying part to fall to $1/e$ | [benchmarking](notebooks/benchmarking.ipynb) |
-| density matrix | A 2x2 matrix holding populations and coherence; can describe mixed states | [noise_model](notebooks/noise_model.ipynb) |
-| density-matrix simulator | An Aer mode that tracks the full rho instead of sampling shots | [noise_model](notebooks/noise_model.ipynb) |
-| depolarizing error | with probability $p$ the qubit becomes a completely random state | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| Detuning, $f$ | Frequency offset we program on purpose in the Ramsey circuit | [benchmarking](notebooks/benchmarking.ipynb) |
-| dineutron | A nucleus of two neutrons. It does not exist in nature, but the model binds it as strongly as the deuteron | [nuclei](notebooks/nuclei.ipynb) |
-| drift, idle | Slow change of device noise with time; a qubit waiting while other gates run | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| dt, granularity | Tick of the control clock, and the block size delays must be a multiple of | [benchmarking](notebooks/benchmarking.ipynb) |
-| Dynamical decoupling | Flips inserted in idle time so slow noise cancels | [benchmarking](notebooks/benchmarking.ipynb) |
-| dynamical decoupling (DD) | pulses inserted into idle time to cancel phase error | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| $e$ | Average error rate of the two bits, $(p_{01} + p_{10})/2$ | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| ensemble of frequency offsets | Many runs, each with a fixed random frequency error, averaged | [noise_model](notebooks/noise_model.ipynb) |
-| error bar (standard error) | Typical random scatter of a result from the finite number of shots | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| error mitigation, mitigated value | Methods that estimate the ideal value from noisy runs, and the estimate they give | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| Error per Clifford $r$ | $(1-p)/2$, the part of the output that is wrong per Clifford | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| Error per gate | The error per Clifford divided by the average number of gates in a Clifford, 3.58 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| error per layered gate (EPLG) | Average error $r$ of a typical link of the chain, per random two-qubit Clifford (about 1.5 CX gates) and not per gate | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| expectation value $\langle O\rangle$ | Average of the $\pm1$ answer of an observable over many runs | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| expectation value $\langle Z\rangle$ | Average of $+1$ (outcome 0) and $-1$ (outcome 1) over shots, $P(0) - P(1)$ | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| extrapolator, Richardson extrapolation | A fit model used to extend the data to $\lambda = 0$; the parabola through three points | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| fast noise, slow noise | Fast: changes from step to step. Slow: fixed during a circuit, varies between runs | [noise_model](notebooks/noise_model.ipynb) |
-| fermion-to-qubit mapping | A qubit mapping for fermions: it writes each orbital as qubits and repairs the signs of the fermion operators with strings of Pauli gates | [nuclei](notebooks/nuclei.ipynb) |
-| floor $B$ | Value of $F$ for a scrambled pair, $1/d = 1/4$ | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| Floor of 0.5 | The survival of a fully random state, which reads 0 half the time | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| frequency offset | true qubit frequency minus the frequency the controls assume, in rad/$\mu$s | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| Fringes, envelope | Oscillation of the Ramsey signal, and the smooth decay its peaks follow | [benchmarking](notebooks/benchmarking.ipynb) |
-| Gate fidelity | A number from 0 to 1 that says how close a gate is to perfect; 1 is perfect | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| geometric mean | The $n$th root of a product of $n$ numbers | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| global phase | an overall phase that no measurement can see | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| granularity | delays must be a multiple of 16 dt | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| Hahn echo | Wait, flip, wait again; cancels constant phase errors | [benchmarking](notebooks/benchmarking.ipynb) |
-| IBM Runtime, resilience | IBM's service for running jobs; its name for mitigation options | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| ideal value | Value from a noiseless computer | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| idle | no gate acts on the qubit | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| idle gate (`id`) | A gate that ideally does nothing but takes time, so noise acts during it | [noise_model](notebooks/noise_model.ipynb) |
-| idle qubits | Qubits that take no part in a gate of the layer | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| Interleaved RB | RB with one chosen gate placed between the random Cliffords, to benchmark that gate | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| inverse, gate folding | The gate that undoes $G$; replacing $G$ by $G\,G^\dagger\,G$ | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| irreversible | Cannot be undone by any gate, because information was lost | [noise_model](notebooks/noise_model.ipynb) |
-| isospin | The label that tells a proton from a neutron | [nuclei](notebooks/nuclei.ipynb) |
-| job, queue | One request to a device; the line of jobs waiting to run | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| Job, queue wait | A batch of circuits sent together, and the wait behind other users | [benchmarking](notebooks/benchmarking.ipynb) |
-| Kraus operator | A small matrix; a short list of them describes noise | [noise_model](notebooks/noise_model.ipynb) |
-| Lagrange form | A polynomial through points written as a weighted sum of the $y$ values | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| layer | A set of two-qubit gates, with no shared qubit, that run at the same time | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| layer fidelity (LF) | Score between 0 and 1 for a whole chain: the product of the process fidelities of its links | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| least squares | Choose the parameters that minimize the sum of squared differences between model and data | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| link | A pair of neighboring qubits that a two-qubit gate can act on | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| Lorentzian | Bell-shaped distribution with long tails | [benchmarking](notebooks/benchmarking.ipynb) |
-| mean-field state | A state in which the nucleons move independently of each other | [nuclei](notebooks/nuclei.ipynb) |
-| member | one draw of all the noise offsets of a run | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| Native gates | The gates the hardware performs directly | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| noise factor $\lambda$ | How much noise a circuit has relative to the original | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| noise model | A rule that tells a simulator what the device does to a state while it waits | [noise_model](notebooks/noise_model.ipynb) |
-| Nuisance parameter | Fit parameter needed by the model but not wanted ($A$, $B$) | [benchmarking](notebooks/benchmarking.ipynb) |
-| Optimizer | A compiler stage that simplifies circuits by merging or deleting gates | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| outer product | A column vector times the conjugated row vector, giving a matrix | [noise_model](notebooks/noise_model.ipynb) |
-| P wave | A state of relative motion with one unit of angular momentum | [nuclei](notebooks/nuclei.ipynb) |
-| $p_{01}$, $p_{10}$ | Chance that a held 0 is read as 1, and that a held 1 is read as 0 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| `p01`, `p10` | Chance that a 0 is read as 1, and that a 1 is read as 0 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| Pauli twirling | A random flip before the measurement, undone in the answer; makes the error symmetric | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| phase, phase error | angle between the two amplitudes; the part of it that is wrong | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| population | A diagonal entry of the density matrix: the probability of reading 0 or 1 | [noise_model](notebooks/noise_model.ipynb) |
-| process fidelity (PF) | Score of one link that compares its whole input-to-output map with the ideal one: $\mathrm{PF} = p + (1-p)/d^2$ | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| Projector | The matrix $\lvert 0\rangle\langle 0\rvert$ whose expectation value is the probability of reading 0 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| pulse | a short burst of control signal that applies an $X$ or $Y$ gate | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| pure / mixed state | Pure: one known state vector. Mixed: not knowing which state, no single vector | [noise_model](notebooks/noise_model.ipynb) |
-| pure dephasing | Loss of phase without loss of energy, for example from a jittering qubit frequency | [noise_model](notebooks/noise_model.ipynb) |
-| quadrature | For independent errors: square, add, take the square root | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| Qubit frequency | Energy difference of $\lvert1\rangle$ and $\lvert0\rangle$ as a frequency; sets how fast the phase grows | [benchmarking](notebooks/benchmarking.ipynb) |
-| Ramsey experiment | Prepare $\lvert+\rangle$, wait, measure $\langle X\rangle$ | [benchmarking](notebooks/benchmarking.ipynb) |
-| randomization, $R$ | One circuit with one coin toss (flip or not); $R$ is the number of them | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| Randomized benchmarking (RB) | Measuring the error of gates from the decay of random gate sequences that ideally undo themselves | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| readout | The measurement that turns a qubit into a classical bit | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| Readout error | Chance that a measured 0 or 1 is wrong (here 2% and 4%) | [benchmarking](notebooks/benchmarking.ipynb) |
-| reference state | The simplest filling for a nucleus: nucleons in the lowest free orbitals, spin up and down alternately | [nuclei](notebooks/nuclei.ipynb) |
-| Refocused | Phase spread undone by the echo | [benchmarking](notebooks/benchmarking.ipynb) |
-| Residual | Data minus fit | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| Residual, cost | Data minus fit, and the sum of their squares | [benchmarking](notebooks/benchmarking.ipynb) |
-| rmse | Square root of the average squared distance of one run from the ideal; $\text{rmse}^2 = \text{bias}^2 + \text{std}^2$ | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| `rz`$(a)$ | Gate that adds the phase $a$ to $\lvert1\rangle$ relative to $\lvert0\rangle$ | [benchmarking](notebooks/benchmarking.ipynb) |
-| $S$ gate | Leaves $\lvert 0\rangle$ unchanged and multiplies the amplitude of $\lvert 1\rangle$ by $i$ | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| schematic model | A simplified Hamiltonian that shows how a problem becomes a circuit, not what a real calculation gives | [nuclei](notebooks/nuclei.ipynb) |
-| sector | The states of the register with the right numbers of nucleons of each kind, for one nucleus | [nuclei](notebooks/nuclei.ipynb) |
-| sequence | $m$ random Cliffords followed by the Clifford that undoes them all | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| Shot | One run of a circuit, giving one $\pm1$ answer | [benchmarking](notebooks/benchmarking.ipynb) |
-| shot noise | Random scatter from a finite number of shots | [noise_model](notebooks/noise_model.ipynb) |
-| signal | The part of the answer that has not been scrambled | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| Slow drift | Qubit properties changing over minutes | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| spread | Standard deviation of an estimate over repeated runs | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| Spread (std) | Standard deviation of the survival of the sequences of one length | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| Standard error | Typical random scatter of an estimate around its true value | [benchmarking](notebooks/benchmarking.ipynb) |
-| surroundings | Everything the qubit is coupled to that we do not control | [noise_model](notebooks/noise_model.ipynb) |
-| Survival probability | The chance of reading 0 at the end of a sequence that ideally returns $\lvert 0\rangle$ | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| survival probability $F(m)$ | Fraction of shots in which both qubits read 0 | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| $T_\varphi$ | Pure dephasing time, from $1/T_2 = 1/(2T_1) + 1/T_\varphi$ | [benchmarking](notebooks/benchmarking.ipynb) |
-| T1 | Time for a qubit in $\lvert1\rangle$ to fall to $\lvert0\rangle$ (decay time of the bit) | [benchmarking](notebooks/benchmarking.ipynb) |
-| T2 | Decay time of the echo signal (fast noise and energy loss only) | [benchmarking](notebooks/benchmarking.ipynb) |
-| T2* | Coherence time of a Ramsey experiment, shortened by slow noise | [noise_model](notebooks/noise_model.ipynb) |
-| T2\* | Decay time of the Ramsey signal (all dephasing) | [benchmarking](notebooks/benchmarking.ipynb) |
-| transpile | Rewrite a circuit in the gates a device supports | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
-| Transpile, optimizer | Rewrite a circuit into supported gates, and simplify it | [benchmarking](notebooks/benchmarking.ipynb) |
-| TREX | IBM's twirled readout error extinction: twirling plus dividing by the learned factor | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
-| unmitigated value | Value from the device with no correction | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| variance, amplification | Square of the standard deviation; factor by which extrapolation multiplies the random error | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| Virtual rotation about $Z$ | A software phase change that costs no time and adds no error | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
-| Wigner SU(4) limit | A nuclear force that acts the same between all four kinds of nucleon: proton or neutron, spin up or down | [nuclei](notebooks/nuclei.ipynb) |
-| XY4, cycle | the pulses $X, Y, X, Y$; one repeat of the four is a cycle | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
-| zero-noise extrapolation | Fit the values at $\lambda > 0$ and read the fit at $\lambda = 0$ | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| add in quadrature | to combine independent errors by squaring each, adding the squares, and taking the square root | [benchmarking](notebooks/benchmarking.ipynb) |
+| Aer simulator | Qiskit's simulator: a program on an ordinary computer that computes what a quantum device would return, with noise that we choose. Also called Aer | [benchmarking](notebooks/benchmarking.ipynb) |
+| aliasing | the effect that a fast oscillation sampled too sparsely looks like a slow one | [benchmarking](notebooks/benchmarking.ipynb) |
+| amplification | the factor by which an extrapolation multiplies the random error of one measurement | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| amplitude damping | the loss of energy in which a qubit in $\lvert1\rangle$ falls to $\lvert0\rangle$, at the rate set by $T_1$ | [noise_model](notebooks/noise_model.ipynb) |
+| attenuation | the factor $a = 1 - p_{01} - p_{10}$ by which the readout shrinks $\langle Z\rangle$ toward 0 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| average error $r$ | the probability that a gate gives a wrong answer for a typical input state, $r = (1-p)(d-1)/d$ | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| barrier | a Qiskit instruction that stops the transpiler from combining or canceling gates across it | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| basis gates | the short list of gates that a device runs directly. Also called native gates | [noise_model](notebooks/noise_model.ipynb) |
+| bias (over repeated runs) | in zero_noise_extrapolation, the average of an estimate over many repeated runs, minus the ideal value | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| bias (single measurement) | in readout_mitigation, a measured value minus the true value | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| branch | one term $K_i\rho K_i^\dagger$ of the sum in a noise channel: one way the surroundings can act on the qubit | [noise_model](notebooks/noise_model.ipynb) |
+| calibration page | the web page of a quantum computer that lists, for each qubit, measured values such as the decay times and the gate and readout errors | [benchmarking](notebooks/benchmarking.ipynb) |
+| Carr-Purcell-Meiboom-Gill (CPMG) | the dynamical decoupling sequence of $n$ equal $X$ pulses, evenly spaced. For $n = 1$ it is the Hahn echo | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| Clifford | a gate that sends each of the six states $\lvert 0\rangle, \lvert 1\rangle, \lvert \pm\rangle, \lvert {\pm i}\rangle$ (and their two-qubit products, for a pair) to another of them. One qubit has 24 Cliffords | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| closed set | a set of gates in which any gate applied after any other is again in the set | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| coherence | the off-diagonal entry $c$ of the density matrix: the relative-phase information that interference uses | [noise_model](notebooks/noise_model.ipynb) |
+| confusion matrix $C$ | the $2\times2$ table of readout probabilities: the entry in row $i$ and column $j$ is the probability of reading $i$ when the qubit holds $j$. Each column adds up to 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| control electronics | the hardware that sends the control signals to the qubit | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| correlation | motion of the nucleons that depends on each other. Moves of one nucleon at a time cannot describe it. Moves of pairs can | [nuclei](notebooks/nuclei.ipynb) |
+| cost | the sum of the squared residuals of a fit, the quantity that a least-squares fit minimizes | [benchmarking](notebooks/benchmarking.ipynb) |
+| covariance matrix | a table of how the errors of the fitted parameters move together. Its diagonal holds their squared standard errors | [benchmarking](notebooks/benchmarking.ipynb) |
+| crosstalk | a gate disturbing the qubits next to it | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| cycle | one repeat of the four pulses of XY4 | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| decay rate $b$ | in zero-noise extrapolation, the constant $b$ in $\cos\theta\,e^{-b\lambda}$ | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| decay rate $p$ | in randomized benchmarking and layer fidelity, the fraction of the signal that survives one Clifford | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| decay time $\tau$ | the time in which the decaying part of a curve falls to $1/e \approx 37\%$ of its start | [benchmarking](notebooks/benchmarking.ipynb) |
+| density matrix | the $2\times2$ matrix $\rho$ that holds the populations and the coherence of a qubit. Unlike a state vector, it can describe a mixed state | [noise_model](notebooks/noise_model.ipynb) |
+| density-matrix simulator | an Aer mode that computes the full density matrix $\rho$ instead of sampling shots | [noise_model](notebooks/noise_model.ipynb) |
+| depolarizing error | a noise in which, with some probability, the state of the qubits is replaced by a completely random state, and otherwise nothing happens | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| detuning $f$ | a frequency that we program on purpose into the Ramsey circuit, as the rotation `rz`$(2\pi f t)$ after the wait (50 kHz here) | [benchmarking](notebooks/benchmarking.ipynb) |
+| dineutron | a nucleus of two neutrons. It does not exist in nature, but the model binds it as strongly as the deuteron | [nuclei](notebooks/nuclei.ipynb) |
+| drift | a slow change of the properties and the noise of a device over minutes, so that circuits run at different times see different noise | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| dt | the sample time of the control electronics, one tick of their clock (about 0.22 ns on IBM devices) | [benchmarking](notebooks/benchmarking.ipynb) |
+| dynamical decoupling (DD) | pulses inserted into the idle time of a qubit so that slow noise cancels: the echo idea applied to every idle qubit | [benchmarking](notebooks/benchmarking.ipynb) |
+| ensemble of frequency offsets | many runs, each with its own fixed, randomly drawn error in the qubit frequency, averaged together | [noise_model](notebooks/noise_model.ipynb) |
+| envelope | the smooth curve that the peaks of the fringes follow, $e^{-t/T_2^*}$ for the Ramsey signal | [benchmarking](notebooks/benchmarking.ipynb) |
+| error mitigation | methods that estimate the ideal value from noisy runs, with no extra qubits | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| error per Clifford $r$ | the part of the output that one Clifford gets wrong, $(1-p)/2$ for one qubit | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| error per gate | the error per Clifford divided by the average number of gates in a Clifford (3.58 for one qubit) | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| error per layered gate (EPLG) | the average error $r$ of a typical link of a chain. Here it is measured per random two-qubit Clifford (about 1.5 CX gates) and not per gate | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| Estimator | the Qiskit primitive that returns the expectation value $\langle O\rangle$ for a circuit and an operator $O$ | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| expectation value | the average result of a measurement over many shots, with each outcome counted as $+1$ or $-1$. For $Z$ it is $P(0) - P(1)$ | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| extrapolator | a fit model used to extend the data to $\lambda = 0$ | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| fast noise | noise that changes from one short stretch of time to the next within one run | [noise_model](notebooks/noise_model.ipynb) |
+| fermion-to-qubit mapping | a qubit mapping for fermions: it writes each orbital as a qubit and repairs the signs of the fermion operators with strings of Pauli gates | [nuclei](notebooks/nuclei.ipynb) |
+| floor | the survival probability of a fully random state, $1/d$: 0.5 for one qubit and 0.25 for a pair | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| frequency offset | the true qubit frequency minus the frequency that the control electronics assume, in rad/$\mu$s | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| fringes | the oscillation of the Ramsey signal at the detuning | [benchmarking](notebooks/benchmarking.ipynb) |
+| gate fidelity | a number from 0 to 1 that says how close a gate is to perfect. A perfect gate has fidelity 1 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| gate folding | replacing a gate $G$ by $G\,G^\dagger\,G$, which does the same and adds noise | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| geometric mean | the $n$th root of a product of $n$ numbers | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| global phase | a factor of size 1 that multiplies every amplitude of a state. No measurement can see it | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| granularity | the block size in which the control hardware processes instructions. Every delay must be a multiple of it (16 dt on IBM devices) | [benchmarking](notebooks/benchmarking.ipynb) |
+| Hahn echo | one flip ($X$) in the middle of a wait. It cancels every phase error that is constant during the wait | [benchmarking](notebooks/benchmarking.ipynb) |
+| IBM Runtime | IBM's cloud service that runs jobs on IBM devices | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| ideal value | the value that a noiseless computer returns | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| idle | said of a qubit on which no gate acts, for example while it waits for another qubit or for a measurement | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| idle gate (`id`) | a gate that ideally does nothing but takes time, so that noise acts during it | [noise_model](notebooks/noise_model.ipynb) |
+| interleaved RB | randomized benchmarking with one chosen gate placed between the random Cliffords, to measure the error of that gate | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| inverse | the gate $G^\dagger$ that undoes a gate $G$ | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| irreversible | said of an evolution that no gate can undo, because the information about which branch happened is lost | [noise_model](notebooks/noise_model.ipynb) |
+| isospin | the label that tells a proton from a neutron | [nuclei](notebooks/nuclei.ipynb) |
+| job | a batch of circuits sent to a device together, in one request | [benchmarking](notebooks/benchmarking.ipynb) |
+| Kraus operator | one matrix $K_i$ of the short list that describes noise, through $\rho \to \sum_i K_i\rho K_i^\dagger$ | [noise_model](notebooks/noise_model.ipynb) |
+| Lagrange form | a polynomial through given points, written as a weighted sum of the $y$ values | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| layer | a set of two-qubit gates, with no shared qubit, that run at the same time | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| layer fidelity (LF) | a score between 0 and 1 for a whole chain of qubits: the product of the process fidelities of its links | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| least squares | a fit that chooses the parameters that minimize the sum of the squared differences between model and data | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| link | a pair of neighboring qubits that a two-qubit gate can act on | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| Lorentzian | a bell-shaped distribution with long tails, so that a few values lie far from the center | [benchmarking](notebooks/benchmarking.ipynb) |
+| mean-field state | a state in which the nucleons move independently of each other | [nuclei](notebooks/nuclei.ipynb) |
+| member | one draw of all the noise offsets of a run, in an ensemble of noise realizations | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| mitigated value | an estimate of the ideal value made by error mitigation | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| mixed state | a state that no single state vector describes, such as a qubit whose value a hidden coin toss decided | [noise_model](notebooks/noise_model.ipynb) |
+| noise factor $\lambda$ | how much noise a circuit has relative to the original circuit: $\lambda = 1$ is the original, and $\lambda = 3$ has three times as much noise | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| noise model | a rule that tells a simulator what a device does to a state, here while the qubit waits | [noise_model](notebooks/noise_model.ipynb) |
+| nuisance parameter | a fit parameter that the model needs but that is not of interest, such as the amplitude $A$ and the offset $B$ of a decay curve | [benchmarking](notebooks/benchmarking.ipynb) |
+| optimization level | the setting that says how much the transpiler shortens a circuit. Level 0 does no shortening | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| optimizer | the stage of the transpiler that rewrites a circuit into a shorter one that does the same thing, by merging or removing gates | [benchmarking](notebooks/benchmarking.ipynb) |
+| outer product | a column vector times a row vector, which gives a matrix. In $\lvert\psi\rangle\langle\psi\rvert$ the row holds the conjugated entries | [noise_model](notebooks/noise_model.ipynb) |
+| P wave | a state of relative motion with one unit of angular momentum, in which the two particles rotate about each other | [nuclei](notebooks/nuclei.ipynb) |
+| Pauli twirling | applying a randomly chosen Pauli gate before the measurement and undoing it in the answer, so that the readout error becomes the same for 0 and 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| phase | the angle $\varphi$ between the amplitudes of $\lvert0\rangle$ and $\lvert1\rangle$ in $(\lvert0\rangle + e^{i\varphi}\lvert1\rangle)/\sqrt2$ | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| phase error | the part of the phase that is wrong: $\varphi = \delta\,t$ after a time $t$ with a constant frequency offset $\delta$ | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| population | a diagonal entry of the density matrix: the probability of reading 0 or 1 | [noise_model](notebooks/noise_model.ipynb) |
+| process fidelity (PF) | a score of a gate that compares its whole input-to-output map with the ideal one: 1 for the ideal gate and $1/d^2$ for the fully depolarizing map. With the decay rate $p$ it is $\mathrm{PF} = p + (1-p)/d^2$ | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| projector | an operator $P$ that gives the same result applied twice as once, $P^2 = P$. The expectation value of $\lvert 0\rangle\langle 0\rvert$ is the probability of reading 0 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| pulse | a short burst of control signal that applies an $X$ or a $Y$ gate | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| pure dephasing | the loss of phase without loss of energy, for example from a qubit frequency that jitters | [noise_model](notebooks/noise_model.ipynb) |
+| pure dephasing time $T_\varphi$ | the time scale of the phase loss that does not come from energy loss, from $1/T_2 = 1/(2T_1) + 1/T_\varphi$ | [benchmarking](notebooks/benchmarking.ipynb) |
+| pure state | a state that one state vector describes | [noise_model](notebooks/noise_model.ipynb) |
+| qubit frequency | the energy difference between $\lvert1\rangle$ and $\lvert0\rangle$, written as a frequency. It sets how fast the phase of a superposition grows | [benchmarking](notebooks/benchmarking.ipynb) |
+| queue | the waiting line of jobs for one device. A job waits in it behind the jobs of other users | [benchmarking](notebooks/benchmarking.ipynb) |
+| Ramsey experiment | prepare $\lvert+\rangle$, wait a time $t$, and measure $\langle X\rangle$, for many $t$ | [benchmarking](notebooks/benchmarking.ipynb) |
+| randomization | one circuit of a twirled run, with its own coin toss: flip the bit before the measurement, or do not | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| randomized benchmarking (RB) | measuring the error of gates from the decay of random gate sequences that ideally undo themselves | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| readout | the measurement that turns a qubit into a classical bit | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| readout error | a wrong measurement result: a qubit that holds 0 is read as 1, or one that holds 1 is read as 0 | [benchmarking](notebooks/benchmarking.ipynb) |
+| reference state | the simplest filling for a nucleus: nucleons in the lowest free orbitals, spin up and down alternately | [nuclei](notebooks/nuclei.ipynb) |
+| refocused | said of a phase spread that the second half of an echo undoes | [benchmarking](notebooks/benchmarking.ipynb) |
+| residual (of a fit) | the data minus the fitted curve, at one point | [benchmarking](notebooks/benchmarking.ipynb) |
+| residual (of an estimate) | an estimate minus the ideal value | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| resilience | IBM Runtime's name for error mitigation and for the options that control it | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| Richardson extrapolation | the extrapolation with the one polynomial that passes through all the measured points (a parabola for three points) | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| rmse | the root-mean-square error: the square root of the average squared distance of one run from the ideal value, with $\text{rmse}^2 = \text{bias}^2 + \text{std}^2$ | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| schematic model | a simplified Hamiltonian that shows how a problem becomes a circuit, not what a real calculation gives | [nuclei](notebooks/nuclei.ipynb) |
+| sector | the states of the register with the right numbers of nucleons of each kind, for one nucleus | [nuclei](notebooks/nuclei.ipynb) |
+| sequence | $m$ random Cliffords followed by the one Clifford that undoes them all | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| shift | the term $b = p_{10} - p_{01}$ that the readout adds to $\langle Z\rangle$ | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| shot | one run of a circuit, which gives one answer (one bit for each measured qubit, or one $\pm1$ value of an observable) | [benchmarking](notebooks/benchmarking.ipynb) |
+| shot noise | the random scatter of a result that comes from a finite number of shots | [noise_model](notebooks/noise_model.ipynb) |
+| signal | the part of the survival probability that has not been scrambled, the survival probability minus the floor | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| slow noise | noise that stays the same during one run and changes from run to run | [noise_model](notebooks/noise_model.ipynb) |
+| spread | the standard deviation of a set of results: of the survival probabilities of the sequences of one length, or of an estimate over many repeated runs | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| standard error | the typical size of the random scatter of an estimate around its true value. For an average of $N$ shots it is at most $1/\sqrt N$. Also called error bar | [benchmarking](notebooks/benchmarking.ipynb) |
+| surroundings | everything the qubit is coupled to that we do not control, such as stray fields, vibrations of the chip, and neighboring qubits | [noise_model](notebooks/noise_model.ipynb) |
+| survival probability | the fraction of shots that return the start state at the end of a sequence that ideally returns it ($\lvert0\rangle$ for one qubit, 00 for a pair) | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| T1 | the relaxation time: the time scale on which a qubit in $\lvert1\rangle$ falls to $\lvert0\rangle$ by itself, so that the stored bit flips | [benchmarking](notebooks/benchmarking.ipynb) |
+| T2 | the dephasing time after an echo: the decay time of the phase signal when a Hahn echo cancels the part of the frequency error that is constant during one run | [benchmarking](notebooks/benchmarking.ipynb) |
+| T2\* | the dephasing time seen by a Ramsey experiment: the decay time of the phase signal with every cause of phase loss acting, including a qubit frequency that differs from run to run | [benchmarking](notebooks/benchmarking.ipynb) |
+| transpile | to rewrite a circuit in the gates that a device supports, with each qubit placed on a physical qubit. Also called compile | [benchmarking](notebooks/benchmarking.ipynb) |
+| twirled readout error extinction (TREX) | IBM's readout mitigation: measurement twirling, then division by the factor learned from a twirled state with a known answer | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| unmitigated value | the value that the device returns when nothing is done about the noise | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| variance | the square of the standard deviation | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| virtual rotation | a rotation about $Z$ that the device makes by changing a software phase instead of sending a pulse, so that it costs no time and adds no error | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| Wigner SU(4) limit | a nuclear force that acts the same between all four kinds of nucleon: proton or neutron, spin up or down | [nuclei](notebooks/nuclei.ipynb) |
+| XY4 | the dynamical decoupling sequence that repeats the four pulses $X, Y, X, Y$ for as long as the wait lasts | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| zero-noise extrapolation (ZNE) | measuring a value at several noise factors $\lambda \ge 1$, fitting a curve, and reading the curve at $\lambda = 0$ | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
 
 ## Glossary of symbols
 
