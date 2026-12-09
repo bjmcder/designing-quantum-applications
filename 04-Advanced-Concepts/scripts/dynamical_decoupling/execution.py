@@ -79,6 +79,7 @@ def get_primitives(
         options = {"backend_options": {"noise_model": noise}}
         return AerSimulator(), AerEstimator(options=options)
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import EstimatorV2, QiskitRuntimeService
 
     backend = QiskitRuntimeService().backend(backend_name)

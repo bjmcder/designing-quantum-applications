@@ -1,6 +1,6 @@
 """Entry point for the readout mitigation example.
 
-    python readout_mitigation/main.py --backend=ibm_rensselaer --qubit=0
+    python readout_mitigation/main.py --hardware --qubit=0
 
 Measures the readout error of a qubit with two calibration circuits, sweeps
 the state RY(theta)|0> so that the true <Z> runs from +1 to -1, and corrects
@@ -9,9 +9,11 @@ twirling the measurement (a random bit flip before the measurement, undone in
 the counts) followed by a rescaling. Prints the readout error and the bias
 of each method, and saves the data and a figure.
 
-Without --backend the circuits run on the Aer simulator with the readout
-error of ops.py, so the corrections can be checked against the truth. With a
-backend the Estimator with IBM's measurement twirling and mitigation runs as
+Without --hardware the circuits run on the Aer simulator with the readout
+error of ops.py, so the corrections can be checked against the truth. With
+--hardware they run on the IBM device named by --backend (default
+ibm_rensselaer), with the default saved IBM account. On the device the
+Estimator with IBM's measurement twirling and mitigation runs as
 well, and its result is added to the table.
 """
 
@@ -24,6 +26,10 @@ from analysis import analyze
 from execution import run
 
 RESULTS = Path(__file__).parent / "results"
+HARDWARE_BACKEND = "ibm_rensselaer"
+IGNORE_BACKEND = (
+    "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
+)
 
 
 def main() -> int:
@@ -33,7 +39,15 @@ def main() -> int:
         Exit status, 0 on success.
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--backend", help="IBM backend name (default: Aer simulator).")
+    parser.add_argument(
+        "--hardware",
+        action="store_true",
+        help="Run on IBM hardware instead of the Aer simulator.",
+    )
+    parser.add_argument(
+        "--backend",
+        help=f"IBM device for --hardware (default: {HARDWARE_BACKEND}).",
+    )
     parser.add_argument(
         "--qubit", type=int, default=0, help="Physical qubit on hardware."
     )
@@ -52,12 +66,16 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    if args.backend is not None and not args.hardware:
+        print(IGNORE_BACKEND)
+    backend_name = (args.backend or HARDWARE_BACKEND) if args.hardware else None
+
     data = run(
         args.points,
         args.shots,
         args.randomizations,
-        args.backend,
-        args.qubit if args.backend else None,
+        backend_name,
+        args.qubit if backend_name else None,
         args.seed,
     )
 

@@ -60,6 +60,7 @@ def get_primitives(backend_name: str | None):
         backend = AerSimulator(noise_model=noise)
         return backend, AerSampler.from_backend(backend)
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
 
     backend = QiskitRuntimeService().backend(backend_name)

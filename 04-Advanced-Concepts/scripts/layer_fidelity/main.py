@@ -1,6 +1,6 @@
 """Entry point for the layer fidelity example.
 
-    python layer_fidelity/main.py --backend=ibm_rensselaer --chain 0 1 2 3
+    python layer_fidelity/main.py --hardware --chain 0 1 2 3
 
 Runs randomized benchmarking on every link of a chain of qubits, with the
 links of each layer running at the same time. Fits each link, multiplies the
@@ -9,9 +9,10 @@ layered gate (measured per Clifford here; see the Simplifications in the
 notebook). It saves the data and two figures.
 
 --chain gives physical qubits in order, and consecutive qubits must be
-connected on the device. Without --backend the circuits run on the Aer
+connected on the device. Without --hardware the circuits run on the Aer
 simulator, with the noise of ops.py, so the fit can be checked against the
-built-in values.
+built-in values. With --hardware they run on the IBM device named by
+--backend (default ibm_rensselaer), with the default saved IBM account.
 """
 
 import argparse
@@ -24,6 +25,10 @@ from execution import run
 from ops import LENGTHS
 
 RESULTS = Path(__file__).parent / "results"
+HARDWARE_BACKEND = "ibm_rensselaer"
+IGNORE_BACKEND = (
+    "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
+)
 
 
 def main() -> int:
@@ -33,7 +38,15 @@ def main() -> int:
         Exit status, 0 on success.
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--backend", help="IBM backend name (default: Aer simulator).")
+    parser.add_argument(
+        "--hardware",
+        action="store_true",
+        help="Run on IBM hardware instead of the Aer simulator.",
+    )
+    parser.add_argument(
+        "--backend",
+        help=f"IBM device for --hardware (default: {HARDWARE_BACKEND}).",
+    )
     parser.add_argument(
         "--chain", type=int, nargs="+", help="Physical qubits of the chain, in order."
     )
@@ -61,8 +74,12 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if args.backend and not args.chain:
-        parser.error("--chain is required with --backend")
+    if args.backend is not None and not args.hardware:
+        print(IGNORE_BACKEND)
+    backend_name = (args.backend or HARDWARE_BACKEND) if args.hardware else None
+
+    if args.hardware and not args.chain:
+        parser.error("--chain is required with --hardware")
     n_qubits = len(args.chain) if args.chain else args.n_qubits
 
     data = run(
@@ -70,7 +87,7 @@ def main() -> int:
         args.lengths,
         args.sequences,
         args.shots,
-        args.backend,
+        backend_name,
         args.chain,
         args.seed,
         simultaneous=not args.isolated,

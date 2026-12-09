@@ -42,7 +42,7 @@ Each notebook has a "The problem" section, the four steps, "Reading the results"
 
 ## Running the notebooks
 
-Open each notebook from `04-Advanced-Concepts/notebooks`. By default every notebook runs on the Aer simulator with noise that the notebook chooses, so you can check each fit against known values. To measure a real qubit, set `backend_name = "ibm_rensselaer"` near the top. You need a saved IBM token (see `00-Setup-Start-Here`). The `nuclei` notebook uses the same `backend_name` setting, and a hardware run needs `shots > 0`.
+Open each notebook from `04-Advanced-Concepts/notebooks`. By default every notebook runs on the Aer simulator with noise that the notebook chooses, so you can check each fit against known values. To measure a real qubit, set `USE_HARDWARE = True` in the Setup cell. [Simulator or hardware](#simulator-or-hardware) explains the switch.
 
 ## Running the scripts
 
@@ -50,16 +50,16 @@ Each notebook has a folder in `scripts/` with a `main.py` entry point. Run it fr
 
 ```bash
 cd 04-Advanced-Concepts/scripts
-uv run python benchmarking/main.py --backend=ibm_rensselaer --qubit=0
+uv run python benchmarking/main.py --hardware --qubit=0
 uv run python benchmarking/main.py --help
 ```
 
-Without `--backend`, the script uses the Aer simulator. If you use Option C of the root README, write `python` without `uv run`. The main flags differ by script:
+Without `--hardware`, the script uses the Aer simulator. If you use Option C of the root README, write `python` without `uv run`. The main flags differ by script:
 
 | Script | Main flags |
 |---|---|
 | `benchmarking` | `--qubit`, `--points`, `--precision`, `--t1-max`, `--t2star-max`, `--t2-max` |
-| `noise_model` | `--t1`, `--t2`, `--step`, `--max-steps`, `--points` (no backend) |
+| `noise_model` | `--t1`, `--t2`, `--step`, `--max-steps`, `--points` (simulator only) |
 | `dynamical_decoupling` | `--qubit`, `--t-max`, `--pulse-error`, `--runtime-dd`, `--sweep-time` |
 | `randomized_benchmarking` | `--qubit`, `--lengths`, `--sequences`, `--shots`, `--seed` |
 | `layer_fidelity` | `--chain`, `--n-qubits`, `--lengths`, `--isolated` |
@@ -68,6 +68,17 @@ Without `--backend`, the script uses the Aer simulator. If you use Option C of t
 | `nuclei` | `--nucleus`, `--orbitals`, `--mappings`, `--ansatzes`, `--starts` |
 
 The docstring of the `zero_noise_extrapolation` script says its hardware path is untested. The `nuclei` hardware run submits one set of jobs per pair of mapping and ansatz. Select a few pairs first.
+
+## Simulator or hardware
+
+Every notebook and every script runs on the Aer simulator by default. Each one except `noise_model` has exactly one switch for a run on the campus quantum computer `ibm_rensselaer`:
+
+- Notebook: set `USE_HARDWARE = True` in the Setup cell. The default is `USE_HARDWARE = False`. `HARDWARE_BACKEND` names the device.
+- Script: add `--hardware`. The option `--backend NAME` chooses the device and has an effect only together with `--hardware`. Without `--hardware`, the script prints one line that says it ignores `--backend`, and runs on the simulator.
+
+With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token. The script `02_save_token.py` in [`00-Setup-Start-Here`](../00-Setup-Start-Here/README.md) saves it. These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one `nuclei` optimization loop share one session, and on hardware `nuclei` always samples: `shots` becomes 4096 if it is 0. The `layer_fidelity` script needs `--chain` together with `--hardware`. The hardware paths of `zero_noise_extrapolation` and of IBM's own mitigation in `readout_mitigation` have not been run on the device.
+
+`noise_model` has no switch. It reads the density matrix that the simulator computes, and a device cannot return one. To model a real qubit, give it the T1 and T2 that you measured with `benchmarking`.
 
 ## Where each term is defined
 

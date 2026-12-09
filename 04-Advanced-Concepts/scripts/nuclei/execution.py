@@ -40,6 +40,7 @@ def get_primitives(backend_name: str | None):
     if backend_name is None:
         return AerSimulator(), AerEstimator(), None
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import EstimatorV2, QiskitRuntimeService, Session
 
     backend = QiskitRuntimeService().backend(backend_name)

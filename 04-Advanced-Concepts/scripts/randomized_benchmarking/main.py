@@ -1,14 +1,16 @@
 """Entry point for the randomized benchmarking example.
 
-    python randomized_benchmarking/main.py --backend=ibm_rensselaer --qubit=0
+    python randomized_benchmarking/main.py --hardware --qubit=0
 
 Runs random sequences of single-qubit Clifford gates of several lengths,
 fits the decay of the survival probability, and prints the error per
 Clifford and the fidelity. It saves the data and a figure.
 
-Without --backend the circuits run on the Aer simulator with the noise of
+Without --hardware the circuits run on the Aer simulator with the noise of
 ops.py and execution.py, so the fit can be checked against the built-in
-error. On hardware choose the longest sequence so that the survival
+error. With --hardware they run on the IBM device named by --backend
+(default ibm_rensselaer), with the default saved IBM account. On hardware
+choose the longest sequence so that the survival
 probability falls most of the way to its floor (0.5 for one qubit).
 """
 
@@ -22,6 +24,10 @@ from execution import run
 from ops import LENGTHS
 
 RESULTS = Path(__file__).parent / "results"
+HARDWARE_BACKEND = "ibm_rensselaer"
+IGNORE_BACKEND = (
+    "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
+)
 
 
 def main() -> int:
@@ -31,7 +37,15 @@ def main() -> int:
         Exit status, 0 on success.
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--backend", help="IBM backend name (default: Aer simulator).")
+    parser.add_argument(
+        "--hardware",
+        action="store_true",
+        help="Run on IBM hardware instead of the Aer simulator.",
+    )
+    parser.add_argument(
+        "--backend",
+        help=f"IBM device for --hardware (default: {HARDWARE_BACKEND}).",
+    )
     parser.add_argument(
         "--qubit", type=int, default=0, help="Physical qubit on hardware."
     )
@@ -51,12 +65,16 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    if args.backend is not None and not args.hardware:
+        print(IGNORE_BACKEND)
+    backend_name = (args.backend or HARDWARE_BACKEND) if args.hardware else None
+
     data = run(
         args.lengths,
         args.sequences,
         args.shots,
-        args.backend,
-        args.qubit if args.backend else None,
+        backend_name,
+        args.qubit if backend_name else None,
         args.seed,
     )
 

@@ -1,6 +1,6 @@
 """Entry point for the nuclei example.
 
-    python nuclei/main.py --nucleus=4He --orbitals=2 --backend=ibm_xxx
+    python nuclei/main.py --nucleus=4He --orbitals=2 --hardware
 
 Finds the ground-state energy of a small nucleus with a variational quantum
 eigensolver (VQE) for every combination of fermion-to-qubit mapping and
@@ -8,10 +8,13 @@ ansatz, the trial circuit. It prints one table comparing them and saves a
 figure with the convergence curves and the final errors.
 
 The nucleus is a name from ops.NUCLEI (2H, 3H, 3He, 4He, 2n) or "Z,N" for the
-numbers of protons and neutrons. Without --backend the circuits run on the
-Aer simulator with exact energies (set --shots for sampling noise). Hardware
-runs every pair in turn, which takes many jobs; select a few pairs with
---mappings and --ansatzes first.
+numbers of protons and neutrons. Without --hardware the circuits run on the
+Aer simulator with exact energies (set --shots for sampling noise). With
+--hardware they run on the IBM device named by --backend (default
+ibm_rensselaer), with the default saved IBM account, and every energy is
+sampled (4096 shots unless --shots is set). Hardware runs every pair in
+turn, which takes many jobs. Select a few pairs with --mappings and
+--ansatzes first.
 """
 
 import argparse
@@ -25,6 +28,10 @@ from execution import run
 from ops import MAPPINGS, nucleus_name, parse_nucleus, reference_occupation
 
 RESULTS = Path(__file__).parent / "results"
+HARDWARE_BACKEND = "ibm_rensselaer"
+IGNORE_BACKEND = (
+    "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
+)
 
 
 def main() -> int:
@@ -43,7 +50,15 @@ def main() -> int:
     )
     parser.add_argument("--mappings", nargs="+", choices=MAPPINGS, default=list(MAPPINGS))
     parser.add_argument("--ansatzes", nargs="+", choices=ANSATZES, default=list(ANSATZES))
-    parser.add_argument("--backend", help="IBM backend name (default: Aer simulator).")
+    parser.add_argument(
+        "--hardware",
+        action="store_true",
+        help="Run on IBM hardware instead of the Aer simulator.",
+    )
+    parser.add_argument(
+        "--backend",
+        help=f"IBM device for --hardware (default: {HARDWARE_BACKEND}).",
+    )
     parser.add_argument("--reps", type=int, default=2, help="Layers of the HEA ansatz.")
     parser.add_argument("--starts", type=int, default=3, help="Random restarts of the optimizer.")
     parser.add_argument(
@@ -56,16 +71,20 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
 
+    if args.backend is not None and not args.hardware:
+        print(IGNORE_BACKEND)
+    backend_name = (args.backend or HARDWARE_BACKEND) if args.hardware else None
+
     try:
         z, n = parse_nucleus(args.nucleus)
         reference_occupation(z, n, args.orbitals)
     except ValueError as err:
         parser.error(str(err))
-    if args.backend is not None and args.shots == 0:
+    if backend_name is not None and args.shots == 0:
         args.shots = 4096  # hardware always samples
 
     data = run(
-        z, n, args.orbitals, args.mappings, args.ansatzes, args.backend,
+        z, n, args.orbitals, args.mappings, args.ansatzes, backend_name,
         args.reps, args.starts, args.shots, args.maxiter, args.seed,
     )  # fmt: skip
 

@@ -49,6 +49,7 @@ def get_backend(backend_name: str | None, readout=SIM_READOUT):
         backend = AerSimulator(noise_model=noise)
         return backend, None
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
 
     backend = QiskitRuntimeService().backend(backend_name)

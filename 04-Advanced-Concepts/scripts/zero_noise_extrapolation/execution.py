@@ -53,6 +53,7 @@ def get_primitives(backend_name: str | None, factors=FACTORS):
         noise.add_all_qubit_quantum_error(depolarizing_error(SIM_CX_ERROR, 2), ["cx"])
         return None, AerEstimator(options={"backend_options": {"noise_model": noise}})
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import EstimatorV2, QiskitRuntimeService
 
     backend = QiskitRuntimeService().backend(backend_name)
