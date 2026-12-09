@@ -196,6 +196,7 @@ def plot_results(
     )
     ax2.tick_params(axis="x", rotation=60, labelsize=8)
     fig.savefig(out, dpi=150)
+    plt.close(fig)
     print(f"\nSaved {out}")
 
 

@@ -68,13 +68,13 @@ def tsp_qubo(dist: np.ndarray, penalty: float) -> tuple[np.ndarray, float]:
     Travel cost: add d(a, b) when city a is at step t and city b is at step
     t + 1, plus the legs out of and back to the fixed city 0.
 
-    Penalty: for each city, A * (1 - sum_t x[c,t])^2 is zero only if the city
-    is visited exactly once. For each step, A * (1 - sum_c x[c,t])^2 is zero
-    only if exactly one city is there.
+    Penalty: for each city, lambda * (1 - sum_t x[c,t])^2 is zero only if
+    the city is visited exactly once. For each step,
+    lambda * (1 - sum_c x[c,t])^2 is zero only if exactly one city is there.
 
     Args:
         dist: Cost matrix, dist[a, b] = cost of going from city a to city b.
-        penalty: Penalty weight A.
+        penalty: Penalty weight lambda.
 
     Returns:
         (Q, offset) with Q upper triangular, so E(x) = x^T Q x + offset.

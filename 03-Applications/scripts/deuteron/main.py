@@ -44,13 +44,21 @@ def main() -> int:
         "--states",
         type=int,
         default=8,
-        help="Oscillator states in the basis (a power of two).",
+        help="Oscillator states in the basis, a power of two (default: %(default)s).",
     )
     parser.add_argument(
-        "--mappings", nargs="+", choices=MAPPINGS, default=list(MAPPINGS)
+        "--mappings",
+        nargs="+",
+        choices=MAPPINGS,
+        default=list(MAPPINGS),
+        help=f"Qubit mappings to run (default: all, {' '.join(MAPPINGS)}).",
     )
     parser.add_argument(
-        "--ansatzes", nargs="+", choices=ANSATZES, default=list(ANSATZES)
+        "--ansatzes",
+        nargs="+",
+        choices=ANSATZES,
+        default=list(ANSATZES),
+        help=f"Ansatzes to run (default: all, {' '.join(ANSATZES)}).",
     )
     parser.add_argument(
         "--hardware",

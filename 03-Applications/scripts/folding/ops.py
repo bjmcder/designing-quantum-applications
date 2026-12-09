@@ -47,7 +47,7 @@ from encoding import (
 )
 from qiskit.quantum_info import SparsePauliOp
 
-SEQUENCE = "HPPHPH"
+SEQUENCE = "HPPHHP"
 GRID = (2, 3)
 EPS = 1.0  # energy gained per H-H contact
 LAM = 3.0  # penalty weight, enough for short chains (longer ones may need more)

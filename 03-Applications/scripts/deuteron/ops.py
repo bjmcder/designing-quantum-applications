@@ -25,7 +25,7 @@ from qiskit.quantum_info import Operator, SparsePauliOp
 
 HBAR_OMEGA = 7.0  # MeV, oscillator spacing
 V0 = 5.68658111  # MeV, strength of the contact interaction
-EXPERIMENT = -2.224575  # MeV, measured deuteron binding energy
+EXPERIMENT = -2.224575  # MeV, measured ground-state energy (binding energy is its negative)
 
 MAPPINGS = ("binary", "gray", "unary")
 
@@ -276,7 +276,7 @@ def exact_energies(n_states: int) -> dict[str, float]:
         exact:      lowest eigenvalue of the N x N matrix, the answer to find.
         ref:        energy of the state |0>, with no mixing of other states.
         converged:  the same problem in a very large basis, N = 256.
-        experiment: the measured value.
+        experiment: the measured ground-state energy.
     """
     H = basis_hamiltonian(n_states)
     return {

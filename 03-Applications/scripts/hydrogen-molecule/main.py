@@ -44,13 +44,21 @@ def main() -> int:
         "--distance",
         type=float,
         default=0.735,
-        help="H-H bond length in angstrom (equilibrium is about 0.735).",
+        help="H-H bond length in angstrom (default: %(default)s, close to the equilibrium length).",
     )
     parser.add_argument(
-        "--mappings", nargs="+", choices=MAPPINGS, default=list(MAPPINGS)
+        "--mappings",
+        nargs="+",
+        choices=MAPPINGS,
+        default=list(MAPPINGS),
+        help=f"Qubit mappings to run (default: all, {' '.join(MAPPINGS)}).",
     )
     parser.add_argument(
-        "--ansatzes", nargs="+", choices=ANSATZES, default=list(ANSATZES)
+        "--ansatzes",
+        nargs="+",
+        choices=ANSATZES,
+        default=list(ANSATZES),
+        help=f"Ansatzes to run (default: all, {' '.join(ANSATZES)}).",
     )
     parser.add_argument(
         "--hardware",

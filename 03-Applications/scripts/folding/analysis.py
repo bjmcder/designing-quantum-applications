@@ -164,6 +164,7 @@ def plot_results(
         ylabel="sampled probability",
     )
     fig.savefig(out, dpi=150)
+    plt.close(fig)
     print(f"\nSaved {out}")
 
 

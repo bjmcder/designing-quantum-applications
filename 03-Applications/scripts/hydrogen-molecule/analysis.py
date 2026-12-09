@@ -190,6 +190,7 @@ def plot_results(data: dict, rows: list[dict], out: Path) -> None:
     plot_convergence(np.atleast_1d(axes), data, rows)
     plot_final(bottom.subplots(), rows)
     fig.savefig(out, dpi=150)
+    plt.close(fig)
     print(f"\nSaved {out}")
 
 

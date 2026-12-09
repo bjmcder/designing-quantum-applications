@@ -19,7 +19,9 @@ Seeds: main.py passes one seed (SEED = 1 by default). The Aer Estimator takes
 one child seed per energy from a generator made from it, so a rerun prints
 the same numbers. Each pair also starts its own generator from the seed for
 its starting angles and its transpiler seed, so every pair gets the same
-starting angles. A hardware run is never reproducible by seed.
+starting angles. The Aer Estimator runs on one thread (AER_OPTIONS), because
+several threads change the numbers of large circuits from run to run. A
+hardware run is never reproducible by seed.
 """
 
 import time
@@ -34,6 +36,13 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
 from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 from scipy.optimize import minimize
+
+
+# Aer spreads a large statevector (14 qubits or more) over several threads by
+# default, and the order of the sums then changes the last digits of an energy
+# from run to run. The optimizer amplifies those digits, so one thread keeps a
+# rerun with the same seed identical.
+AER_OPTIONS = {"backend_options": {"max_parallel_threads": 1}}
 
 
 def child_seed(rng: np.random.Generator) -> int:
@@ -90,7 +99,7 @@ def get_primitives(backend_name: str | None, rng: np.random.Generator):
         (backend, estimator, session). The session is None on the simulator.
     """
     if backend_name is None:
-        return AerSimulator(), SeededEstimator(rng), None
+        return AerSimulator(), SeededEstimator(rng, options=AER_OPTIONS), None
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
     # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import EstimatorV2, QiskitRuntimeService, Session

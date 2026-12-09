@@ -79,7 +79,9 @@ def main() -> int:
         default=SEED,
         help=f"Seed of every random choice on the simulator (default: SEED = {SEED}).",
     )
-    parser.add_argument("--top", type=int, default=10, help="Tours to list.")
+    parser.add_argument(
+        "--top", type=int, default=10, help="Tours to list (default: %(default)s)."
+    )
     args = parser.parse_args()
 
     if args.backend is not None and not args.hardware:

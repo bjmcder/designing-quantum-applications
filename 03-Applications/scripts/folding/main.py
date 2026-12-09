@@ -56,7 +56,12 @@ def main() -> int:
     parser.add_argument(
         "sequence", help='Chain of H and P beads, for example "HPPHHP".'
     )
-    parser.add_argument("--encoding", choices=ENCODINGS, default="binary")
+    parser.add_argument(
+        "--encoding",
+        choices=ENCODINGS,
+        default="binary",
+        help="How a fold becomes bits (default: %(default)s).",
+    )
     parser.add_argument(
         "--hardware",
         action="store_true",
@@ -104,7 +109,10 @@ def main() -> int:
         help=f"Seed of every random choice on the simulator (default: SEED = {SEED}).",
     )
     parser.add_argument(
-        "--top", type=int, default=10, help="Conformations to list."
+        "--top",
+        type=int,
+        default=10,
+        help="Conformations to list (default: %(default)s).",
     )
     args = parser.parse_args()
 
