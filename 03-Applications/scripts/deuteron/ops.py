@@ -158,16 +158,18 @@ def _site(letters: dict[int, str], width: int) -> SparsePauliOp:
 def _unary_pauli(matrix: np.ndarray) -> SparsePauliOp:
     """Unary form of an operator on |0> .. |N-1>, written with Paulis directly.
 
-    |n> is the state with only qubit n excited, so |n><m| becomes
-    sigma+_n sigma-_m ("move the excitation from m to n") and |n><n| becomes
-    the number operator (1 - Z_n) / 2. Both are products of two Paulis, which
+    |n> is the state in which only qubit n is 1, so |n><m| becomes the
+    hopping term a_n^dagger a_m of Unit 1, Notebook 02: the annihilation
+    operator a_m clears bit m and the creation operator a_n^dagger sets bit n,
+    which moves the 1 from qubit m to qubit n. |n><n| becomes the number
+    operator (1 - Z_n) / 2. Both are products of two Paulis, which
     keeps the term count at about 2 N for a tridiagonal matrix. Building the
     dense matrix first would give hundreds of terms.
 
-    The operator is only fixed on the N states with one excitation. The other
+    The operator is only fixed on the N states with exactly one 1. The other
     states are not oscillator states, and this form gives them whatever the
-    sum says, 0 for no excitation. For the Hamiltonian, a state with k
-    excitations has energies that are sums of k different eigenvalues of the
+    sum says, 0 for the state with no 1. For the Hamiltonian, a state with k
+    1s has energies that are sums of k different eigenvalues of the
     N x N matrix. For the sizes used here, all eigenvalues but the lowest
     are positive, so none of these goes below the ground state.
 
@@ -186,7 +188,8 @@ def _unary_pauli(matrix: np.ndarray) -> SparsePauliOp:
         if p == q:
             total += value * (_site({}, n) - _site({p: "Z"}, n)) / 2
         else:
-            # sigma+ = (X - iY) / 2 and sigma- = (X + iY) / 2
+            # creation operator a^dagger = (X - iY) / 2 on qubit p and
+            # annihilation operator a = (X + iY) / 2 on qubit q (Unit 1, Notebook 08)
             raise_p = (_site({p: "X"}, n) - 1j * _site({p: "Y"}, n)) / 2
             lower_q = (_site({q: "X"}, n) + 1j * _site({q: "Y"}, n)) / 2
             total += value * (raise_p @ lower_q)
