@@ -118,8 +118,8 @@ def get_primitives(backend_name: str | None, rng: np.random.Generator, factors=F
     zne.zne.noise_factors = tuple(float(f) for f in factors)
     zne.zne.extrapolator = tuple(RUNTIME_NAMES[m] for m in METHODS)
     zne.zne.amplifier = "gate_folding"
-    # Twirling turns coherent gate errors into the depolarizing kind that
-    # folding amplifies cleanly.
+    # Twirling turns coherent gate errors into random Pauli errors, which
+    # folding amplifies in proportion to the number of gates.
     estimator.options.twirling.enable_gates = True
     return backend, estimator
 
