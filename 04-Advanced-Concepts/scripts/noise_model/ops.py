@@ -2,7 +2,7 @@
 
 The problem: the benchmarking example measured T1 and T2 of a qubit. To
 predict what a circuit does on that qubit, we need a noise model: a rule that
-says what one idle step of duration dt does to the state. This file builds
+says what one idle step of duration STEP does to the state. This file builds
 that rule from the two times.
 
 A state of one qubit is described by its density matrix, a 2x2 complex matrix
@@ -19,7 +19,7 @@ Noise acts on rho through Kraus operators K_0, K_1, ...:
     rho  ->  sum_i  K_i  rho  K_i^dagger
 
 with the condition  sum_i K_i^dagger K_i = I,  which keeps the total
-probability at 1. Each K_i is one way the environment can act on the qubit,
+probability at 1. Each K_i is one way the surroundings can act on the qubit,
 and the sum averages over them.
 
 Two processes make up the noise, and each has a short list of operators.
@@ -29,8 +29,8 @@ Amplitude damping (T1). The qubit falls from |1> to |0> with probability g:
     K_0 = [[1, 0], [0, sqrt(1-g)]]       nothing fell
     K_1 = [[0, sqrt(g)], [0, 0]]         |1> became |0>
 
-Phase damping (the part of T2 that T1 does not explain). The environment
-learns whether the qubit is in |1> and scrambles the phase, with probability l:
+Phase damping (the part of T2 that T1 does not explain). The surroundings
+learn whether the qubit is in |1> and scrambles the phase, with probability l:
 
     K_0 = [[1, 0], [0, sqrt(1-l)]]       nothing happened
     K_1 = [[0, 0], [0, sqrt(l)]]         the phase was scrambled

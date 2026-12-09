@@ -19,7 +19,7 @@ that was built in, so you can check the fit against the truth.
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files. Notebooks switch back to inline.
 import matplotlib.pyplot as plt
 import numpy as np
 from ops import decay, error_per_clifford, initial_guess

@@ -16,6 +16,12 @@ hardware. The Runtime Estimator folds the gates and extrapolates for us when
 we switch on ``options.resilience.zne_mitigation``. It returns <ZZ> at every
 noise factor, so the analysis fits the same data in both cases. The hardware
 path has not been tested.
+
+Seeds: main.py passes one generator, made from one seed (SEED = 1 by
+default). The Aer Estimator takes one child seed per circuit from it, so a
+rerun prints the same numbers, and every repeat and every later call that
+shares the generator gets new noise. A hardware run is never reproducible
+by seed.
 """
 
 import time
@@ -32,17 +38,65 @@ from ops import (
     ideal_value,
     observable,
 )
+from qiskit.primitives import PrimitiveResult
+from qiskit.primitives.containers.estimator_pub import EstimatorPub
+from qiskit.primitives.primitive_job import PrimitiveJob
 from qiskit_aer.noise import NoiseModel, depolarizing_error
 from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 
 
-def get_primitives(backend_name: str | None, factors=FACTORS):
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator."""
+    return int(rng.integers(2**31 - 1))
+
+
+class SeededEstimator(AerEstimator):
+    """Aer EstimatorV2 that gives every PUB its own seed from ``rng``.
+
+    With one fixed seed, Aer would add the same noise to every expectation
+    value. A new seed per PUB, drawn in program order, keeps the noise
+    independent from one PUB to the next and still makes a rerun print the
+    same numbers.
+    """
+
+    def __init__(self, rng: np.random.Generator, *, options=None):
+        super().__init__(options=options)
+        self._rng = rng
+
+    def run(self, pubs, *, precision=None):
+        if precision is None:
+            precision = self.options.default_precision
+        coerced = [EstimatorPub.coerce(pub, precision) for pub in pubs]
+        self._validate_pubs(coerced)
+        seeds = [child_seed(self._rng) for _ in coerced]
+        job = PrimitiveJob(self._run_seeded, coerced, seeds)
+        job._submit()
+        return job
+
+    def _run_seeded(self, pubs, seeds):
+        results = []
+        for pub, seed in zip(pubs, seeds):
+            options = {
+                "default_precision": self.options.default_precision,
+                "backend_options": dict(self.options.backend_options),
+                "run_options": {
+                    **self.options.run_options,
+                    "seed_simulator": seed,
+                },
+            }
+            results.append(AerEstimator(options=options)._run_pub(pub))
+        return PrimitiveResult(results, metadata={"version": 2})
+
+
+def get_primitives(backend_name: str | None, rng: np.random.Generator, factors=FACTORS):
     """Create the backend and the Estimator.
 
     Args:
         backend_name: IBM backend name, or None for the Aer simulator.
+        rng: The run's generator. The Aer Estimator draws one seed per
+            circuit from it. Hardware ignores it.
         factors: Noise factors the Runtime Estimator should use (hardware
-            only; on the simulator we fold the circuits ourselves).
+            only. On the simulator we fold the circuits ourselves).
 
     Returns:
         (backend, estimator). On the simulator the backend is None and the
@@ -51,8 +105,10 @@ def get_primitives(backend_name: str | None, factors=FACTORS):
     if backend_name is None:
         noise = NoiseModel()
         noise.add_all_qubit_quantum_error(depolarizing_error(SIM_CX_ERROR, 2), ["cx"])
-        return None, AerEstimator(options={"backend_options": {"noise_model": noise}})
+        options = {"backend_options": {"noise_model": noise}}
+        return None, SeededEstimator(rng, options=options)
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import EstimatorV2, QiskitRuntimeService
 
     backend = QiskitRuntimeService().backend(backend_name)
@@ -62,8 +118,8 @@ def get_primitives(backend_name: str | None, factors=FACTORS):
     zne.zne.noise_factors = tuple(float(f) for f in factors)
     zne.zne.extrapolator = tuple(RUNTIME_NAMES[m] for m in METHODS)
     zne.zne.amplifier = "gate_folding"
-    # Twirling turns coherent gate errors into the depolarizing kind that
-    # folding amplifies cleanly.
+    # Twirling turns coherent gate errors into random Pauli errors, which
+    # folding amplifies in proportion to the number of gates.
     estimator.options.twirling.enable_gates = True
     return backend, estimator
 
@@ -75,6 +131,8 @@ def run(
     precision: float = 0.02,
     backend_name: str | None = None,
     qubits: list[int] | None = None,
+    *,
+    rng: np.random.Generator,
 ) -> dict:
     """Measure <ZZ> at every noise factor for every circuit length.
 
@@ -82,12 +140,13 @@ def run(
         n_cx: Numbers of CX gates (even numbers), one circuit length each.
         factors: Noise factors, from 1 up.
         repeats: How many times to repeat the whole measurement (simulator
-            only; hardware runs once).
+            only. Hardware runs once).
         precision: Target standard error of each expectation value. On
             hardware it sets the shots, about 1 / precision^2. The simulator
             adds Gaussian noise of this size to the exact value.
         backend_name: IBM backend name, or None for the Aer simulator.
         qubits: The two physical qubits to run on (hardware only).
+        rng: Generator for the Aer Estimator seeds.
 
     Returns:
         Dict with ``backend``, ``n_cx``, ``factors``, ``precision``,
@@ -99,7 +158,7 @@ def run(
     """
     simulated = backend_name is None
     factors = [float(f) for f in factors]
-    backend, estimator = get_primitives(backend_name, factors)
+    backend, estimator = get_primitives(backend_name, rng, factors)
     obs = observable()
     n_cx = [int(n) for n in n_cx]
     repeats = repeats if simulated else 1
@@ -133,7 +192,7 @@ def run(
         else:
             data = result[k].data
             evs.append([np.asarray(data.evs_noise_factors, dtype=float).tolist()])
-            # Row i is extrapolator i; the first column is noise factor 0.
+            # Row i is extrapolator i. The first column is noise factor 0.
             zero = np.asarray(data.evs_extrapolated, dtype=float)[..., 0]
             runtime.append(dict(zip(METHODS, zero.tolist())))
 

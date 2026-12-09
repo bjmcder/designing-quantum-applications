@@ -21,6 +21,12 @@ checked against the built-in values. With a backend name it runs on IBM
 hardware, and the device supplies the error. On hardware one more job runs:
 the Estimator with IBM's own measurement mitigation, the same idea as the
 twirl above (see ``run_estimator``).
+
+Seeds: main.py passes one generator, made from one seed (SEED = 1 by
+default). It draws the coin flips and one child seed for every call of the
+Aer Sampler, so a rerun prints the same numbers. A notebook that calls
+``run`` again with the same generator gets new coin flips and new shots. A
+hardware run is never reproducible by seed.
 """
 
 import time
@@ -41,11 +47,36 @@ CAL_SHOTS = 20000  # shots of each calibration state
 CAL_RANDOMIZATIONS = 100  # twirl randomizations of each calibration state
 
 
-def get_primitives(backend_name: str | None):
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator."""
+    return int(rng.integers(2**31 - 1))
+
+
+class SeededSampler:
+    """Aer SamplerV2 on ``backend`` that takes a fresh seed from ``rng`` on every run() call.
+
+    Aer gives each PUB of one call its own part of the seed, so the PUBs of
+    one job get different shots. A new seed per call keeps two calls from
+    repeating the same shots, and a rerun still prints the same numbers.
+    """
+
+    def __init__(self, backend, rng: np.random.Generator):
+        self._backend = backend
+        self._rng = rng
+
+    def run(self, pubs, *, shots=None):
+        # A new inner sampler per call fixes the seed now, in program order.
+        inner = AerSampler.from_backend(self._backend, seed=child_seed(self._rng))
+        return inner.run(pubs, shots=shots)
+
+
+def get_primitives(backend_name: str | None, rng: np.random.Generator):
     """Create the backend and the Sampler.
 
     Args:
         backend_name: IBM backend name, or None for the Aer simulator.
+        rng: The run's generator. The Aer Sampler draws one seed per call
+            from it. Hardware ignores it.
 
     Returns:
         (backend, sampler). On the simulator the backend carries the
@@ -58,8 +89,9 @@ def get_primitives(backend_name: str | None):
             ReadoutError([[1 - p01, p01], [p10, 1 - p10]])
         )
         backend = AerSimulator(noise_model=noise)
-        return backend, AerSampler.from_backend(backend)
+        return backend, SeededSampler(backend, rng)
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
 
     backend = QiskitRuntimeService().backend(backend_name)
@@ -124,7 +156,8 @@ def run(
     randomizations: int = 20,
     backend_name: str | None = None,
     qubit: int | None = None,
-    seed: int | None = None,
+    *,
+    rng: np.random.Generator,
 ) -> dict:
     """Measure the calibration states and the RY sweep, with and without twirl.
 
@@ -135,17 +168,16 @@ def run(
         backend_name: IBM backend name, or None for the Aer simulator.
         qubit: Physical qubit to measure on hardware (ignored on the
             simulator).
-        seed: Seed of the coin flips, or None for a different set each run.
+        rng: The run's generator: the coin flips and the Aer Sampler seeds.
 
     Returns:
         The settings and the counts. Each count is a pair (n0, n1) in the
         bit labels of the ideal circuit. ``twirled`` entries hold one pair per
         randomization.
     """
-    backend, sampler = get_primitives(backend_name)
+    backend, sampler = get_primitives(backend_name, rng)
     simulated = backend_name is None
     layout_qubit = None if simulated else qubit
-    rng = np.random.default_rng(seed)
     thetas = angle_grid(points)
     per_run = shots // randomizations
     cal_per_run = CAL_SHOTS // CAL_RANDOMIZATIONS
@@ -213,7 +245,8 @@ def randomization_study(
     repeats: int = 100,
     total_shots: int = 4000,
     theta: float = np.pi / 2,
-    seed: int | None = None,
+    *,
+    rng: np.random.Generator,
 ) -> dict:
     """Spread of the twirled <Z> as the number of randomizations grows.
 
@@ -228,13 +261,12 @@ def randomization_study(
         repeats: Repeats for each R.
         total_shots: Shots of one measurement, split over the R randomizations.
         theta: RY angle. The default has a true <Z> of 0.
-        seed: Seed of the coin flips and the sampling, or None.
+        rng: Generator for the coin flips and the Aer Sampler seeds.
 
     Returns:
         The R values, the estimates of every repeat, and the true <Z>.
     """
-    backend, sampler = get_primitives(None)
-    rng = np.random.default_rng(seed)
+    backend, sampler = get_primitives(None, rng)
     pair = [transpile_for(sweep_circuit(theta, f), backend) for f in (False, True)]
     a = simulator_truth()["a"]
 

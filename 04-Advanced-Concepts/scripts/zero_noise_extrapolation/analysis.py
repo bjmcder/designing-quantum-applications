@@ -25,7 +25,7 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files. Notebooks switch back to inline.
 import matplotlib.pyplot as plt
 import numpy as np
 from ops import METHODS, MODELS, NAMES, exact_value, initial_guess
@@ -298,13 +298,12 @@ def plot_estimates(data: dict, factors=None, depth: int = 0):
     """
     values = mitigate(data, factors)
     names = ["unmitigated", *METHODS]
-    rng = np.random.default_rng(0)
     fig, ax = plt.subplots(figsize=(6.4, 4.4))
     for k, name in enumerate(names):
         v = values[name][depth]
         v = v[np.isfinite(v)]
         ax.plot(
-            k + rng.uniform(-0.2, 0.2, len(v)),
+            k + np.linspace(-0.2, 0.2, len(v)),  # spread the dots sideways
             v,
             "o",
             color=COLORS[name],

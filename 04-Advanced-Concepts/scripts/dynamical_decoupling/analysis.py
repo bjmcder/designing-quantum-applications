@@ -28,7 +28,7 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files. Notebooks switch back to inline.
 import matplotlib.pyplot as plt
 import numpy as np
 from ops import (
@@ -95,19 +95,20 @@ def curve(fitted: dict, t: np.ndarray) -> np.ndarray:
     return decay(t, *fitted["params"].values())
 
 
-def model_tau(name: str, times: np.ndarray, pulse_error: float) -> float:
+def model_tau(name: str, times: np.ndarray, pulse_error: float, seed: int) -> float:
     """The decay time that the noise model implies, in microseconds.
 
     Args:
         name: Sequence, one of ``ops.ARMS``.
         times: Idle times in microseconds.
         pulse_error: Depolarizing probability of one pulse.
+        seed: Seed of the run, which fixes the noise realizations.
 
     Returns:
         The tau of the stretched exponential fitted to the noise-free
         prediction.
     """
-    y = np.array([predicted(name, t, pulse_error) for t in times])
+    y = np.array([predicted(name, t, pulse_error, seed=seed) for t in times])
     popt, _ = curve_fit(
         decay, times, y, p0=initial_guess(times, y), bounds=BOUNDS, maxfev=20000
     )
@@ -130,7 +131,8 @@ def print_table(data: dict, fits: dict) -> None:
         built = f"{'-':>15}"
         if data["simulated"]:
             times = np.array(data["curves"][name]["times_us"])
-            built = f"{model_tau(name, times, data['pulse_error']):>15.1f}"
+            tau = model_tau(name, times, data["pulse_error"], data["seed"])
+            built = f"{tau:>15.1f}"
         print(
             f"{NAMES[name]:<16} {p['tau']:>10.1f} +/- {err['tau']:<4.1f} "
             f"{p['power']:>6.2f} {built} {p['amp']:>10.2f} {p['offset']:>7.2f}"
@@ -179,7 +181,7 @@ def plot_fits(data: dict, fits: dict):
     return fig
 
 
-def plot_time_domain(total: float = 40.0, member: int = 3):
+def plot_time_domain(total: float = 40.0, member: int = 3, *, seed: int):
     """The phase error during one idle time, with and without pulses.
 
     Two columns: a frequency offset that is constant during the run, and one
@@ -191,11 +193,12 @@ def plot_time_domain(total: float = 40.0, member: int = 3):
     Args:
         total: Idle time in microseconds.
         member: Which noise realization to draw for the changing offset.
+        seed: Seed of the run, which fixes the noise realizations.
 
     Returns:
         The figure.
     """
-    changing = fast_offsets()[member]
+    changing = fast_offsets(seed=seed)[member]
     cases = {
         "Constant frequency offset": np.full_like(changing, 0.06),
         f"Frequency offset changing every {CORRELATION:.0f} $\\mu$s": changing,
@@ -273,7 +276,8 @@ def plot_sweep(sweep: dict):
         if sweep["simulated"]:
             total, p = sweep["total_us"], float(key)
             model = [
-                predicted("cpmg" if n else "none", total, p, n or None) for n in counts
+                predicted("cpmg" if n else "none", total, p, n or None, seed=sweep["seed"])
+                for n in counts
             ]
             ax.plot(x, model, "-", color=color, lw=1)
     ax.set_xticks(x, [str(n) for n in counts])

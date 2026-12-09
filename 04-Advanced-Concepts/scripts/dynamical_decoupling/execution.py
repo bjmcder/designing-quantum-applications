@@ -24,6 +24,12 @@ noise. Two kinds of runs are possible there:
   holds only the delay, and the Estimator option
   ``dynamical_decoupling.enable`` makes the service insert the pulses of a
   chosen ``sequence_type`` ("XpXm" or "XY4") into the idle time.
+
+Seeds: main.py passes one seed (SEED = 1 by default) and one generator made
+from it. The seed fixes the noise realizations (``ops.noise_offsets``), so
+the circuits and the model of analysis.py see the same ones. The Aer
+Estimator takes one child seed per circuit from the generator, so a rerun
+prints the same numbers. A hardware run is never reproducible by seed.
 """
 
 import time
@@ -42,6 +48,9 @@ from ops import (
     pulse_train,
 )
 from qiskit.circuit.delay import Delay
+from qiskit.primitives import PrimitiveResult
+from qiskit.primitives.containers.estimator_pub import EstimatorPub
+from qiskit.primitives.primitive_job import PrimitiveJob
 from qiskit.transpiler import PassManager
 from qiskit_aer import AerSimulator
 from qiskit_aer.noise import NoiseModel, depolarizing_error
@@ -51,10 +60,55 @@ from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 RUNTIME_SEQUENCES = {"runtime_xpxm": "XpXm", "runtime_xy4": "XY4"}
 
 
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator."""
+    return int(rng.integers(2**31 - 1))
+
+
+class SeededEstimator(AerEstimator):
+    """Aer EstimatorV2 that gives every PUB its own seed from ``rng``.
+
+    With one fixed seed, Aer would add the same noise to every expectation
+    value. A new seed per PUB, drawn in program order, keeps the noise
+    independent from one PUB to the next and still makes a rerun print the
+    same numbers.
+    """
+
+    def __init__(self, rng: np.random.Generator, *, options=None):
+        super().__init__(options=options)
+        self._rng = rng
+
+    def run(self, pubs, *, precision=None):
+        if precision is None:
+            precision = self.options.default_precision
+        coerced = [EstimatorPub.coerce(pub, precision) for pub in pubs]
+        self._validate_pubs(coerced)
+        seeds = [child_seed(self._rng) for _ in coerced]
+        job = PrimitiveJob(self._run_seeded, coerced, seeds)
+        job._submit()
+        return job
+
+    def _run_seeded(self, pubs, seeds):
+        results = []
+        for pub, seed in zip(pubs, seeds):
+            options = {
+                "default_precision": self.options.default_precision,
+                "backend_options": dict(self.options.backend_options),
+                "run_options": {
+                    **self.options.run_options,
+                    "seed_simulator": seed,
+                },
+            }
+            results.append(AerEstimator(options=options)._run_pub(pub))
+        return PrimitiveResult(results, metadata={"version": 2})
+
+
 def get_primitives(
     backend_name: str | None,
     pulse_error: float = 0.0,
     sequence_type: str | None = None,
+    *,
+    rng: np.random.Generator,
 ):
     """Create the backend and the Estimator.
 
@@ -65,6 +119,8 @@ def get_primitives(
         sequence_type: ``"XpXm"`` or ``"XY4"`` to switch on the dynamical
             decoupling of the runtime (hardware only), or None to switch it
             off.
+        rng: The run's generator. The Aer Estimator draws one seed per
+            circuit from it. Hardware ignores it.
 
     Returns:
         (backend, estimator). On the simulator the Estimator carries the
@@ -77,8 +133,9 @@ def get_primitives(
                 depolarizing_error(pulse_error, 1), ["x", "y"]
             )
         options = {"backend_options": {"noise_model": noise}}
-        return AerSimulator(), AerEstimator(options=options)
+        return AerSimulator(), SeededEstimator(rng, options=options)
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import EstimatorV2, QiskitRuntimeService
 
     backend = QiskitRuntimeService().backend(backend_name)
@@ -119,6 +176,8 @@ def make_pub(
     qubit: int | None,
     precision: float,
     count: int | None = None,
+    *,
+    seed: int,
 ):
     """One circuit with its observable, ready for the Estimator.
 
@@ -137,6 +196,7 @@ def make_pub(
         qubit: Physical qubit on hardware.
         precision: Target standard error of the expectation value.
         count: Number of pulses, see ``ops.pulse_train``.
+        seed: Seed of the run, which fixes the noise realizations.
 
     Returns:
         A tuple (circuit, observable, parameter values, precision).
@@ -151,15 +211,15 @@ def make_pub(
     blocks = circuit.num_parameters
     if blocks == 0:
         return (isa, obs, None, precision)
-    offsets = noise_offsets()[:, :blocks]
+    offsets = noise_offsets(seed=seed)[:, :blocks]
     return (isa, obs, offsets, precision * np.sqrt(len(offsets)))
 
 
 def read_results(result, count: int) -> tuple[list, list]:
     """Expectation values and standard errors of the first ``count`` pubs.
 
-    The simulator gives an array over noise members, which is averaged;
-    hardware gives a number.
+    The simulator gives an array over noise members, which is averaged.
+    Hardware gives a number.
     """
     evs, stds = [], []
     for k in range(count):
@@ -178,6 +238,9 @@ def run(
     precision: float = 0.02,
     pulse_error: float = PULSE_ERROR,
     runtime_dd: bool = False,
+    *,
+    seed: int,
+    rng: np.random.Generator,
 ) -> dict:
     """Measure <X> against idle time for each pulse sequence.
 
@@ -192,20 +255,22 @@ def run(
         pulse_error: Depolarizing probability of one pulse (simulator only).
         runtime_dd: On hardware, also run the runtime's dynamical decoupling
             with XpXm and with XY4 (ignored on the simulator).
+        seed: Seed of the run, which fixes the noise realizations.
+        rng: Generator for the Aer Estimator seeds.
 
     Returns:
         The settings and, for each sequence, the idle times actually run,
         the expectation values, and their standard errors.
     """
     simulated = backend_name is None
-    backend, estimator = get_primitives(backend_name, pulse_error)
+    backend, estimator = get_primitives(backend_name, pulse_error, rng=rng)
     dt, granularity = timing(backend)
     times = snap(delay_grid(t_max, points), dt, granularity)
 
     jobs = [(estimator, list(arms), "none")]
     if runtime_dd and not simulated:
         for name, sequence in RUNTIME_SEQUENCES.items():
-            _, runtime_estimator = get_primitives(backend_name, 0.0, sequence)
+            _, runtime_estimator = get_primitives(backend_name, 0.0, sequence, rng=rng)
             jobs.append((runtime_estimator, [name], "none"))
 
     t0 = time.perf_counter()
@@ -225,6 +290,7 @@ def run(
                         simulated,
                         qubit,
                         precision,
+                        seed=seed,
                     )
                 )
         print(f"  {len(pubs)} circuits in one job", end="", flush=True)
@@ -246,6 +312,7 @@ def run(
         "points": points,
         "precision": precision,
         "pulse_error": pulse_error if simulated else None,
+        "seed": seed,
         "seconds": seconds,
         "simulated": simulated,
         "curves": curves,
@@ -259,6 +326,9 @@ def run_sweep(
     backend_name: str | None = None,
     qubit: int | None = None,
     precision: float = 0.02,
+    *,
+    seed: int,
+    rng: np.random.Generator,
 ) -> dict:
     """Measure <X> at one idle time for an increasing number of pulses.
 
@@ -274,6 +344,8 @@ def run_sweep(
         backend_name: IBM backend name, or None for the Aer simulator.
         qubit: Physical qubit to measure on hardware.
         precision: Target standard error of each expectation value.
+        seed: Seed of the run, which fixes the noise realizations.
+        rng: Generator for the Aer Estimator seeds.
 
     Returns:
         The settings and, for each pulse error, the expectation values and
@@ -283,7 +355,7 @@ def run_sweep(
     errors = tuple(pulse_errors) if simulated else (None,)
     curves = {}
     for p in errors:
-        backend, estimator = get_primitives(backend_name, p or 0.0)
+        backend, estimator = get_primitives(backend_name, p or 0.0, rng=rng)
         dt, granularity = timing(backend)
         [snapped] = snap(np.array([total]), dt, granularity)
         pubs = []
@@ -300,6 +372,7 @@ def run_sweep(
                     qubit,
                     precision,
                     count=n or None,
+                    seed=seed,
                 )
             )
         print(f"  {len(pubs)} circuits in one job", end="", flush=True)
@@ -311,6 +384,7 @@ def run_sweep(
         "backend": "aer_simulator" if simulated else backend_name,
         "total_us": float(snapped),
         "counts": list(counts),
+        "seed": seed,
         "simulated": simulated,
         "curves": curves,
     }

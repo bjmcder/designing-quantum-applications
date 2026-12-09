@@ -10,6 +10,11 @@ depolarizing error on every H and S gate and a readout error. The correct
 decay rate follows from those numbers (``ops.simulator_truth``), so the fit
 can be checked. With a backend name the circuits run on IBM hardware and the
 device supplies the noise.
+
+Seeds: main.py passes one seed (SEED = 1 by default). One generator made from
+it draws the random sequences and then one child seed for the shots of the
+simulator, so a rerun prints the same numbers. A hardware run is never
+reproducible by seed.
 """
 
 import time
@@ -25,6 +30,11 @@ from ops import (
 )
 from qiskit_aer import AerSimulator
 from qiskit_aer.noise import NoiseModel, ReadoutError, depolarizing_error
+
+
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator."""
+    return int(rng.integers(2**31 - 1))
 
 
 def get_backend(backend_name: str | None, readout=SIM_READOUT):
@@ -49,6 +59,7 @@ def get_backend(backend_name: str | None, readout=SIM_READOUT):
         backend = AerSimulator(noise_model=noise)
         return backend, None
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
+    # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
 
     backend = QiskitRuntimeService().backend(backend_name)
@@ -60,12 +71,12 @@ def get_backend(backend_name: str | None, readout=SIM_READOUT):
 
 
 def run(
-    lengths=LENGTHS,
-    sequences: int = 20,
-    shots: int = 1000,
-    backend_name: str | None = None,
-    qubit: int | None = None,
-    seed: int = 1,
+    lengths,
+    sequences: int,
+    shots: int,
+    backend_name: str | None,
+    qubit: int | None,
+    seed: int,
     readout=SIM_READOUT,
 ) -> dict:
     """Measure the survival probability of random sequences.
@@ -76,7 +87,8 @@ def run(
         shots: Shots per sequence.
         backend_name: IBM backend name, or None for the Aer simulator.
         qubit: Physical qubit on hardware.
-        seed: Seed of the random sequences.
+        seed: Seed of the run: the random sequences and the shots on the
+            simulator.
         readout: Readout error of the simulator.
 
     Returns:
@@ -99,7 +111,7 @@ def run(
 
     start = time.time()
     if sampler is None:
-        result = backend.run(circuits, shots=shots).result()
+        result = backend.run(circuits, shots=shots, seed_simulator=child_seed(rng)).result()
         zeros = [result.get_counts(i).get("0", 0) for i in range(len(circuits))]
     else:
         job = sampler.run(circuits, shots=shots)

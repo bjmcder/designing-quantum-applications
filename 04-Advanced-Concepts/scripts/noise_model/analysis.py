@@ -14,7 +14,7 @@ at the level of rounding error.
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files. Notebooks switch back to inline.
 import matplotlib.pyplot as plt
 import numpy as np
 from execution import expectation

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files; notebooks switch back to inline
+matplotlib.use("Agg")  # draw to files. Notebooks switch back to inline.
 import matplotlib.pyplot as plt
 import numpy as np
 from encoding import LABELS
@@ -167,13 +167,14 @@ def plot_final(ax, rows: list[dict]) -> None:
     ax.legend(fontsize=8, ncols=len(names), loc="upper center")
 
 
-def plot_results(data: dict, rows: list[dict], out: Path) -> None:
-    """Save the convergence panels and the final-error bars.
+def plot_results(data: dict, rows: list[dict], out: Path | None = None) -> None:
+    """Draw the convergence panels and the final-error bars.
 
     Args:
         data: Results from ``execution.run``.
         rows: Run records with an error field, from ``errors``.
-        out: Path of the image file to write.
+        out: Path of the image file to write. With None the figure stays
+            open, so that a notebook shows it once, and nothing is saved.
     """
     n = len(dict.fromkeys(r["mapping"] for r in rows))
     fig = plt.figure(figsize=(5 * max(n, 2), 8), constrained_layout=True)
@@ -181,16 +182,19 @@ def plot_results(data: dict, rows: list[dict], out: Path) -> None:
     axes = top.subplots(1, n, sharey=True)
     plot_convergence(np.atleast_1d(axes), data, rows)
     plot_final(bottom.subplots(), rows)
+    if out is None:
+        return
     fig.savefig(out, dpi=150)
+    plt.close(fig)
     print(f"\nSaved {out}")
 
 
-def analyze(data: dict, out: Path) -> None:
-    """Print the table and save the figure.
+def analyze(data: dict, out: Path | None = None) -> None:
+    """Print the table and draw the figure.
 
     Args:
         data: Results from ``execution.run``.
-        out: Path of the image file to write.
+        out: Path of the image file to write, or None to only draw it.
     """
     rows = errors(data)
     print_table(data, rows)

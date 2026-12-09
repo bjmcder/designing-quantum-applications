@@ -74,7 +74,7 @@ def parse_nucleus(text: str) -> tuple[int, int]:
     try:
         z, n = (int(v) for v in text.split(","))
     except ValueError:
-        raise ValueError(f"unknown nucleus {text!r}; use a name from {list(NUCLEI)} or 'Z,N'") from None
+        raise ValueError(f"unknown nucleus {text!r}. Use a name from {list(NUCLEI)} or 'Z,N'") from None
     return z, n
 
 
@@ -214,7 +214,7 @@ def ladder(j: int, width: int, mapping: str) -> tuple[SparsePauliOp, SparsePauli
         below = {j - 1: "Z"} if j > 0 else {}
         x, y = {**above, **below, j: "X"}, {**above, j: "Y"}
     else:
-        raise ValueError(f"unknown mapping {mapping!r}; choose from {MAPPINGS}")
+        raise ValueError(f"unknown mapping {mapping!r}. Choose from {MAPPINGS}")
     # |0><1| = (X + iY) / 2 removes a particle, |1><0| = (X - iY) / 2 adds one
     X, Y = _site(x, width), _site(y, width)
     return (X - 1j * Y) / 2, (X + 1j * Y) / 2
@@ -228,7 +228,7 @@ def mapped_bits(occupation: list[int], mapping: str) -> list[int]:
         mapping: Fermion-to-qubit mapping, one of ``MAPPINGS``.
 
     Returns:
-        One 0 or 1 per qubit. Jordan-Wigner copies the occupations; parity
+        One 0 or 1 per qubit. Jordan-Wigner copies the occupations. Parity
         stores running sums of them, modulo 2.
 
     Raises:
@@ -238,7 +238,7 @@ def mapped_bits(occupation: list[int], mapping: str) -> list[int]:
         return list(occupation)
     if mapping == "parity":
         return [int(v) for v in np.cumsum(occupation) % 2]
-    raise ValueError(f"unknown mapping {mapping!r}; choose from {MAPPINGS}")
+    raise ValueError(f"unknown mapping {mapping!r}. Choose from {MAPPINGS}")
 
 
 # ------------------------------------------------------------- Hamiltonian
