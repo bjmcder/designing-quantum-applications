@@ -242,6 +242,8 @@ Watch for these letters, which change meaning between notebooks:
 - $N$, $n$: a number of shots, qubits, or CX gates, and in `nuclei` the neutron number. Each row below names the notebook.
 - $p$: the error of a pulse in `dynamical_decoupling`, the decay rate per Clifford in `randomized_benchmarking` and `layer_fidelity`, and the error of a CX gate in `zero_noise_extrapolation`.
 - $Z$: the Pauli operator everywhere, and in `nuclei` also the proton number.
+- $\gamma$: the half-width of the Lorentzian distribution of the slow frequency offsets in `benchmarking` and `dynamical_decoupling`, and the damping probability in `noise_model`. In Unit 1 it is a global phase, and in Units 2 and 3 the QAOA cost angle.
+- $\lambda$: the noise factor in `zero_noise_extrapolation` and the dephasing probability in `noise_model`. In Units 1 to 3 it is the penalty weight.
 - $\sigma$: the spread of the fast-noise offsets in `dynamical_decoupling`, and a standard error in `benchmarking`, `readout_mitigation`, and `zero_noise_extrapolation`.
 
 | Symbol | Meaning | Units | First use |
@@ -297,11 +299,15 @@ Watch for these letters, which change meaning between notebooks:
 | $v$ | a true expectation value, which the simulated readout reports as $0.94\,v + 0.02$ | 1 | [benchmarking](notebooks/benchmarking.ipynb) |
 | $z$ | the true $\langle Z\rangle$, before the readout error | 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | $\alpha$, $\beta$ | the two amplitudes of a pure state $(\alpha, \beta)^T$ | 1 | [noise_model](notebooks/noise_model.ipynb) |
+| $\gamma$ (benchmarking, dynamical decoupling) | the half-width of the Lorentzian distribution of the slow frequency offsets: the offset at which the distribution falls to half its peak height, $\gamma = 0.01$ rad/$\mu$s. The slow noise alone makes the signal decay as $e^{-\gamma t}$ | rad/$\mu$s | [benchmarking](notebooks/benchmarking.ipynb), [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| $\gamma$ (noise model) | the damping probability: the probability that a qubit in $\lvert1\rangle$ falls to $\lvert0\rangle$ during one step of duration $t$, $\gamma = 1 - e^{-t/T_1}$ | 1 | [noise_model](notebooks/noise_model.ipynb) |
 | $\Delta t_k$ | the length of piece $k$ of the idle time | $\mu$s | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
 | $\delta$, $\delta_k$ | the frequency offset of the qubit, and its value in piece $k$ of the idle time | rad/$\mu$s | [benchmarking](notebooks/benchmarking.ipynb), [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
 | $\varepsilon$ | the fraction of the signal that one gate loses | 1 | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
 | $\varepsilon_1$ | the lowest eigenvalue of $t_{pq}$: the energy of one nucleon in the lowest oscillator state | MeV | [nuclei](notebooks/nuclei.ipynb) |
 | $\theta$ (readout, zero-noise extrapolation) | the angle of the $R_y$ gate that prepares the test state, so that the true $\langle Z\rangle$ is $\cos\theta$ | rad | [readout_mitigation](notebooks/readout_mitigation.ipynb), [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| $\lambda$ (noise model) | the dephasing probability: the probability that the surroundings scramble the phase of the $\lvert1\rangle$ component during one step, $\lambda = 1 - e^{-2t/T_\varphi}$ | 1 | [noise_model](notebooks/noise_model.ipynb) |
+| $\lambda$ (zero-noise extrapolation) | the noise factor: how much noise a circuit has relative to the original circuit. $\lambda = 1$ is the circuit as it is, and $\lambda = 3$ has three times as much noise | 1 | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
 | $\rho$ | the density matrix of a qubit | n/a | [noise_model](notebooks/noise_model.ipynb) |
 | $\sigma$ (dynamical decoupling) | the standard deviation of the fast-noise offsets, `FAST_SIGMA` $= 0.055$ rad/$\mu$s | rad/$\mu$s | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
 | $\sigma$, $\sigma(R)$, $\sigma_{T_2}$ | a standard error: of one measured value (`zero_noise_extrapolation`), of the twirled result with $R$ randomizations (`readout_mitigation`), and of the fitted $T_2$ (`benchmarking`) | 1, or $\mu$s for $\sigma_{T_2}$ | [benchmarking](notebooks/benchmarking.ipynb), [readout_mitigation](notebooks/readout_mitigation.ipynb), [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
