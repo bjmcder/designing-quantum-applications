@@ -22,10 +22,12 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from analysis import analyze
 from execution import run
 
 RESULTS = Path(__file__).parent / "results"
+SEED = 1
 HARDWARE_BACKEND = "ibm_rensselaer"
 IGNORE_BACKEND = (
     "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
@@ -62,7 +64,10 @@ def main() -> int:
         help="Randomizations R per twirled run.",
     )
     parser.add_argument(
-        "--seed", type=int, default=None, help="Seed of the coin flips."
+        "--seed",
+        type=int,
+        default=SEED,
+        help=f"Seed of every random choice on the simulator (default: SEED = {SEED}).",
     )
     args = parser.parse_args()
 
@@ -76,7 +81,7 @@ def main() -> int:
         args.randomizations,
         backend_name,
         args.qubit if backend_name else None,
-        args.seed,
+        rng=np.random.default_rng(args.seed),
     )
 
     RESULTS.mkdir(exist_ok=True)

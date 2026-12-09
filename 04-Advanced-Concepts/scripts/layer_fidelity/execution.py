@@ -9,6 +9,12 @@ depolarizing error that depends on its link (ops.SIM_LINK_ERROR), and
 readout has an error. The decay rate of each link follows from those
 numbers (``ops.simulator_truth``), so the fits can be checked. With a backend
 name the circuits run on IBM hardware, and the device supplies the noise.
+
+Seeds: main.py passes one seed (SEED = 1 by default). One generator made from
+it draws the random Cliffords, then one child seed for the shots of the
+simulator, then one child seed for the random Cliffords of
+``ops.simulator_truth``. A rerun prints the same numbers. A hardware run is
+never reproducible by seed.
 """
 
 import time
@@ -18,6 +24,11 @@ from encoding import build_layer_circuit, cx_count, transpile_for
 from ops import LENGTHS, SIM_READOUT, link_layers, sim_link_error, simulator_truth
 from qiskit_aer import AerSimulator
 from qiskit_aer.noise import NoiseModel, ReadoutError, depolarizing_error
+
+
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator."""
+    return int(rng.integers(2**31 - 1))
 
 
 def get_backend(backend_name: str | None, n_qubits: int):
@@ -73,13 +84,13 @@ def pair_survival(counts: dict, shots: int, pair: tuple[int, int]) -> float:
 
 
 def run(
-    n_qubits: int = 4,
-    lengths=LENGTHS,
-    sequences: int = 20,
-    shots: int = 500,
-    backend_name: str | None = None,
-    chain: list[int] | None = None,
-    seed: int = 1,
+    n_qubits: int,
+    lengths,
+    sequences: int,
+    shots: int,
+    backend_name: str | None,
+    chain: list[int] | None,
+    seed: int,
     simultaneous: bool = True,
 ) -> dict:
     """Measure the survival probability of every link of a chain.
@@ -91,7 +102,8 @@ def run(
         shots: Shots per circuit.
         backend_name: IBM backend name, or None for the Aer simulator.
         chain: Physical qubits of the chain, in order (hardware only).
-        seed: Seed of the random sequences.
+        seed: Seed of the run: the random sequences, the shots on the
+            simulator, and the check value ``truth``.
         simultaneous: If True, the links of a layer run together. If False,
             each link runs alone, which leaves out the interference.
 
@@ -117,7 +129,7 @@ def run(
 
     start = time.time()
     if sampler is None:
-        result = backend.run(circuits, shots=shots).result()
+        result = backend.run(circuits, shots=shots, seed_simulator=child_seed(rng)).result()
         all_counts = [result.get_counts(i) for i in range(len(circuits))]
     else:
         result = sampler.run(circuits, shots=shots).result()
@@ -144,5 +156,7 @@ def run(
         "survival": survival,
         "cx_per_clifford": cx / cliffords,
         "seconds": seconds,
-        "truth": simulator_truth(n_qubits) if backend_name is None else None,
+        "truth": simulator_truth(n_qubits, seed=child_seed(rng))
+        if backend_name is None
+        else None,
     }

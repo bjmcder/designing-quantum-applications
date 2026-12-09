@@ -22,11 +22,13 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from analysis import analyze
 from execution import run
 from ops import FACTORS, N_CX
 
 RESULTS = Path(__file__).parent / "results"
+SEED = 1
 HARDWARE_BACKEND = "ibm_rensselaer"
 IGNORE_BACKEND = (
     "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
@@ -74,6 +76,12 @@ def main() -> int:
         default=0.02,
         help="Target standard error of each expectation value.",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=SEED,
+        help=f"Seed of every random choice on the simulator (default: SEED = {SEED}).",
+    )
     args = parser.parse_args()
 
     if args.backend is not None and not args.hardware:
@@ -87,6 +95,7 @@ def main() -> int:
         args.precision,
         backend_name,
         args.qubits,
+        rng=np.random.default_rng(args.seed),
     )
 
     RESULTS.mkdir(exist_ok=True)

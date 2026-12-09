@@ -73,7 +73,6 @@ FAST_RATE = FAST_SIGMA**2 * CORRELATION / 2  # 1/us
 MAX_BLOCKS = 64  # blocks of noise that are drawn, enough for 1280 us
 
 PULSE_ERROR = 0.001  # depolarizing probability of one pulse
-SEED = 1  # fixes the noise realizations, so every run sees the same ones
 
 
 def observable() -> SparsePauliOp:
@@ -182,47 +181,56 @@ def segments(total: float, pulses: list) -> list:
 # ------------------------------------------------------------------ noise
 
 
-def slow_offsets(members: int = SIM_MEMBERS) -> np.ndarray:
+def slow_offsets(members: int = SIM_MEMBERS, *, seed: int) -> np.ndarray:
     """Slow-noise offsets, one per member, in radians per microsecond.
 
     The offsets are evenly spaced quantiles of a Lorentzian distribution,
-    shuffled so that they pair with the fast noise at random.
+    shuffled so that they pair with the fast noise at random. The seed
+    fixes the shuffle, so the circuits and the model see the same offsets.
 
     Args:
         members: Number of noise realizations.
+        seed: Seed of the run.
 
     Returns:
         The offsets.
     """
     k = np.arange(members)
     quantiles = GAMMA_SLOW * np.tan(np.pi * ((k + 0.5) / members - 0.5))
-    return np.random.default_rng(SEED).permutation(quantiles)
+    return np.random.default_rng(seed).permutation(quantiles)
 
 
-def fast_offsets(members: int = SIM_MEMBERS, blocks: int = MAX_BLOCKS) -> np.ndarray:
+def fast_offsets(
+    members: int = SIM_MEMBERS, blocks: int = MAX_BLOCKS, *, seed: int
+) -> np.ndarray:
     """Fast-noise offsets, one per member and block, in radians per microsecond.
+
+    They come from their own generator, made from ``seed + 1``, so that
+    they do not depend on how many slow offsets were drawn.
 
     Args:
         members: Number of noise realizations.
         blocks: Number of blocks of ``CORRELATION`` microseconds.
+        seed: Seed of the run.
 
     Returns:
         An array of shape (members, blocks).
     """
-    rng = np.random.default_rng(SEED + 1)
+    rng = np.random.default_rng(seed + 1)
     return rng.normal(0.0, FAST_SIGMA, (members, blocks))
 
 
-def noise_offsets(members: int = SIM_MEMBERS) -> np.ndarray:
+def noise_offsets(members: int = SIM_MEMBERS, *, seed: int) -> np.ndarray:
     """The total offset of every member in every block (slow plus fast).
 
     Args:
         members: Number of noise realizations.
+        seed: Seed of the run.
 
     Returns:
         An array of shape (members, MAX_BLOCKS), in radians per microsecond.
     """
-    return slow_offsets(members)[:, None] + fast_offsets(members)
+    return slow_offsets(members, seed=seed)[:, None] + fast_offsets(members, seed=seed)
 
 
 def final_phase(offsets: np.ndarray, total: float, pulses: list) -> np.ndarray:
@@ -251,6 +259,8 @@ def predicted(
     pulse_error: float = PULSE_ERROR,
     count: int | None = None,
     members: int = SIM_MEMBERS,
+    *,
+    seed: int,
 ) -> float:
     """The <X> that the simulator should return, without shot noise.
 
@@ -264,12 +274,13 @@ def predicted(
         pulse_error: Depolarizing probability of one pulse.
         count: Number of pulses, see ``pulse_train``.
         members: Number of noise realizations.
+        seed: Seed of the run, which fixes the noise realizations.
 
     Returns:
         The expectation value of X.
     """
     pulses = pulse_train(kind, total, count)
-    phase = final_phase(noise_offsets(members), total, pulses)
+    phase = final_phase(noise_offsets(members, seed=seed), total, pulses)
     return float(
         np.mean(np.cos(phase))
         * np.exp(-total / SIM_T2)

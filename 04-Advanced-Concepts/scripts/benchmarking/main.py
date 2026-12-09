@@ -25,6 +25,7 @@ from execution import run
 from ops import DEFAULT_T_MAX, EXPERIMENTS
 
 RESULTS = Path(__file__).parent / "results"
+SEED = 1
 HARDWARE_BACKEND = "ibm_rensselaer"
 IGNORE_BACKEND = (
     "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
@@ -67,6 +68,12 @@ def main() -> int:
             default=DEFAULT_T_MAX[name],
             help=f"Longest {name} delay in microseconds.",
         )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=SEED,
+        help=f"Seed of every random choice on the simulator (default: SEED = {SEED}).",
+    )
     args = parser.parse_args()
 
     if args.backend is not None and not args.hardware:
@@ -81,6 +88,7 @@ def main() -> int:
         backend_name,
         args.qubit,
         args.precision,
+        seed=args.seed,
     )
 
     RESULTS.mkdir(exist_ok=True)

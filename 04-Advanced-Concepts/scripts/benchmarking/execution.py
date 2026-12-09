@@ -15,6 +15,10 @@ readout error. The slow noise that makes T2* shorter than T2 is added as an
 ensemble: the same circuit runs for many frequency offsets and the results
 are averaged. With a backend name it runs on IBM hardware, and the device
 supplies all of this.
+
+Seeds: main.py passes one seed (SEED = 1 by default). The Aer Estimator takes
+one child seed per circuit from a generator made from it, so a rerun prints
+the same numbers. A hardware run is never reproducible by seed.
 """
 
 import time
@@ -34,6 +38,9 @@ from ops import (
 )
 from qiskit.circuit import Parameter
 from qiskit.circuit.delay import Delay
+from qiskit.primitives import PrimitiveResult
+from qiskit.primitives.containers.estimator_pub import EstimatorPub
+from qiskit.primitives.primitive_job import PrimitiveJob
 from qiskit.transpiler import PassManager
 from qiskit_aer import AerSimulator
 from qiskit_aer.noise import NoiseModel, ReadoutError
@@ -41,11 +48,56 @@ from qiskit_aer.noise.passes import RelaxationNoisePass
 from qiskit_aer.primitives import EstimatorV2 as AerEstimator
 
 
-def get_primitives(backend_name: str | None):
+def child_seed(rng: np.random.Generator) -> int:
+    """Draw one seed for one simulator call from the run's generator."""
+    return int(rng.integers(2**31 - 1))
+
+
+class SeededEstimator(AerEstimator):
+    """Aer EstimatorV2 that gives every PUB its own seed from ``rng``.
+
+    With one fixed seed, Aer would add the same noise to every expectation
+    value. A new seed per PUB, drawn in program order, keeps the noise
+    independent from one PUB to the next and still makes a rerun print the
+    same numbers.
+    """
+
+    def __init__(self, rng: np.random.Generator, *, options=None):
+        super().__init__(options=options)
+        self._rng = rng
+
+    def run(self, pubs, *, precision=None):
+        if precision is None:
+            precision = self.options.default_precision
+        coerced = [EstimatorPub.coerce(pub, precision) for pub in pubs]
+        self._validate_pubs(coerced)
+        seeds = [child_seed(self._rng) for _ in coerced]
+        job = PrimitiveJob(self._run_seeded, coerced, seeds)
+        job._submit()
+        return job
+
+    def _run_seeded(self, pubs, seeds):
+        results = []
+        for pub, seed in zip(pubs, seeds):
+            options = {
+                "default_precision": self.options.default_precision,
+                "backend_options": dict(self.options.backend_options),
+                "run_options": {
+                    **self.options.run_options,
+                    "seed_simulator": seed,
+                },
+            }
+            results.append(AerEstimator(options=options)._run_pub(pub))
+        return PrimitiveResult(results, metadata={"version": 2})
+
+
+def get_primitives(backend_name: str | None, rng: np.random.Generator):
     """Create the backend and the Estimator.
 
     Args:
         backend_name: IBM backend name, or None for the Aer simulator.
+        rng: The run's generator. The Aer Estimator draws one seed per
+            circuit from it. Hardware ignores it.
 
     Returns:
         (backend, estimator). On the simulator the backend serves only
@@ -59,7 +111,7 @@ def get_primitives(backend_name: str | None):
             ReadoutError([[1 - p01, p01], [p10, 1 - p10]])
         )
         backend = AerSimulator(noise_model=noise)
-        return backend, AerEstimator()
+        return backend, SeededEstimator(rng)
     # Only hardware runs need qiskit_ibm_runtime and a saved IBM account.
     # QiskitRuntimeService() with no arguments uses the default saved account.
     from qiskit_ibm_runtime import EstimatorV2, QiskitRuntimeService
@@ -96,6 +148,8 @@ def run(
     backend_name: str | None = None,
     qubit: int | None = None,
     precision: float = 0.02,
+    *,
+    seed: int,
 ) -> dict:
     """Measure the decay curve of each experiment.
 
@@ -108,13 +162,15 @@ def run(
         qubit: Physical qubit to measure on hardware (ignored on the
             simulator).
         precision: Target standard error of each expectation value.
+        seed: Seed of the Aer Estimator noise.
 
     Returns:
         The settings and, for each experiment, the delays actually run, the
         expectation values, and their standard errors.
     """
     limits = {**DEFAULT_T_MAX, **(t_max or {})}
-    backend, estimator = get_primitives(backend_name)
+    rng = np.random.default_rng(seed)
+    backend, estimator = get_primitives(backend_name, rng)
     simulated = backend_name is None
     dt, granularity = timing(backend)
     shifts = slow_shifts()

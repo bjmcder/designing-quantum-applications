@@ -173,7 +173,7 @@ def eplg(lf: float, n_links: int) -> float:
     return DIM / (DIM + 1) * (1 - lf ** (1 / n_links))
 
 
-def simulator_truth(n_qubits: int, samples: int = 300, seed: int = 0) -> dict:
+def simulator_truth(n_qubits: int, samples: int = 300, *, seed: int) -> dict:
     """The decay rates that the simulator's noise gives.
 
     A depolarizing error e on a CX multiplies the signal by (1 - e), and it
@@ -186,7 +186,9 @@ def simulator_truth(n_qubits: int, samples: int = 300, seed: int = 0) -> dict:
     Args:
         n_qubits: Number of qubits in the chain.
         samples: Number of random Cliffords to compile.
-        seed: Seed of the random Cliffords.
+        seed: Seed of the random Cliffords. execution.run passes a child
+            seed of the run, so these Cliffords differ from the ones in
+            the sequences.
 
     Returns:
         Dict with, per link name like ``"0-1"``: ``p`` and ``pf``, plus

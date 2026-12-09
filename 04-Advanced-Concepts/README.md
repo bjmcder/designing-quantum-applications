@@ -80,6 +80,10 @@ With the switch on, the run uses the device instead of the simulator. It connect
 
 `noise_model` has no switch. It reads the density matrix that the simulator computes, and a device cannot return one. To model a real qubit, give it the T1 and T2 that you measured with `benchmarking`.
 
+Each `main.py` and each notebook except `noise_model` also has one constant, `SEED = 1`. With the same seed, a second run on the simulator prints the same numbers. The script option `--seed` changes the seed. A run on hardware is never reproducible by seed, because the device adds its own noise.
+
+The seed fixes every random choice on the simulator: the shot noise, the random gate sequences of `randomized_benchmarking` and `layer_fidelity`, the coin tosses of `readout_mitigation`, the noise realizations of `dynamical_decoupling`, and the starting angles and the transpiler choices of `nuclei`. The `dynamical_decoupling`, `readout_mitigation`, and `zero_noise_extrapolation` runs draw from one generator made from `SEED`, and their notebooks pass that generator to every call, so a repeated run in the notebook gets new noise. The other runs start their own generator from `SEED`, so a notebook and its script with the same settings draw the same numbers. `noise_model` needs no seed, because it computes the density matrices exactly, with no random choice.
+
 ## Where each term is defined
 
 Each notebook except nuclei ends with a Terms table. The nuclei notebook defines its terms in the text. The notebook listed here defines the term first within this unit. Some terms were first defined in Units 1 to 3 and are restated here with a link: readout ([Unit 1, Notebook 00](../01-Building-Blocks/notebooks/00_Bits_and_Basis_States.ipynb)); second quantization and correlation energy (Unit 3, [hydrogen-molecule](../03-Applications/notebooks/hydrogen-molecule.ipynb)); qubit mapping and ansatz (Unit 3, [deuteron](../03-Applications/notebooks/deuteron.ipynb) and hydrogen-molecule); orbital ([Unit 1, Notebook 11](../01-Building-Blocks/notebooks/11_Fermions.ipynb)); and penalty ([Unit 1, Notebook 03](../01-Building-Blocks/notebooks/03_Encodings.ipynb)).

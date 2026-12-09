@@ -25,6 +25,7 @@ from execution import run
 from ops import LENGTHS
 
 RESULTS = Path(__file__).parent / "results"
+SEED = 1
 HARDWARE_BACKEND = "ibm_rensselaer"
 IGNORE_BACKEND = (
     "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
@@ -65,7 +66,10 @@ def main() -> int:
     )
     parser.add_argument("--shots", type=int, default=500, help="Shots per circuit.")
     parser.add_argument(
-        "--seed", type=int, default=1, help="Seed of the random sequences."
+        "--seed",
+        type=int,
+        default=SEED,
+        help=f"Seed of every random choice on the simulator (default: SEED = {SEED}).",
     )
     parser.add_argument(
         "--isolated",

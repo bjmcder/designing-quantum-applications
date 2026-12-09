@@ -298,13 +298,12 @@ def plot_estimates(data: dict, factors=None, depth: int = 0):
     """
     values = mitigate(data, factors)
     names = ["unmitigated", *METHODS]
-    rng = np.random.default_rng(0)
     fig, ax = plt.subplots(figsize=(6.4, 4.4))
     for k, name in enumerate(names):
         v = values[name][depth]
         v = v[np.isfinite(v)]
         ax.plot(
-            k + rng.uniform(-0.2, 0.2, len(v)),
+            k + np.linspace(-0.2, 0.2, len(v)),  # spread the dots sideways
             v,
             "o",
             color=COLORS[name],

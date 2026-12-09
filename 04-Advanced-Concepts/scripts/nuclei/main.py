@@ -28,6 +28,7 @@ from execution import run
 from ops import MAPPINGS, nucleus_name, parse_nucleus, reference_occupation
 
 RESULTS = Path(__file__).parent / "results"
+SEED = 1
 HARDWARE_BACKEND = "ibm_rensselaer"
 IGNORE_BACKEND = (
     "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
@@ -68,7 +69,12 @@ def main() -> int:
         help="Shots per energy (default 0: exact on the simulator).",
     )
     parser.add_argument("--maxiter", type=int, default=500)
-    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=SEED,
+        help=f"Seed of every random choice on the simulator (default: SEED = {SEED}).",
+    )
     args = parser.parse_args()
 
     if args.backend is not None and not args.hardware:
@@ -85,7 +91,7 @@ def main() -> int:
 
     data = run(
         z, n, args.orbitals, args.mappings, args.ansatzes, backend_name,
-        args.reps, args.starts, args.shots, args.maxiter, args.seed,
+        args.reps, args.starts, args.shots, args.maxiter, seed=args.seed,
     )  # fmt: skip
 
     RESULTS.mkdir(exist_ok=True)

@@ -22,11 +22,13 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from analysis import analyze, analyze_sweep
 from execution import run, run_sweep
 from ops import DEFAULT_T_MAX, PULSE_ERROR
 
 RESULTS = Path(__file__).parent / "results"
+SEED = 1
 HARDWARE_BACKEND = "ibm_rensselaer"
 IGNORE_BACKEND = (
     "Ignoring --backend: running on the Aer simulator. Add --hardware to use the device."  # noqa: E501
@@ -82,12 +84,20 @@ def main() -> int:
         default=50.0,
         help="Idle time of the pulse-count sweep in microseconds.",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=SEED,
+        help=f"Seed of every random choice on the simulator (default: SEED = {SEED}).",
+    )
     args = parser.parse_args()
 
     if args.backend is not None and not args.hardware:
         print(IGNORE_BACKEND)
     backend_name = (args.backend or HARDWARE_BACKEND) if args.hardware else None
 
+    # One generator for the whole run: the curves, then the sweep.
+    rng = np.random.default_rng(args.seed)
     data = run(
         t_max=args.t_max,
         points=args.points,
@@ -96,12 +106,16 @@ def main() -> int:
         precision=args.precision,
         pulse_error=args.pulse_error,
         runtime_dd=args.runtime_dd,
+        seed=args.seed,
+        rng=rng,
     )
     sweep = run_sweep(
         total=args.sweep_time,
         backend_name=backend_name,
         qubit=args.qubit,
         precision=args.precision,
+        seed=args.seed,
+        rng=rng,
     )
 
     RESULTS.mkdir(exist_ok=True)
