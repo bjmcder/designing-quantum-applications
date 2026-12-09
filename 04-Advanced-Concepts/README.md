@@ -135,11 +135,12 @@ Each notebook ends with its own table, "Terms". This glossary collects those tab
 | error bar (standard error) | Typical random scatter of a result from the finite number of shots | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | error mitigation, mitigated value | Methods that estimate the ideal value from noisy runs, and the estimate they give | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
 | Error per Clifford $r$ | $(1-p)/2$, the part of the output that is wrong per Clifford | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| Error per gate | The error per Clifford divided by the average number of gates in a Clifford, 3.58 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
 | error per layered gate (EPLG) | Average error $r$ of a typical link of the chain, per random two-qubit Clifford (about 1.5 CX gates) and not per gate | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
 | expectation value $\langle O\rangle$ | Average of the $\pm1$ answer of an observable over many runs | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
 | expectation value $\langle Z\rangle$ | Average of $+1$ (outcome 0) and $-1$ (outcome 1) over shots, $P(0) - P(1)$ | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | extrapolator, Richardson extrapolation | A fit model used to extend the data to $\lambda = 0$; the parabola through three points | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| fast / slow noise | Fast: changes from step to step. Slow: fixed during a circuit, varies between runs | [noise_model](notebooks/noise_model.ipynb) |
+| fast noise, slow noise | Fast: changes from step to step. Slow: fixed during a circuit, varies between runs | [noise_model](notebooks/noise_model.ipynb) |
 | fermion-to-qubit mapping | A qubit mapping for fermions: it writes each orbital as qubits and repairs the signs of the fermion operators with strings of Pauli gates | [nuclei](notebooks/nuclei.ipynb) |
 | floor $B$ | Value of $F$ for a scrambled pair, $1/d = 1/4$ | [layer_fidelity](notebooks/layer_fidelity.ipynb) |
 | Floor of 0.5 | The survival of a fully random state, which reads 0 half the time | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
@@ -191,6 +192,7 @@ Each notebook ends with its own table, "Terms". This glossary collects those tab
 | Qubit frequency | Energy difference of $\lvert1\rangle$ and $\lvert0\rangle$ as a frequency; sets how fast the phase grows | [benchmarking](notebooks/benchmarking.ipynb) |
 | Ramsey experiment | Prepare $\lvert+\rangle$, wait, measure $\langle X\rangle$ | [benchmarking](notebooks/benchmarking.ipynb) |
 | randomization, $R$ | One circuit with one coin toss (flip or not); $R$ is the number of them | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| Randomized benchmarking (RB) | Measuring the error of gates from the decay of random gate sequences that ideally undo themselves | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
 | readout | The measurement that turns a qubit into a classical bit | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | Readout error | Chance that a measured 0 or 1 is wrong (here 2% and 4%) | [benchmarking](notebooks/benchmarking.ipynb) |
 | reference state | The simplest filling for a nucleus: nucleons in the lowest free orbitals, spin up and down alternately | [nuclei](notebooks/nuclei.ipynb) |
