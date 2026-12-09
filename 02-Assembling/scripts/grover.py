@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grover's algorithm: search an unsorted list with fewer queries.
+"""Grover's algorithm: search an unsorted list with fewer oracle calls.
 
 The problem
 -----------

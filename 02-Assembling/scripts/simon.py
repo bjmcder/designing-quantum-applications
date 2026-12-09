@@ -12,8 +12,8 @@ In other words, f is 2-to-1, and every pair of inputs that give the same
 output differ by s. What is s?
 
 Classically you must find two inputs with the same output (a "collision"),
-which takes about 2^(n/2) queries. Simon's algorithm needs only about n
-queries. It was the first exponentially faster quantum algorithm of this
+which takes about 2^(n/2) oracle calls. Simon's algorithm needs only about n
+oracle calls. It was the first exponentially faster quantum algorithm of this
 kind, and it inspired Shor's algorithm.
 
 How it works

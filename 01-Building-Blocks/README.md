@@ -44,8 +44,11 @@ Answers: (1) $\begin{pmatrix}0\\1\end{pmatrix}$. (2) $1$ and $e^{-i\pi/4}$. (3) 
 
 ## The recipe
 
-Every notebook in this course, from single bits here to the molecules in
-Unit 3, follows the same four steps.
+The notebooks of this unit and of Unit 3, from single bits here to the
+molecules in Unit 3, follow the same four steps. The Unit 2 notebooks build
+each algorithm in numbered steps instead. The six of them that read counts
+from the Sampler name the Execution and Analysis steps where they run their
+circuits.
 
 | Step | What you decide | Qiskit pieces |
 |---|---|---|

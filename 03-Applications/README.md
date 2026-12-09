@@ -52,7 +52,9 @@ The notebooks have no graded exercises. More background on the folding encodings
 
 ## Running the notebooks
 
-Open each notebook from `03-Applications/notebooks`. By default every notebook runs on the Aer simulator. The `USE_HARDWARE` switch in the Setup cell chooses simulator or hardware, as [Simulator or hardware](#simulator-or-hardware) describes. The deuteron and hydrogen notebooks use exact energies by default. Set `shots` to a number such as 4096 to add sampling noise.
+Finish the setup in [00-Setup-Start-Here](../00-Setup-Start-Here/README.md) first. Then start Jupyter from the repository root with `uv run jupyter lab`, as in step 7 of [Option A of the root README](../README.md#option-a-local-installation-with-uv). That way the kernel, the Python process that runs a notebook's code (see the [Setup glossary](../00-Setup-Start-Here/README.md#glossary-of-terms)), uses the course environment. In VS Code, select the Python of the `.venv` folder in the repository root as the kernel.
+
+Open each notebook from `03-Applications/notebooks`. By default every notebook runs on the Aer simulator. The `USE_HARDWARE` switch in the Setup cell chooses simulator or hardware, as [Simulator or hardware](#simulator-or-hardware) describes. The deuteron and hydrogen notebooks use exact energies by default. Set `shots` to a number such as 4096 to add shot noise.
 
 In every notebook and script of this unit, `shots` sets the Estimator precision $1/\sqrt{\text{shots}}$ in the optimizer loop. The precision is the target standard error of each energy ([Unit 1, Notebook 09](../01-Building-Blocks/notebooks/09_Sampler_vs_Estimator.ipynb)). Only the final sampling of the traveling salesman and folding runs uses `shots` as a number of shots.
 
@@ -100,7 +102,7 @@ Every notebook and every script runs on the Aer simulator by default. Each one h
 - Notebook: set `USE_HARDWARE = True` in the Setup cell. The default is `USE_HARDWARE = False`. `HARDWARE_BACKEND` names the device.
 - Script: add `--hardware`. The option `--backend NAME` chooses the device and has an effect only together with `--hardware`. Without `--hardware`, the script prints one line that says it ignores `--backend`, and runs on the simulator.
 
-With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token. The script `02_save_token.py` in [`00-Setup-Start-Here`](../00-Setup-Start-Here/README.md) saves it. These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
+With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token. The script `02_save_token.py` in [`00-Setup-Start-Here`](../00-Setup-Start-Here/README.md) saves it. These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike Unit 1 and the six Sampler notebooks and scripts of Unit 2. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
 
 Each notebook and each `main.py` also has one constant, `SEED = 1`. With the same seed, a second run on the simulator prints the same numbers. For this, the notebooks and scripts run the Aer simulator on one thread. On several threads, the numbers of a circuit with 14 or more qubits can change from run to run. The script option `--seed` changes the seed. A run on hardware is never reproducible by seed, because the device adds its own noise.
 
@@ -108,7 +110,7 @@ The seed fixes every random choice on the simulator: the random starting angles,
 
 ## Glossary of terms
 
-Each notebook ends with its own table, "Terms introduced in this notebook". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. Terms from Units 1 and 2 keep their definitions in the [Unit 1 Glossary of terms](../01-Building-Blocks/README.md#glossary-of-terms) and the [Unit 2 Glossary of terms](../02-Assembling/README.md#glossary-of-terms). Examples are QAOA, ansatz, hardware-efficient ansatz, variational principle, and the Jordan-Wigner transformation.
+Each notebook ends with its own table, "Terms introduced in this notebook". This glossary collects those tables in alphabetical order, and the First use column links the notebook that defines each term. Terms from Units 1 and 2 keep their definitions in the [Unit 1 Glossary of terms](../01-Building-Blocks/README.md#glossary-of-terms) and the [Unit 2 Glossary of terms](../02-Assembling/README.md#glossary-of-terms). Examples are QAOA, ansatz, hardware-efficient ansatz, depth, shot noise, variational principle, and the Jordan-Wigner transformation.
 
 | Term | Definition | First use |
 |---|---|---|
@@ -123,7 +125,6 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | combinatorial optimization | the search for the best of a finite but very large set of discrete choices, such as the orders in which to visit cities | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | computational error | the part of the error of an answer that comes from the circuit and the optimizer not finding the lowest energy of the model | [deuteron](notebooks/deuteron.ipynb) |
 | correlation energy | the exact ground-state energy minus the Hartree-Fock energy | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
-| depth | the number of layers of gates in a circuit, where the gates of one layer act on different qubits and can run at the same time | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | double excitation | the move of both electrons from $\sigma_g$ to $\sigma_u$, the operator $T = c^\dagger_1 c^\dagger_3 c_2 c_0$ | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | doubly degenerate | said of an energy level that two different states share | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | energy spectrum | a bar chart of the probability of sampling a fold at each energy, with one bar for invalid samples | [folding](notebooks/folding.ipynb) |
@@ -139,7 +140,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | parity mapping | the qubit mapping in which qubit $k$ stores the parity $x_0+\dots+x_k \bmod 2$ of the occupations up to orbital $k$ | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | pionless effective field theory | the description of the nuclear force at low energy as a contact force, felt only when the two particles are on top of each other | [deuteron](notebooks/deuteron.ipynb) |
 | qubit 0 first | the order of a printed bitstring in which qubit 0 is the leftmost character, the reverse of the order of Qiskit's count keys | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
-| qubit mapping | the rule that says which qubit basis state stands for which basis state of the problem. It changes the Pauli strings of the Hamiltonian, not its eigenvalues | [deuteron](notebooks/deuteron.ipynb) |
+| qubit mapping | an encoding (Unit 1, Notebook 03) of the basis states of a problem: the rule that says which qubit basis state stands for which basis state of the problem. It changes the Pauli strings of the Hamiltonian, not its eigenvalues | [deuteron](notebooks/deuteron.ipynb) |
 | QUBO | quadratic unconstrained binary optimization: a cost that is a quadratic function of bits, $x^TQx$ plus a constant, with no side conditions on the bits. Every rule is written into the cost as a penalty | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | reduced Hamiltonian | the 2-qubit Hamiltonian left after the two parity-mapping qubits that never change are removed | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | S wave | a state of relative motion with no angular momentum, in which the two particles do not rotate about each other | [deuteron](notebooks/deuteron.ipynb) |
@@ -176,13 +177,13 @@ Watch for these letters, which change meaning between notebooks:
 | $c_n$ (deuteron) | the amplitude of the oscillator state $\lvert n\rangle$, as in $c_0=\cos\theta_0$ (Unit 1 writes $c_x$ for the amplitude of $\lvert x\rangle$) | 1 | [deuteron](notebooks/deuteron.ipynb) |
 | $c_P$ (deuteron, hydrogen) | the coefficient of the Pauli string $P$ in $\mathcal H$, in the shot-noise formula | MeV (deuteron), Ha (hydrogen) | [deuteron](notebooks/deuteron.ipynb) |
 | $d(a,b)$, $\max d$ | the cost of travel from city $a$ to city $b$, and the largest such cost | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
-| $E(x)$ (traveling salesman) | the cost of the bitstring $x$ in QUBO form, $x^TQx$ plus a constant | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
+| $E(x)$ (traveling salesman) | the cost of the bitstring $x$ in QUBO form, $x^TQx$ plus a constant: the cost function $C(x)$ of Unit 1, Notebook 08, written for this problem | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $g$ (folding) | the group size of the block-unary code, $g=3$. In Unit 1, $g$ is a Gray code | 1 | [folding](notebooks/folding.ipynb) |
 | $G_k$, $G$ | the matrix $G$ in the rotation $e^{\theta G}$: in the deuteron notebook the real antisymmetric matrix $G_k$ that moves amplitude between $\lvert k\rangle$ and $\lvert k+1\rangle$, and in the hydrogen notebook $G=T-T^\dagger$ | n/a | [deuteron](notebooks/deuteron.ipynb), [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $h_{pq}$ | the one-electron integrals of $\mathrm{H_2}$: the kinetic energy and the attraction to the nuclei, for an electron that moves from orbital $q$ to orbital $p$ | Ha | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\hbar\omega$ | the spacing of the energy levels of the harmonic oscillator, 7 MeV | MeV | [deuteron](notebooks/deuteron.ipynb) |
 | $H_C$ (traveling salesman, folding) | the cost Hamiltonian: the Ising form of the tour cost or of the fold energy, with the penalty terms. Unit 2 uses $H_C$ for the Max-Cut cost | n/a | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
-| $H_M$ | the QAOA mixer $\sum_i X_i$. With the unary code, the folding notebook uses the XY mixer instead | n/a | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
+| $H_M$ | the QAOA mixer $\sum_i X_i$ of Unit 2. With the unary code, the folding notebook uses the XY mixer instead | n/a | [Unit 2 QAOA](../02-Assembling/notebooks/qaoa.ipynb) |
 | $i$, $j$ (folding) | the positions of two beads along the chain | 1 | [folding](notebooks/folding.ipynb) |
 | $\lvert n\rangle$, $n$ (deuteron) | the oscillator state number $n$, with $n=0,1,\ldots,N-1$ in a basis of $N$ states | n/a | [deuteron](notebooks/deuteron.ipynb) |
 | $n$ (folding) | the number of qubits of the encoded chain, which has $2^n$ bitstrings | 1 | [folding](notebooks/folding.ipynb) |
@@ -196,6 +197,7 @@ Watch for these letters, which change meaning between notebooks:
 | $q$, $r$ (folding) | the choice of a bead, $r\in\{0,\ldots,c-1\}$: the bead sits on site number $r$ of its color. The contact terms write the choice of a second bead as $q$ | 1 | [folding](notebooks/folding.ipynb) |
 | $Q$ | the matrix of a QUBO cost $x^TQx$ | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $R$ | the distance between the two protons of $\mathrm{H_2}$, the bond length | Å | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| $s_r$, $s_c$ (traveling salesman) | the numbers of 1s in the row and in the column of one entry of the table, before the entry changes, in the repair argument of Step 2 | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $t$ (traveling salesman) | a step of the tour, from 0 to $n-1$. Step 0 holds city 0, so the bits use $t=1,\ldots,n-1$ | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $T$ (deuteron) | the kinetic energy operator, whose matrix entries are in MeV | n/a | [deuteron](notebooks/deuteron.ipynb) |
 | $T$ (hydrogen) | the double excitation operator, which moves both electrons from $\sigma_g$ to $\sigma_u$ | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |

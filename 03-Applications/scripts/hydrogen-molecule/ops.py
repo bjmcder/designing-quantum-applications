@@ -214,7 +214,7 @@ def fock_hamiltonian(distance: float) -> np.ndarray:
         A 16 x 16 complex matrix in hartree.
     """
     h, eri, e_nuc = molecular_integrals(distance)
-    # c[p] is the fermion operator c_p of the notebook, cd[p] its adjoint.
+    # c[p] is the fermion operator c_p of the notebook, cd[p] its conjugate transpose.
     c = [_annihilation(j) for j in range(N_SPIN_ORBITALS)]
     cd = [x.conj().T for x in c]
     H = e_nuc * np.eye(16, dtype=complex)
