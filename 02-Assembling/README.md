@@ -116,8 +116,8 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | collision | two different inputs with the same output | [simon](notebooks/simon.ipynb) |
 | constant function | a function $f$ whose value $f(x)$ is the same for every input $x$ | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | controlled-phase gate | CP($\varphi$), `circuit.cp(phi, control, target)`: multiplies $\lvert 11\rangle$ by $e^{i\varphi}$ and leaves the other three basis states unchanged | [phase_kickback](notebooks/phase_kickback.ipynb) |
-| cost Hamiltonian | the diagonal Hamiltonian $H_C$ whose energy for each bitstring is minus its cut size | [qaoa](notebooks/qaoa.ipynb) |
-| cost layer | the gate $e^{-i\gamma H_C}$, one $R_{zz}(\gamma)$ per edge, which gives each bitstring a phase proportional to its energy | [qaoa](notebooks/qaoa.ipynb) |
+| cost Hamiltonian | a diagonal Hamiltonian $H_C$ (Unit 1, Notebook 08) whose energy for each bitstring is the cost of that bitstring, so its ground state is the best answer. For Max-Cut the cost is minus the cut size | [qaoa](notebooks/qaoa.ipynb) |
+| cost layer | the gate $e^{-i\gamma H_C}$, which gives each bitstring a phase proportional to its energy. For Max-Cut it is one $R_{zz}(\gamma)$ per edge | [qaoa](notebooks/qaoa.ipynb) |
 | counting qubit | one of the $t$ qubits of phase estimation that start in $\lvert +\rangle$, control $U^{2^k}$, and end holding a binary digit of $\theta$ | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | cut | (verb) an edge is cut when its two nodes are in different groups. (noun) a split of the nodes of a graph into two groups, whose size is the number of edges that it cuts | [qaoa](notebooks/qaoa.ipynb) |
 | depth | the number of layers of gates in a circuit, where the gates of one layer act on different qubits and can run at the same time | [vqa](notebooks/vqa.ipynb) |
@@ -142,7 +142,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | marked item | an item that the oracle recognizes. The search looks for one of the $M$ marked items among $N$ | [grover](notebooks/grover.ipynb) |
 | max cut | the largest size of a cut of a graph, the answer to Max-Cut | [qaoa](notebooks/qaoa.ipynb) |
 | Max-Cut | the problem of splitting the nodes of a graph into two groups so that as many edges as possible are cut | [qaoa](notebooks/qaoa.ipynb) |
-| mixer layer | the gate $e^{-i\beta \sum_i X_i}$, one $R_x(2\beta)$ per qubit, which moves amplitude between bitstrings | [qaoa](notebooks/qaoa.ipynb) |
+| mixer layer | the gate $e^{-i\beta H_M}$, which moves amplitude between bitstrings. With $H_M=\sum_i X_i$, as for Max-Cut, it is one $R_x(2\beta)$ per qubit | [qaoa](notebooks/qaoa.ipynb) |
 | node | one point of a graph. In the QAOA notebook each node is one qubit | [qaoa](notebooks/qaoa.ipynb) |
 | $n$-qubit Hadamard transform | the action of one Hadamard gate on each of $n$ qubits: $H^{\otimes n}\lvert x\rangle=2^{-n/2}\sum_y(-1)^{x\cdot y}\lvert y\rangle$ | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | phase kickback | the effect of a controlled gate whose target is in an eigenstate of $U$: the eigenvalue phase moves to the control qubit, and the target is unchanged | [phase_kickback](notebooks/phase_kickback.ipynb) |
@@ -187,6 +187,7 @@ Watch for these letters, which change meaning between notebooks:
 | $H_C$ (QAOA) | the cost Hamiltonian $\sum_{(i,j)\in E}(Z_iZ_j-1)/2$, whose energy for each bitstring is minus its cut size | n/a | [qaoa](notebooks/qaoa.ipynb) |
 | $H_\text{Heis}$ | the Hamiltonian of the Heisenberg chain, $\sum_i h_{i,i+1}$ | n/a | [vqa](notebooks/vqa.ipynb) |
 | $H_\text{Ising}$ | the Hamiltonian of the Ising chain, $-\sum_i X_iX_{i+1}-0.5\sum_i X_i$ | n/a | [vqa](notebooks/vqa.ipynb) |
+| $H_M$ (QAOA) | the mixer $\sum_i X_i$, the operator of the mixer layer $e^{-i\beta H_M}$ | n/a | [qaoa](notebooks/qaoa.ipynb) |
 | $j$ (Deutsch-Jozsa, Simon) | a bit position of an $n$-bit string, as in $z_j$ or $x_j$ | 1 | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb), [simon](notebooks/simon.ipynb) |
 | $j$, $j'$ (phase estimation) | the integer that the counting register holds, from 0 to $2^t-1$, and a second such integer, used for a measured outcome | 1 | [phase_estimation](notebooks/phase_estimation.ipynb) |
 | $k$ | in Grover, the number of iterations; in phase estimation, the index of a counting qubit, which controls $U$ applied $2^k$ times | 1 | [grover](notebooks/grover.ipynb), [phase_estimation](notebooks/phase_estimation.ipynb) |
@@ -204,7 +205,7 @@ Watch for these letters, which change meaning between notebooks:
 | $y$ | a measured bitstring of the input register. In the oracle formula $U_f\lvert x\rangle\lvert y\rangle$, $y$ is the ancilla bit, as in Unit 1 | n/a | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | $z$ | an $n$-bit string: in the Deutsch-Jozsa sum $\sum_x(-1)^{x\cdot z}$, an output value of $f$ in Simon, and the bitstring that the qubits hold in QAOA, as in $\text{cut}(z)$ | n/a | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb), [simon](notebooks/simon.ipynb), [qaoa](notebooks/qaoa.ipynb) |
 | $\alpha$, $\beta$ (Grover) | the angles of two reflection lines in the plane of $\lvert u\rangle$ and $\lvert w\rangle$, measured from $\lvert u\rangle$ | rad | [grover](notebooks/grover.ipynb) |
-| $\beta$ (QAOA) | the mixer angle of one QAOA layer, $e^{-i\beta\sum_i X_i}$ | rad | [qaoa](notebooks/qaoa.ipynb) |
+| $\beta$ (QAOA) | the mixer angle of one QAOA layer, $e^{-i\beta H_M}$ | rad | [qaoa](notebooks/qaoa.ipynb) |
 | $\gamma$ (QAOA) | the cost angle of one QAOA layer, $e^{-i\gamma H_C}$; in Unit 1, Notebook 04, $\gamma$ is a global phase | rad | [qaoa](notebooks/qaoa.ipynb) |
 | $\delta_{y,s}$ | 1 if $y=s$ and 0 otherwise | 1 | [deutsch_jozsa](notebooks/deutsch_jozsa.ipynb) |
 | $\Delta$ (phase estimation) | the distance $2^t\theta-j'$ from $2^t\theta$ to an outcome $j'$ | 1 | [phase_estimation](notebooks/phase_estimation.ipynb) |

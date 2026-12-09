@@ -36,8 +36,8 @@ ansatz. Start in the uniform superposition |+>^n, then repeat p times:
 1. Cost layer exp(-i gamma H_C). Gives each bitstring a phase proportional to
    its energy. In the circuit it is one R_zz(gamma) gate per edge (two CX
    gates each on hardware).
-2. Mixer layer exp(-i beta sum_i X_i). Moves amplitude between bitstrings. It
-   is one R_x(2 beta) gate per qubit.
+2. Mixer layer exp(-i beta H_M), with H_M = sum_i X_i. Moves amplitude between
+   bitstrings. It is one R_x(2 beta) gate per qubit.
 
 The 2p angles (gamma_1..gamma_p, beta_1..beta_p) are the variational
 parameters. A classical optimizer tunes them to minimize <H_C>, exactly as in

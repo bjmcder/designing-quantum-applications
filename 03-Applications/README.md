@@ -181,7 +181,7 @@ Watch for these letters, which change meaning between notebooks:
 | $h_{pq}$ | the one-electron integrals of $\mathrm{H_2}$: the kinetic energy and the attraction to the nuclei, for an electron that moves from orbital $q$ to orbital $p$ | Ha | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\hbar\omega$ | the spacing of the energy levels of the harmonic oscillator, 7 MeV | MeV | [deuteron](notebooks/deuteron.ipynb) |
 | $H_C$ (traveling salesman, folding) | the cost Hamiltonian: the Ising form of the tour cost or of the fold energy, with the penalty terms. Unit 2 uses $H_C$ for the Max-Cut cost | n/a | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
-| $H_M$ | the QAOA mixer $\sum_i X_i$. With the unary code, the folding notebook uses the XY mixer instead | n/a | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
+| $H_M$ | the QAOA mixer $\sum_i X_i$ of Unit 2. With the unary code, the folding notebook uses the XY mixer instead | n/a | [Unit 2 QAOA](../02-Assembling/notebooks/qaoa.ipynb) |
 | $i$, $j$ (folding) | the positions of two beads along the chain | 1 | [folding](notebooks/folding.ipynb) |
 | $\lvert n\rangle$, $n$ (deuteron) | the oscillator state number $n$, with $n=0,1,\ldots,N-1$ in a basis of $N$ states | n/a | [deuteron](notebooks/deuteron.ipynb) |
 | $n$ (folding) | the number of qubits of the encoded chain, which has $2^n$ bitstrings | 1 | [folding](notebooks/folding.ipynb) |
