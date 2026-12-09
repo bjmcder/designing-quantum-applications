@@ -181,7 +181,8 @@ def simulator_truth(n_qubits: int, samples: int = 300, *, seed: int) -> dict:
     noise therefore passes through the Cliffords unchanged, and a Clifford
     with k CX gates multiplies the signal by (1 - e)^k. Here p is the
     average of (1 - e)^k over random Cliffords. We estimate it from
-    ``samples`` random Cliffords compiled the way execution.py compiles them.
+    ``samples`` random Cliffords compiled in CX, SX, and RZ gates, which gives
+    the same CX count as the compilation in execution.py.
 
     Args:
         n_qubits: Number of qubits in the chain.

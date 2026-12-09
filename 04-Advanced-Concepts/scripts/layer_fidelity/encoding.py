@@ -15,7 +15,7 @@ of a link is the fraction of shots in which both of its qubits read 0.
 
 import numpy as np
 from ops import pair_sequence
-from qiskit import QuantumCircuit, transpile
+from qiskit import QuantumCircuit
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 
@@ -41,23 +41,26 @@ def build_layer_circuit(
 
 
 def transpile_for(circuit: QuantumCircuit, backend, chain: list[int] | None = None):
-    """Compile a layer circuit without shortening it.
+    """Compile a layer circuit for a backend without shortening it.
 
     Optimization is off, because every sequence is the identity and an
     optimizer would delete it. On hardware, logical qubit i goes to physical
-    qubit ``chain[i]``. On the simulator the circuit is only rewritten in
-    CX, SX, and RZ gates, the gates that the noise model knows.
+    qubit ``chain[i]``, and every gate is rewritten in the gates of the
+    device. On the simulator ``backend`` is the AerSimulator of
+    ``execution.get_backend`` and ``chain`` is None. Aer runs the gates of the
+    sequences (h, s, sdg, x, y, z, and cx) as they are, so the circuit keeps
+    them. Only the CX gates carry noise there, and the CX count is the same as
+    after a rewrite in CX, SX, and RZ gates.
 
     Args:
         circuit: A circuit from ``build_layer_circuit``.
-        backend: IBM backend, or None for the simulator.
+        backend: The backend that runs the circuit: the IBM device, or the
+            AerSimulator on the simulator.
         chain: Physical qubits of the chain, in order (hardware only).
 
     Returns:
         The compiled circuit.
     """
-    if backend is None:
-        return transpile(circuit, basis_gates=["cx", "sx", "rz"], optimization_level=0)
     pm = generate_preset_pass_manager(
         backend=backend, optimization_level=0, initial_layout=chain
     )
