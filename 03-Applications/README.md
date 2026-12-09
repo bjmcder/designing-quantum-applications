@@ -8,7 +8,7 @@ The notebooks assume these Unit 1 notebooks:
 
 - [01 One-bit operators](../01-Building-Blocks/notebooks/01_One_Bit_Operators.ipynb): the number operator $(I-Z)/2$, which reads the value of a bit. Needed for the traveling salesman and folding notebooks.
 - [03 Encodings](../01-Building-Blocks/notebooks/03_Encodings.ipynb): binary, Gray, and one-hot codes, and penalties for invalid bitstrings.
-- [07 Rotations](../01-Building-Blocks/notebooks/07_Rotations.ipynb): a rotation built from a Pauli string. Needed for the deuteron notebook.
+- [07 Rotations](../01-Building-Blocks/notebooks/07_Rotations.ipynb): a rotation built from a Pauli string. Needed for all four notebooks: the $R_{zz}$ gate in the traveling salesman notebook, the CX ladder of a $Z$-string rotation in the folding notebook, and `PauliEvolutionGate` in the deuteron and hydrogen notebooks.
 - [08 Pauli sums](../01-Building-Blocks/notebooks/08_Pauli_Sums.ipynb): writing a cost function of bits as a sum of Pauli strings, and the hopping operator of Example 3, which the folding notebook uses.
 - [09 Sampler versus Estimator](../01-Building-Blocks/notebooks/09_Sampler_vs_Estimator.ipynb): expectation values and standard error.
 - [11 Fermions](../01-Building-Blocks/notebooks/11_Fermions.ipynb): needed for the hydrogen molecule only.
@@ -20,7 +20,7 @@ Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.m
 If any item is rusty, try three quick checks:
 
 1. How many qubits store one of 5 choices in binary, and how many in one-hot form?
-2. What is $(1-Z)/2$ on $\lvert 1\rangle$?
+2. What is $(I-Z)/2$ on $\lvert 1\rangle$?
 3. For any normalized state $\lvert\psi\rangle$ and Hamiltonian $\mathcal H$, how does $\langle\psi\vert\mathcal H\vert\psi\rangle$ compare with the ground-state energy $E_0$?
 
 Answers: 3 qubits in binary and 5 in one-hot form. The value is 1, because $Z\lvert 1\rangle = -\lvert 1\rangle$. The expectation value is never below $E_0$ (the variational principle, defined in the Unit 2 VQE notebook).
@@ -29,10 +29,10 @@ Answers: 3 qubits in binary and 5 in one-hot form. The value is 1, because $Z\lv
 
 | # | Notebook | After it you can | Builds on |
 |---|---|---|---|
-| 1 | [Traveling salesman](notebooks/traveling-salesman.ipynb) | write a route through all the cities as a table of bits, build a Hamiltonian that penalizes tables that are not routes, and rank the sampled routes by cost | Unit 1: 01, 03, 08, 09; Unit 2 QAOA |
-| 2 | [Protein folding](notebooks/folding.ipynb) | compare one-hot, binary, and block-unary codes for the grid positions of a chain, by the number of qubits and by the number of qubits that the largest Pauli term acts on | Unit 1: 01, 03, 08, 09; Unit 2 QAOA |
+| 1 | [Traveling salesman](notebooks/traveling-salesman.ipynb) | write a route through all the cities as a table of bits, build a Hamiltonian that penalizes tables that are not routes, and rank the sampled routes by cost | Unit 1: 01, 03, 07, 08, 09; Unit 2 QAOA |
+| 2 | [Protein folding](notebooks/folding.ipynb) | compare one-hot, binary, and block-unary codes for the grid positions of a chain, by the number of qubits and by the number of qubits that the largest Pauli term acts on | Unit 1: 01, 03, 07, 08, 09; Unit 2 QAOA |
 | 3 | [Deuteron](notebooks/deuteron.ipynb) | compare ways to store the basis states in qubits, and ansatzes, by how far the energy found misses the exact energy and by how many gates the circuit needs | Unit 1: 03, 07, 08, 09; Unit 2 VQE |
-| 4 | [Hydrogen molecule](notebooks/hydrogen-molecule.ipynb) | compare ways to write the Hamiltonian of the molecule on qubits, and ansatzes, by how far the energy found misses the exact energy, and find the distance between the atoms that gives the lowest energy | Unit 1: 08, 09, 11; Unit 2 VQE; this unit's notebook 3 |
+| 4 | [Hydrogen molecule](notebooks/hydrogen-molecule.ipynb) | compare ways to write the Hamiltonian of the molecule on qubits, and ansatzes, by how far the energy found misses the exact energy, and find the distance between the atoms that gives the lowest energy | Unit 1: 07, 08, 09, 11; Unit 2 VQE; this unit's notebook 3 |
 
 Notebook 1 and notebook 2 both recap QAOA and link to the Unit 2 notebook, so either can come first. Notebook 2 refers back to notebook 1 in places, but does not require it. Notebook 1 refers forward to notebook 2 as the problem where the encoding choice mattered most. Notebook 4 points back to notebook 3, and the deuteron Hamiltonian is a plain matrix with no fermion signs, so it is the easier start. Notebooks 3 and 4 each put the Operator step before the Encoding step and say why, which is the swapped order that Unit 1 describes.
 
@@ -102,7 +102,7 @@ Every notebook and every script runs on the Aer simulator by default. Each one h
 
 With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token. The script `02_save_token.py` in [`00-Setup-Start-Here`](../00-Setup-Start-Here/README.md) saves it. These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one optimization loop share one session. On hardware the deuteron and hydrogen runs always sample: `shots` becomes 4096 if it is 0.
 
-Each notebook and each `main.py` also has one constant, `SEED = 1`. With the same seed, a second run on the simulator prints the same numbers. The script option `--seed` changes the seed. A run on hardware is never reproducible by seed, because the device adds its own noise.
+Each notebook and each `main.py` also has one constant, `SEED = 1`. With the same seed, a second run on the simulator prints the same numbers. For this, the notebooks and scripts run the Aer simulator on one thread. On several threads, the numbers of a circuit with 14 or more qubits can change from run to run. The script option `--seed` changes the seed. A run on hardware is never reproducible by seed, because the device adds its own noise.
 
 The seed fixes every random choice on the simulator: the random starting angles, the shot noise, and the choices that the transpiler makes when it rewrites a circuit for the backend. The folding and traveling-salesman runs draw everything from one generator. The deuteron and hydrogen runs use one generator for the shot noise. For the starting angles of each (mapping, ansatz) pair they start a new generator from `SEED`, so every pair gets the same starting angles. The basis scan of the deuteron notebook and the bond-length scan of the hydrogen notebook also start a new generator from `SEED`.
 
@@ -118,7 +118,7 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | block-unary binary (BU) | a code that splits the choices into groups of $g$ and gives each group a block of bits in binary, where exactly one block is nonzero | [folding](notebooks/folding.ipynb) |
 | bonding orbital | the low-energy combination $\sigma_g$ of the two atomic orbitals, which puts the electrons between the nuclei | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | Bravyi-Kitaev mapping | the qubit mapping in which each qubit stores the parity of a block of orbitals, a balance between Jordan-Wigner and parity | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
-| cardinality vector | the list $(c_1,\ldots,c_N)$ of how many choices each bead has | [folding](notebooks/folding.ipynb) |
+| cardinality vector | the list $(c_0,\ldots,c_{N-1})$ of how many choices each of the $N$ beads has, with the beads numbered from 0 | [folding](notebooks/folding.ipynb) |
 | chemical accuracy | an energy error of at most 1.6 mHa, the precision needed to predict the energies of chemical reactions | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | combinatorial optimization | the search for the best of a finite but very large set of discrete choices, such as the orders in which to visit cities | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | computational error | the part of the error of an answer that comes from the circuit and the optimizer not finding the lowest energy of the model | [deuteron](notebooks/deuteron.ipynb) |
@@ -151,7 +151,8 @@ Each notebook ends with its own table, "Terms introduced in this notebook". This
 | tour spectrum | a bar chart of the probability with which the circuit sampled each possible tour, cheapest first, with one bar for invalid samples | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | tridiagonal matrix | a matrix whose only nonzero entries are on the main diagonal and the two diagonals next to it | [deuteron](notebooks/deuteron.ipynb) |
 | truncation | keeping only the first $N$ basis states, which turns the problem into an $N\times N$ matrix | [deuteron](notebooks/deuteron.ipynb) |
-| unitary coupled cluster (UCC) | a family of chemistry ansatzes $e^{\theta(T-T^\dagger)}$ built from excitations. UCCD uses the double excitation, and UCCSD adds the single excitations | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| unitary coupled cluster (UCC) | a family of chemistry ansatzes, each a product of exponentials $e^{\theta_k(\tau_k-\tau_k^\dagger)}$, one for each excitation operator $\tau_k$. UCCD uses the double excitation, and UCCSD adds the two single excitations | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| wave function | the list of amplitudes of a state in a basis. In the deuteron notebook the basis is the oscillator states $\lvert n\rangle$ | [deuteron](notebooks/deuteron.ipynb) |
 | weight of a Pauli term | the number of qubits on which a Pauli term acts with $X$, $Y$, or $Z$ (not $I$). A term of weight $k$ is also called a $k$-body term | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | XY mixer | a QAOA mixer made of hopping operators $\tfrac12(XX+YY)$ (Unit 1, Notebook 08) between qubits of the same bead. It moves a 1 between qubits and keeps the number of 1s | [folding](notebooks/folding.ipynb) |
 
@@ -164,14 +165,14 @@ Watch for these letters, which change meaning between notebooks:
 - $c$: a city in the traveling salesman notebook, the number of choices of a bead in the folding notebook, and an amplitude ($c_0$, $c_1$, and so on) in the deuteron notebook. In the hydrogen notebook, $c_p$ is the fermion operator of Unit 1. In the shot-noise formula of the deuteron and hydrogen notebooks, $c_P$ is the coefficient of the Pauli string $P$.
 - $N$: the number of beads in the folding notebook and the number of oscillator states in the deuteron notebook. Where $N$ also counts shots, the notebooks write $N_\text{shots}$.
 - $n$: the number of cities in the traveling salesman notebook, the number of qubits in the folding notebook, and the index of an oscillator state $\lvert n\rangle$ in the deuteron notebook.
-- $k$: the index of a QAOA layer in the product formula, and the weight of a Pauli term (the number of qubits that it acts on) in the traveling salesman and folding notebooks. In the deuteron notebook it numbers the rotations $G_k$, and in the hydrogen notebook the qubits and the spin orbitals.
+- $k$: the index of a QAOA layer in the product formula, and the weight of a Pauli term (the number of qubits that it acts on) in the traveling salesman and folding notebooks. In the deuteron notebook it numbers the rotations $G_k$, and in the hydrogen notebook the qubits, the spin orbitals, and the excitation operators $\tau_k$.
 - $q$, $r$, $T$: their rows below give each meaning and its notebook.
 
 | Symbol | Meaning | Units | First use |
 |---|---|---|---|
 | $1s$ | the lowest orbital of a hydrogen atom | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $c$ (traveling salesman) | a city, numbered from 0 to $n-1$. City 0 is the fixed start, so the bits use $c=1,\ldots,n-1$ | n/a | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
-| $c$, $c_i$ (folding) | the number of choices of a bead, and of bead $i$, the entries of the cardinality vector $(c_1,\ldots,c_N)$ | 1 | [folding](notebooks/folding.ipynb) |
+| $c$, $c_i$ (folding) | the number of choices of a bead, and of bead $i$, the entries of the cardinality vector $(c_0,\ldots,c_{N-1})$ | 1 | [folding](notebooks/folding.ipynb) |
 | $c_n$ (deuteron) | the amplitude of the oscillator state $\lvert n\rangle$, as in $c_0=\cos\theta_0$ (Unit 1 writes $c_x$ for the amplitude of $\lvert x\rangle$) | 1 | [deuteron](notebooks/deuteron.ipynb) |
 | $c_P$ (deuteron, hydrogen) | the coefficient of the Pauli string $P$ in $\mathcal H$, in the shot-noise formula | MeV (deuteron), Ha (hydrogen) | [deuteron](notebooks/deuteron.ipynb) |
 | $d(a,b)$, $\max d$ | the cost of travel from city $a$ to city $b$, and the largest such cost | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
@@ -184,6 +185,7 @@ Watch for these letters, which change meaning between notebooks:
 | $H_M$ | the QAOA mixer $\sum_i X_i$. With the unary code, the folding notebook uses the XY mixer instead | n/a | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $i$, $j$ (folding) | the positions of two beads along the chain | 1 | [folding](notebooks/folding.ipynb) |
 | $\lvert n\rangle$, $n$ (deuteron) | the oscillator state number $n$, with $n=0,1,\ldots,N-1$ in a basis of $N$ states | n/a | [deuteron](notebooks/deuteron.ipynb) |
+| $n$ (folding) | the number of qubits of the encoded chain, which has $2^n$ bitstrings | 1 | [folding](notebooks/folding.ipynb) |
 | $n$ (traveling salesman) | the number of cities | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $N$ (deuteron) | the number of oscillator states kept, a power of two | 1 | [deuteron](notebooks/deuteron.ipynb) |
 | $N$ (folding) | the number of beads | 1 | [folding](notebooks/folding.ipynb) |
@@ -204,9 +206,10 @@ Watch for these letters, which change meaning between notebooks:
 | $y_{i,r}$ | 1 when bead $i$ takes choice $r$, else 0. In unary it is one bit, and in binary and BU it is a product of bits | 1 | [folding](notebooks/folding.ipynb) |
 | $\beta$, $\gamma$, $\boldsymbol\beta$, $\boldsymbol\gamma$ | the mixer angle and the cost angle of one QAOA layer, as in Unit 2, and the lists of these angles over all $p$ layers | rad | [traveling-salesman](notebooks/traveling-salesman.ipynb) |
 | $\varepsilon$ | the energy of one contact between two H beads, the unit of fold energy ($\varepsilon=1$) | 1 | [folding](notebooks/folding.ipynb) |
-| $\theta$, $\theta_k$, $\boldsymbol\theta$ | an angle of an ansatz, the angle of the rotation $e^{\theta_k G_k}$, and the list of all angles of an ansatz | rad | [deuteron](notebooks/deuteron.ipynb) |
+| $\theta$, $\theta_k$, $\boldsymbol\theta$ | an angle of an ansatz, the angle of the rotation $e^{\theta_k G_k}$ (deuteron) or of the excitation $\tau_k$ (hydrogen), and the list of all angles of an ansatz | rad | [deuteron](notebooks/deuteron.ipynb) |
 | $\lambda$ (traveling salesman, folding) | the penalty weight, as in Unit 1: $\lambda = 2\max d$ on the scaled costs (so $\lambda=2$) in the traveling salesman notebook, and $\lambda = 3$ (`LAM` in `scripts/folding/ops.py`) in the folding notebook | 1 | [traveling-salesman](notebooks/traveling-salesman.ipynb), [folding](notebooks/folding.ipynb) |
 | $\sigma_g$, $\sigma_u$ | the bonding and the antibonding orbital of $\mathrm{H_2}$. In Unit 1, $\sigma$ with a subscript is a standard error | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
+| $\tau_k$ (hydrogen) | an excitation operator in a UCC ansatz: the double excitation $T$ or a single excitation | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\uparrow$, $\downarrow$ | spin up and spin down | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
 | $\lceil y\rceil$ | the ceiling of $y$, the smallest integer that is at least $y$ | n/a | [folding](notebooks/folding.ipynb) |
 | $\lvert\text{doubly excited}\rangle$ | the state with both electrons in $\sigma_u$: the occupation pattern `1010` | n/a | [hydrogen-molecule](notebooks/hydrogen-molecule.ipynb) |
