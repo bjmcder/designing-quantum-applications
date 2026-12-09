@@ -4,7 +4,7 @@ By the end of this unit you will be able to measure how long a qubit keeps its s
 
 ## Before you start
 
-The notebooks assume Unit 1 (in particular the Estimator, expectation values, and Pauli operators) and Python with NumPy. Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#glossary-of-symbols). The `nuclei` notebook also assumes the `deuteron` and `hydrogen-molecule` notebooks in `03-Applications/notebooks`. Each notebook starts with a prerequisites line that links to the earlier notebooks it builds on. The notebooks fit curves with SciPy and explain each fit where it appears.
+The notebooks assume Unit 1 (in particular the Estimator, expectation values, and Pauli operators) and Python with NumPy. Notation follows the table in the [Unit 1 README](../01-Building-Blocks/README.md#glossary-of-symbols). The `nuclei` notebook also assumes the `deuteron` and `hydrogen-molecule` notebooks in `03-Applications/notebooks`. Each notebook starts with a prerequisites line that links to the earlier notebooks it builds on. The notebooks fit curves with SciPy and explain each fit where it appears. They use the course environment of the [root README setup](../README.md#setup), which installs Qiskit, Qiskit Aer, SciPy, and Matplotlib. To check it, run `uv run 00-Setup-Start-Here/01_check_install.py` from the repository root (with `python` in place of `uv run` for Option C), and make sure that each check line starts with `[OK`.
 
 Three quick checks:
 
@@ -26,10 +26,10 @@ The notebooks share one layout, the four-step recipe of Unit 1: operator, encodi
 | 4 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) | measure the error of a one-qubit gate from a decay curve | benchmarking |
 | 5 | [layer_fidelity](notebooks/layer_fidelity.ipynb) | score a whole chain of qubits with one number | randomized_benchmarking, and noise_model (optional) |
 | 6 | [readout_mitigation](notebooks/readout_mitigation.ipynb) | remove measurement bias in two ways and compare their error bars | Unit 1 |
-| 7 | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) | estimate a noise-free value from runs with added noise, and say when this fails | benchmarking, randomized_benchmarking, readout_mitigation |
-| 8 | [nuclei](notebooks/nuclei.ipynb) | find the energy of a small nucleus with a variational solver, and compare qubit mappings and trial circuits | Unit 1 (Notebook 11), `deuteron` and `hydrogen-molecule` in Unit 3 |
+| 7 | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) | estimate a noise-free value from runs with added noise, and say when this fails | randomized_benchmarking, readout_mitigation |
+| 8 | [nuclei](notebooks/nuclei.ipynb) | find the energy of a small nucleus with a variational solver, and compare qubit mappings and trial circuits | Unit 1 (Notebooks 03 and 11), `deuteron` and `hydrogen-molecule` in Unit 3 |
 
-Notebooks 2 to 4 need only benchmarking, so take them in any order after it. Notebook 5 also uses noise_model for one optional step, and notebook 7 needs notebook 6 (read the derivation of $\langle Z\rangle=\cos\theta$ there). Notebooks 6 and 8 cite no other Unit 4 notebook.
+Notebooks 2 to 4 need only benchmarking, so take them in any order after it. Notebook 5 also uses noise_model for one optional step, and notebook 7 needs notebooks 4 and 6 (the depolarizing error of randomized_benchmarking and the derivation of $\langle Z\rangle=\cos\theta$ in readout_mitigation). Notebooks 6 and 8 cite no other Unit 4 notebook.
 
 ## What each notebook contains
 
@@ -51,22 +51,29 @@ Each notebook has a folder in `scripts/` with a `main.py` entry point. Run it fr
 
 ```bash
 cd 04-Advanced-Concepts/scripts
+uv run python benchmarking/main.py
 uv run python benchmarking/main.py --hardware --qubit=0
 uv run python benchmarking/main.py --help
 ```
 
-Without `--hardware`, the script uses the Aer simulator. If you use Option C of the root README, write `python` without `uv run`. The main flags differ by script:
+The first command runs on the Aer simulator. The second runs on qubit 0 of `ibm_rensselaer` ([Simulator or hardware](#simulator-or-hardware)), and the third lists the options. The `uv run` prefix runs the script in the pinned environment of the project, as [Option A of the root README](../README.md#option-a-local-installation-with-uv) explains. If you use [Option C of the root README](../README.md#option-c-bring-your-own-environment), your own Python setup, write `python` without `uv run`. The notebooks show the commands in that form.
+
+Every script except `noise_model` takes `--hardware`, `--backend`, and `--seed`. The main flags differ by script:
 
 | Script | Main flags |
 |---|---|
 | `benchmarking` | `--qubit`, `--points`, `--precision`, `--t1-max`, `--t2star-max`, `--t2-max` |
 | `noise_model` | `--t1`, `--t2`, `--step`, `--max-steps`, `--points` (simulator only) |
 | `dynamical_decoupling` | `--qubit`, `--t-max`, `--pulse-error`, `--runtime-dd`, `--sweep-time` |
-| `randomized_benchmarking` | `--qubit`, `--lengths`, `--sequences`, `--shots`, `--seed` |
+| `randomized_benchmarking` | `--qubit`, `--lengths`, `--sequences`, `--shots` |
 | `layer_fidelity` | `--chain`, `--n-qubits`, `--lengths`, `--isolated` |
 | `readout_mitigation` | `--qubit`, `--points`, `--shots`, `--randomizations` |
 | `zero_noise_extrapolation` | `--qubits`, `--n-cx`, `--factors`, `--repeats` |
 | `nuclei` | `--nucleus`, `--orbitals`, `--mappings`, `--ansatzes`, `--starts` |
+
+`--chain` takes the physical qubits of the chain in order, for example `--chain 0 1 2 3`. `--runtime-dd` works only with `--hardware` and also runs IBM Runtime's own dynamical decoupling. `--sweep-time` sets the idle time of the pulse-count sweep in microseconds.
+
+Two scripts have defaults that differ from the settings of their notebooks. The `nuclei` notebook computes helium-4, and the script computes the deuteron (`--nucleus 2H`). The `zero_noise_extrapolation` notebook measures the noise factors 1 to 5 with 500 repeats, and the script measures 1, 3, and 5 with 200 repeats.
 
 The docstring of the `zero_noise_extrapolation` script says its hardware path is untested. The `nuclei` hardware run submits one set of jobs per pair of mapping and ansatz. Select a few pairs first.
 
@@ -77,13 +84,18 @@ Every notebook and every script runs on the Aer simulator by default. Each one e
 - Notebook: set `USE_HARDWARE = True` in the Setup cell. The default is `USE_HARDWARE = False`. `HARDWARE_BACKEND` names the device.
 - Script: add `--hardware`. The option `--backend NAME` chooses the device and has an effect only together with `--hardware`. Without `--hardware`, the script prints one line that says it ignores `--backend`, and runs on the simulator.
 
-With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token. The script `02_save_token.py` in [`00-Setup-Start-Here`](../00-Setup-Start-Here/README.md) saves it. These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. The jobs of one `nuclei` optimization loop share one session, and on hardware `nuclei` always samples: `shots` becomes 4096 if it is 0. The `layer_fidelity` script needs `--chain` together with `--hardware`. The hardware paths of `zero_noise_extrapolation` and of IBM's own mitigation in `readout_mitigation` have not been run on the device.
+With the switch on, the run uses the device instead of the simulator. It connects with your default saved IBM account, so you need a saved IBM token. The script `02_save_token.py` in [`00-Setup-Start-Here`](../00-Setup-Start-Here/README.md) saves it. These notebooks and scripts have no option to choose another saved account, and they do not save job IDs for later retrieval, unlike the Unit 1 and Unit 2 scripts. Some modules differ on hardware:
+
+- `nuclei`: the jobs of one optimization loop share one IBM Runtime session, which runs them one after another without sending each back to the queue.
+- `nuclei`: on hardware it always uses shots, so `shots` becomes 4096 if it is 0.
+- `layer_fidelity`: the script needs `--chain` together with `--hardware`, and the notebook needs `chain` when `USE_HARDWARE = True`.
+- `zero_noise_extrapolation` and IBM's own mitigation in `readout_mitigation`: these hardware paths have not been run on the device.
 
 `noise_model` has no switch. It reads the density matrix that the simulator computes, and a device cannot return one. To model a real qubit, give it the T1 and T2 that you measured with `benchmarking`.
 
 Each `main.py` and each notebook except `noise_model` also has one constant, `SEED = 1`. With the same seed, a script run again, or a notebook run again from the top (Restart and Run All), prints the same numbers on the simulator. The script option `--seed` changes the seed. A run on hardware is never reproducible by seed, because the device adds its own noise.
 
-The seed fixes every random choice on the simulator. These are the shot noise, the random gate sequences of `randomized_benchmarking` and `layer_fidelity`, and the coin tosses of `readout_mitigation`. They also include the noise realizations of `dynamical_decoupling`, and the starting angles and the transpiler choices of `nuclei`. The `dynamical_decoupling`, `readout_mitigation`, `zero_noise_extrapolation`, and `nuclei` notebooks make one generator `rng` from `SEED` and pass it to every call, so one cell run again in the same session draws new shot noise (in `nuclei` only when `shots` is above 0). The other runs start their own generator from `SEED` in each call, so a notebook and its script with the same settings draw the same numbers. `noise_model` needs no seed, because it computes the density matrices exactly, with no random choice.
+The seed fixes every random choice on the simulator. These are the shot noise, the random gate sequences of `randomized_benchmarking` and `layer_fidelity`, and the coin tosses of `readout_mitigation`. They also include the noise realizations of `dynamical_decoupling`, and the starting angles and the transpiler choices of `nuclei`. The `dynamical_decoupling`, `readout_mitigation`, `zero_noise_extrapolation`, and `nuclei` notebooks make one generator `rng` from `SEED` and pass it to every call. In these notebooks one cell run again in the same session draws new shot noise (in `nuclei` only when `shots` is above 0). The other runs start their own generator from `SEED` in each call, so a notebook and its script with the same settings draw the same numbers. `noise_model` needs no seed, because it computes the density matrices exactly, with no random choice.
 
 `dynamical_decoupling` uses more than one generator. Its slow and fast noise offsets come from two more generators, made from `SEED` and `SEED + 1`, so that the circuits and the model curves see the same offsets. The Step 1 picture of the spread of phase errors draws from a third generator made from `SEED`. Only the shot noise comes from `rng`, so a cell run again keeps the same offsets.
 
@@ -245,12 +257,15 @@ This table lists the symbols that this unit adds to the [Unit 1 Glossary of symb
 Watch for these letters, which change meaning between notebooks:
 
 - $A$, $B$: the amplitude and the offset of a fitted decay curve in four notebooks, and in `nuclei` $A$ is the number of nucleons.
+- $a$: the phase of the gate `rz(a)` in `dynamical_decoupling`, an amplitude in `randomized_benchmarking`, the attenuation of the readout in `readout_mitigation`, and an empty orbital in `nuclei`.
 - $b$: the shift of the readout in `readout_mitigation`, and the decay rate and the slope of a fitted line in `zero_noise_extrapolation`.
 - $c$: the coherence in `noise_model` and the length of a block of fast noise in `dynamical_decoupling`.
 - $e$: the error of a gate in `randomized_benchmarking` and `layer_fidelity`, and the average readout error in `readout_mitigation`. In $e^{-t/\tau}$ it is Euler's number.
 - $k$: an index in most notebooks, the power of the stretched decay in `dynamical_decoupling`, and the kind of nucleon in `nuclei`.
 - $N$, $n$: a number of shots, qubits, or CX gates, and in `nuclei` the neutron number. Each row below names the notebook.
+- $P$: the projector $\lvert0\rangle\langle0\rvert$ in `randomized_benchmarking` and a Pauli string in `nuclei`. With a subscript, $P_j$ is a Kraus operator in `noise_model`, and $P(0)$, $P(1)$ are probabilities.
 - $p$: the error of a pulse in `dynamical_decoupling`, the decay rate per Clifford in `randomized_benchmarking` and `layer_fidelity`, and the error of a CX gate in `zero_noise_extrapolation`.
+- $t$: a time in most notebooks, and the kinetic matrix in `nuclei`.
 - $Z$: the Pauli operator everywhere, and in `nuclei` also the proton number.
 - $\gamma$: the half-width of the Lorentzian distribution of the slow frequency offsets in `benchmarking` and `dynamical_decoupling`, and the damping probability in `noise_model`. In Unit 1 it is a global phase, and in Units 2 and 3 the QAOA cost angle.
 - $\lambda$: the noise factor in `zero_noise_extrapolation` and the dephasing probability in `noise_model`. In Units 1 to 3 it is the penalty weight.
@@ -261,10 +276,12 @@ Watch for these letters, which change meaning between notebooks:
 | $A$, $B$ (decay fits) | the amplitude and the offset of a fitted decay curve, as in $A\,e^{-t/\tau} + B$ and $A\,p^m + B$. They absorb the preparation and readout errors. In `layer_fidelity`, $B$ is the floor $1/d$ | 1 | [benchmarking](notebooks/benchmarking.ipynb), [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb), [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb), [layer_fidelity](notebooks/layer_fidelity.ipynb) |
 | $A$ (nuclei) | the number of nucleons of the nucleus, $A = Z + N$ | 1 | [nuclei](notebooks/nuclei.ipynb) |
 | $A_i$, $P_j$ | the Kraus operators of amplitude damping ($A_0$, $A_1$) and of phase damping ($P_0$, $P_1$). The noise model uses the four products $P_jA_i$ | n/a | [noise_model](notebooks/noise_model.ipynb) |
+| $a$ (dynamical decoupling) | the phase that the gate `rz(a)` adds to $\lvert1\rangle$, and the angle of $R_z(a)$ | rad | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| $a$, $b$ (randomized benchmarking) | the amplitudes of a qubit state $a\lvert0\rangle + b\lvert1\rangle$, in the check of the projector $P$ | 1 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
 | $a$, $b$ (readout) | the attenuation and the shift of the readout in $\langle Z\rangle_m = a z + b$, with $a = 1 - p_{01} - p_{10}$ and $b = p_{10} - p_{01}$ | 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | $a_k$ | the attenuation of qubit $k$ under the twirl | 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | $b$ (zero-noise extrapolation) | the decay rate in $\langle ZZ\rangle = \cos\theta\,e^{-b\lambda}$, with $b = -N\ln(1-p)$. In the least-squares weights, $b$ is the slope of the fitted line | 1 | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
-| $C$ | the confusion matrix: the entry in row $i$ and column $j$ is the probability to read $i$ when the qubit holds $j$ | 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
+| $C$ | the confusion matrix: the entry in row $i$ and column $j$ is the probability to read $i$ when the qubit holds $j$ | n/a | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | $c$, $\bar c$ (noise model) | the coherence, the off-diagonal entry of $\rho$, and its complex conjugate | 1 | [noise_model](notebooks/noise_model.ipynb) |
 | $c$ (dynamical decoupling) | the length of one block of fast noise, `CORRELATION` $= 20\,\mu$s | $\mu$s | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
 | $c_i$, $x_i$, $y_i$ | the weight of point $i$ in a mitigated value $\sum_i c_i y_i$, and the noise factor and the measured value of point $i$ | 1 | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
@@ -277,6 +294,7 @@ Watch for these letters, which change meaning between notebooks:
 | $f$ (benchmarking) | the detuning, the frequency programmed into the Ramsey circuit, 50 kHz | kHz | [benchmarking](notebooks/benchmarking.ipynb) |
 | $f$ (readout) | the fraction of the shots that have the $X$ flip | 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | $G$, $G^\dagger$, $U$, $U^\dagger$ | a gate and its inverse, and a whole circuit and its inverse, in gate folding | n/a | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
+| $i$, $j$, $a$, $b$ (nuclei) | orbital numbers in the lists of moves: a pair move $(i, j, a, b)$ takes two nucleons from the occupied orbitals $i$ and $j$ to the empty orbitals $a$ and $b$, and a single move $(i, a)$ takes one nucleon from $i$ to $a$ | n/a | [nuclei](notebooks/nuclei.ipynb) |
 | $K_i$, $K_i^\dagger$ | a Kraus operator and its conjugate transpose | n/a | [noise_model](notebooks/noise_model.ipynb) |
 | $k$ (dynamical decoupling) | the number of a piece of the idle time, and the power of the stretched decay $A\,e^{-(t/\tau)^k} + B$ | 1 | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
 | $k$ (gate counts) | the number of gates in a Clifford (`randomized_benchmarking`) or of CX gates in a two-qubit Clifford (`layer_fidelity`) | 1 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb), [layer_fidelity](notebooks/layer_fidelity.ipynb) |
@@ -291,6 +309,8 @@ Watch for these letters, which change meaning between notebooks:
 | $n$ (readout) | the number of qubits read together | 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | $n_{k,p}$ | the occupation operator $c^\dagger_{k,p}c_{k,p}$ | n/a | [nuclei](notebooks/nuclei.ipynb) |
 | $n_\text{orb}$ | the number of oscillator states for each kind of nucleon. The register has $4\,n_\text{orb}$ qubits | 1 | [nuclei](notebooks/nuclei.ipynb) |
+| $P$ (randomized benchmarking) | the projector $\lvert0\rangle\langle0\rvert$, whose expectation value is the probability of reading 0 | n/a | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
+| $P$ (nuclei) | a Pauli string of $\mathcal H$, with coefficient $c_P$ | n/a | [nuclei](notebooks/nuclei.ipynb) |
 | $P(0)$, $P(1)$, $P_m$ | the probabilities to read 0 and 1, and the same probabilities as the readout reports them (subscript $m$ for measured). In `benchmarking`, $P(t)$ is the probability that a qubit is still in $\lvert1\rangle$ after a time $t$ | 1 | [benchmarking](notebooks/benchmarking.ipynb), [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | $p$ (dynamical decoupling) | the error of a pulse: the probability that it replaces the qubit by a random state (`pulse_error`) | 1 | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
 | $p$ (randomized benchmarking, layer fidelity) | the decay rate per Clifford: the fraction of the signal that survives one Clifford | 1 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
@@ -300,12 +320,14 @@ Watch for these letters, which change meaning between notebooks:
 | $q$ | the probability that each qubit is read wrongly, in a suggestion of What to try next | 1 | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
 | $R$ | the number of randomizations of a twirled run | 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | $r$ | the error per Clifford, $(1-p)/2$ for one qubit (`randomized_benchmarking`), and the average error $(1-p)(d-1)/d$ (`layer_fidelity`) | 1 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb), [layer_fidelity](notebooks/layer_fidelity.ipynb) |
+| $r_\text{gate}$ | the error per gate, about $r/3.58$ for one qubit | 1 | [randomized_benchmarking](notebooks/randomized_benchmarking.ipynb) |
 | $S_{xx}$ | the sum $\sum_i (x_i - \bar x)^2$ in the least-squares weights | 1 | [zero_noise_extrapolation](notebooks/zero_noise_extrapolation.ipynb) |
 | $s_k$ | the sign of piece $k$ of the idle time: $+1$ before the first pulse, $-1$ after it, and so on | 1 | [dynamical_decoupling](notebooks/dynamical_decoupling.ipynb) |
+| $T$ (benchmarking) | the decay time of a Gaussian-shaped decay $e^{-(t/T)^2}$ | $\mu$s | [benchmarking](notebooks/benchmarking.ipynb) |
 | $T_1$, $T_2$, $T_2^*$ | the decay times of the bit (T1), of the phase with an echo (T2), and of the phase in a Ramsey experiment (T2\*) | $\mu$s | [benchmarking](notebooks/benchmarking.ipynb) |
 | $T_\varphi$ | the pure dephasing time, $1/T_\varphi = 1/T_2 - 1/(2T_1)$ | $\mu$s | [benchmarking](notebooks/benchmarking.ipynb) |
-| $t$ | a time: a delay, an idle time, or the duration of one step of the noise model | $\mu$s | [benchmarking](notebooks/benchmarking.ipynb) |
-| $t_{pq}$ | the entries of the kinetic matrix of the deuteron notebook | MeV | [nuclei](notebooks/nuclei.ipynb) |
+| $t$ (time) | a time: a delay, an idle time, or the duration of one step of the noise model | $\mu$s | [benchmarking](notebooks/benchmarking.ipynb) |
+| $t$, $t_{pq}$ (nuclei) | the kinetic matrix of the deuteron notebook, and its entries | MeV | [nuclei](notebooks/nuclei.ipynb) |
 | $v$ | a true expectation value, which the simulated readout reports as $0.94\,v + 0.02$ | 1 | [benchmarking](notebooks/benchmarking.ipynb) |
 | $z$ | the true $\langle Z\rangle$, before the readout error | 1 | [readout_mitigation](notebooks/readout_mitigation.ipynb) |
 | $\alpha$, $\beta$ | the two amplitudes of a pure state $(\alpha, \beta)^T$ | 1 | [noise_model](notebooks/noise_model.ipynb) |
